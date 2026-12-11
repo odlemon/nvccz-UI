@@ -1,0 +1,107 @@
+/* Scorecards (S2): controls, submit / approve, publication preview, export menu, KPI intelligence page.
+ * The dialogs and the page use the original's own classes (sc82-*, sc83-*, sc14-*), so this file only adds what the live build needs on top:
+ * same-size skeletons, the workflow strip, violation lists, the export menu and the computed-signal ribbon. */
+@keyframes sc2-shimmer { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
+.performance-v22-root .sc2-skel { border-radius: 10px; background: linear-gradient(100deg, #eef2f7 30%, #f7f9fc 50%, #eef2f7 70%); background-size: 240% 100%; animation: sc2-shimmer 1.4s linear infinite; }
+.performance-v22-root .sc2-skel + .sc2-skel { margin-top: 8px; }
+.performance-v22-root .sc83-modal-grid > .sc2-skel + .sc2-skel { margin-top: 0; }
+.performance-v22-root .sc82-stat-grid > .sc2-skel + .sc2-skel { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .performance-v22-root .sc2-skel { animation: none; } }
+
+/* dialogs */
+.performance-v22-root .sc2-overlay .sc83-modal-foot { align-items: center; }
+.performance-v22-root .sc2-overlay .sc83-modal-foot button.danger { color: #c43f53; border-color: #f0c6cd; background: #fff; }
+.performance-v22-root .sc2-overlay .sc83-modal-foot button:disabled { opacity: .55; cursor: not-allowed; }
+.performance-v22-root .sc2-overlay .sc2-foot-note { margin-right: auto; font-size: 11px; color: #667085; }
+.performance-v22-root .sc2-block { margin: 0 0 12px; }
+.performance-v22-root .sc2-err { margin: 0 0 12px; }
+.performance-v22-root .sc2-note { margin: 4px 0 0; font-size: 11px; }
+.performance-v22-root .sc2-apply { display: grid; gap: 5px; color: #141414; font-size: 11px; margin-top: 4px; }
+.performance-v22-root .sc2-apply select { width: 100%; border: 1px solid #dce4f0; border-radius: 9px; background: #fff; padding: 8px 9px; color: #284461; }
+.performance-v22-root .sc2-ready { margin-top: 12px; }
+.performance-v22-root .sc2-h4 { margin: 14px 0 8px; font-size: 12px; font-weight: 500; color: #10233f; }
+
+/* publication controls: each rule is a real switch that keeps the original's check look */
+.performance-v22-root .sc2-rule { cursor: pointer; position: relative; }
+.performance-v22-root .sc2-rule input { position: absolute; opacity: 0; pointer-events: none; }
+.performance-v22-root .sc2-rule input:not(:checked) + i { background: #eef1f5; color: #8a97a8; font-size: 0; }
+.performance-v22-root .sc2-rule input:not(:checked) + i::before { content: "–"; font-size: 11px; }
+.performance-v22-root .sc2-rule input:focus-visible + i { outline: 2px solid #1267f5; outline-offset: 2px; }
+.performance-v22-root .sc2-rule input:disabled ~ span { opacity: .75; }
+
+/* violations */
+.performance-v22-root .sc2-violations { margin-top: 8px; }
+.performance-v22-root .sc83-check.sc2-viol { align-items: flex-start; border-color: #f0c6cd; background: #fff8f9; }
+.performance-v22-root .sc83-check.sc2-viol i { background: #fdeff1; color: #c43f53; flex: none; }
+.performance-v22-root .sc83-check.sc2-viol strong { font-weight: 500; color: #7f1d2d; }
+.performance-v22-root .sc83-check.sc2-viol ul { margin: 4px 0 0; padding-left: 16px; color: #141414; }
+
+/* approval steps, score before and after */
+.performance-v22-root .sc2-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.performance-v22-root .sc2-step { display: flex; gap: 9px; align-items: flex-start; border: 1px solid #e1e7ef; border-radius: 10px; background: #fbfcff; padding: 9px 10px; font-size: 11px; }
+.performance-v22-root .sc2-step > b { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: #eef1f5; color: #667085; font-size: 11px; flex: none; }
+.performance-v22-root .sc2-step strong { display: block; font-size: 11px; color: #10233f; font-weight: 500; }
+.performance-v22-root .sc2-step span { display: block; color: #141414; margin-top: 2px; }
+.performance-v22-root .sc2-step em { display: block; margin-top: 4px; font-style: normal; color: #7f1d2d; }
+.performance-v22-root .sc2-step.approved { border-color: #bfe6d6; background: #f3fbf7; }
+.performance-v22-root .sc2-step.approved > b { background: #e8f7f1; color: #0a956c; }
+.performance-v22-root .sc2-step.pending { border-color: #f1d9a8; background: #fffaf0; }
+.performance-v22-root .sc2-step.pending > b { background: #fff1d8; color: #b56b00; }
+.performance-v22-root .sc2-step.rejected { border-color: #f0c6cd; background: #fff8f9; }
+.performance-v22-root .sc2-step.rejected > b { background: #fdeff1; color: #c43f53; }
+.performance-v22-root .sc2-step.skipped { opacity: .65; }
+.performance-v22-root .sc2-score { display: grid; grid-template-columns: 1fr auto 1fr 1fr; gap: 10px; align-items: center; }
+.performance-v22-root .sc2-score > div { border: 1px solid #e2e7ef; border-radius: 11px; padding: 10px; background: #fbfcff; }
+.performance-v22-root .sc2-score span { display: block; font-size: 11px; color: #141414; }
+.performance-v22-root .sc2-score strong { display: block; font-size: 20px; color: #10233f; font-weight: 500; margin-top: 4px; }
+.performance-v22-root .sc2-score small { display: block; font-size: 11px; color: #141414; margin-top: 2px; }
+.performance-v22-root .sc2-score > b { color: #667085; }
+.performance-v22-root .sc2-delta.up strong { color: #07936d; }
+.performance-v22-root .sc2-delta.down strong { color: #d9475c; }
+.performance-v22-root .sc2-table { min-width: 0; }
+.performance-v22-root .sc2-table td, .performance-v22-root .sc2-table th { vertical-align: top; }
+
+/* workflow strip on the Scorecards page */
+.performance-v22-root .sc2-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #dce4f0; border-radius: 14px; padding: 8px 12px; font-size: 11px; color: #141414; }
+.performance-v22-root .sc2-strip-msg { flex: 1 1 200px; min-width: 0; }
+.performance-v22-root .sc2-pips { display: inline-flex; gap: 6px; }
+.performance-v22-root .sc2-pip { display: inline-flex; align-items: center; min-height: 23px; padding: 0 9px; border-radius: 999px; border: 1px solid #e1e7ef; background: #fbfcff; color: #667085; }
+.performance-v22-root .sc2-pip.approved { background: #e9faf2; border-color: #bfe6d6; color: #08976b; }
+.performance-v22-root .sc2-pip.pending { background: #fff4df; border-color: #f1d9a8; color: #b56b00; }
+.performance-v22-root .sc2-pip.rejected { background: #fdeff1; border-color: #f0c6cd; color: #c43f53; }
+.performance-v22-root .sc2-strip-actions { display: inline-flex; gap: 6px; }
+
+/* export menu */
+.performance-v22-root .sc2-menu { position: fixed; z-index: 240; background: #fff; border: 1px solid #dce4f0; border-radius: 12px; box-shadow: 0 18px 50px rgba(4, 18, 38, .2); padding: 6px; display: grid; gap: 2px; }
+.performance-v22-root .sc2-menu button { text-align: left; border: 0; background: transparent; border-radius: 8px; padding: 8px 10px; display: grid; gap: 2px; cursor: pointer; }
+.performance-v22-root .sc2-menu button:hover { background: #f3f7fd; }
+.performance-v22-root .sc2-menu strong { font-size: 11px; font-weight: 500; color: #10233f; }
+.performance-v22-root .sc2-menu span { font-size: 11px; color: #667085; }
+
+/* publication preview */
+.performance-v22-root .sc2-logo { display: block; height: 38px; margin-bottom: 8px; }
+.performance-v22-root .sc14-h.nodata { background: #f6f8fb; color: #98a2b3; }
+.performance-v22-root .sc14-heat-legend .nodata { background: #e4e8ee; }
+.performance-v22-root .sc14-report-badge span + span { margin-top: 4px; }
+
+/* KPI intelligence: the computed signals (the original's canned ribbon, only what the server computed) */
+.performance-v22-root .sc2-ribbon { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin: 8px 0 0; padding-top: 10px; border-top: 1px solid #eef1f6; }
+.performance-v22-root .sc2-ribbon > div { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: center; border: 1px solid #e7ebf2; background: linear-gradient(145deg, #fff, #f8f9fd); border-radius: 12px; padding: 9px 10px; }
+.performance-v22-root .sc2-ribbon i { width: 26px; height: 26px; border-radius: 8px; background: #eef2ff; color: #5b3df5; display: grid; place-items: center; font-style: normal; font-size: 11px; font-weight: 600; }
+.performance-v22-root .sc2-ribbon > div:nth-child(1) i { background: #eaf8f3; color: #05a77c; }
+.performance-v22-root .sc2-ribbon > div:nth-child(2) i { background: #fff2e0; color: #e58b00; }
+.performance-v22-root .sc2-ribbon strong { display: block; font-size: 11px; font-weight: 500; }
+.performance-v22-root .sc2-ribbon span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.performance-v22-root .sc2-chart-empty { height: 100%; min-height: 200px; display: grid; place-items: center; font-size: 11px; color: #667085; }
+.performance-v22-root .sc82-table tbody tr[data-pl] { cursor: pointer; }
+
+@media (max-width: 1080px) {
+  .performance-v22-root .sc2-steps { grid-template-columns: 1fr; }
+  .performance-v22-root .sc2-score { grid-template-columns: 1fr 1fr; }
+}
+
+/* Employee search results float above the toolbar buttons. */
+.performance-v22-root .sc83-functionbar .pl-userpick .pl-userlist { position: absolute; top: calc(100% + 4px); left: 0; min-width: 100%; width: max-content; max-width: 320px; max-height: 300px; overflow: auto; z-index: 60; border: 1px solid #dce4f0; border-radius: 10px; box-shadow: 0 14px 36px rgba(16,35,63,.16); }
+
+/* The export menu scrolls instead of running off the bottom of a short screen. */
+.performance-v22-root .sc2-menu { max-height: min(420px, 48vh); overflow-y: auto; }

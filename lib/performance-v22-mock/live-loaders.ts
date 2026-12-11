@@ -41,6 +41,7 @@ import {
   adaptNamed,
   adaptOrgBsc,
   adaptPillar,
+  adaptPerformanceProject,
   adaptReview,
   adaptRisk,
   adaptTask,
@@ -64,11 +65,15 @@ import type {
   PerfContract,
   PerfDocumentFolders,
   PerfKpi,
+  PerfProject,
   PerfDeptScorecard,
   PerfGovScorecard,
   PerfMyScorecard,
   PerfLivePayload,
   PerfNamed,
+  PerfGoal,
+  PerfTheme,
+  PerfStrategy,
   PerfOrgBsc,
   PerfPillar,
   PerfReview,
@@ -90,7 +95,10 @@ async function safe<T>(label: string, fn: () => Promise<T>, fallback: T): Promis
     // A failed call is reported, never silently rendered as zero rows — an error state and
     // an honest empty state are different things and must not look the same.
     const message = err?.message ? String(err.message) : `Failed to load ${label}`
-    console.error(`[performance-v22] ${label} failed:`, message)
+    // A role without the grant is refused by design (403): not an error, the page gates on GET /performance/access/me
+    const refused = err?.status === 403 || err?.statusCode === 403 || /insufficient permissions|access denied/i.test(message)
+    if (refused) console.info(`[performance-v22] ${label} not available to this role:`, message)
+    else console.error(`[performance-v22] ${label} failed:`, message)
     return { data: fallback, error: message, empty: false }
   }
 }
@@ -107,13 +115,23 @@ async function safe<T>(label: string, fn: () => Promise<T>, fallback: T): Promis
  * If the user call fails, counts fall back to `null` (rendered "—") rather than 0, so a
  * failed lookup is never mistaken for an empty department.
  */
+/** One lean GET /users?view=list shared by loadDepartments and loadUsers within the same boot/refresh. */
+let usersListInFlight: Promise<any> | null = null
+function usersList(): Promise<any> {
+  if (!usersListInFlight) {
+    usersListInFlight = apiClient.get("/users?view=list")
+    usersListInFlight.finally(() => { usersListInFlight = null }).catch(() => {})
+  }
+  return usersListInFlight
+}
+
 export async function loadDepartments(): Promise<ScopeResult<PerfDepartment[]>> {
   return safe<PerfDepartment[]>(
     "departments",
     async () => {
       const [deptRes, userRes] = await Promise.all([
         apiClient.get("/departments"),
-        apiClient.get("/users").catch(() => null),
+        usersList().catch(() => null),
       ])
 
       const departments = pickArray(deptRes, "data", "departments").map(adaptDepartment)
@@ -137,7 +155,7 @@ export async function loadTasks(): Promise<ScopeResult<PerfTask[]>> {
   return safe<PerfTask[]>(
     "tasks",
     async () => {
-      const res: any = await apiClient.get("/tasks")
+      const res: any = await apiClient.get("/tasks/my?view=list")
       return pickArray(res, "tasks", "data").map(adaptTask)
     },
     [],
@@ -149,10 +167,22 @@ export async function loadKpis(): Promise<ScopeResult<PerfKpi[]>> {
   return safe<PerfKpi[]>(
     "kpis",
     async () => {
-      const res: any = await apiClient.get("/kpis")
-      return pickArray(res, "kpis", "data").map(adaptKpi)
+      const res: any = await apiClient.get("/performance/kpi-registry")
+      const registry = res?.data
+      return (Array.isArray(registry?.kpis) ? registry.kpis : []).map(adaptKpi)
     },
     [],
+  )
+}
+
+export async function loadKpiRegistryAnalytics(): Promise<ScopeResult<any | null>> {
+  return safe<any | null>(
+    "KPI registry analytics",
+    async () => {
+      const res: any = await apiClient.get("/performance/kpi-registry/analytics")
+      return res?.data ?? null
+    },
+    null,
   )
 }
 
@@ -160,7 +190,7 @@ export async function loadUsers(): Promise<ScopeResult<PerfUser[]>> {
   return safe<PerfUser[]>(
     "users",
     async () => {
-      const res: any = await apiClient.get("/users")
+      const res: any = await usersList()
       return pickArray(res, "data", "users").map(adaptUser)
     },
     [],
@@ -181,9 +211,86 @@ function namedLoader(label: string, path: string, ...keys: string[]) {
 }
 
 export const loadPillars = namedLoader("pillars", "/performance/scorecard-pillars", "data")
-export const loadThemes = namedLoader("themes", "/performance/config/themes", "data")
-export const loadStrategies = namedLoader("strategies", "/performance/config/strategies", "data")
-export const loadGoals = namedLoader("goals", "/performance/goals", "goals", "data")
+export async function loadThemes(): Promise<ScopeResult<PerfTheme[]>> {
+  return safe<PerfTheme[]>("themes", async () => {
+    const res: any = await apiClient.get("/performance/config/themes")
+    return pickArray(res, "data").map((raw: any) => ({
+      ...adaptNamed(raw),
+      perspective: raw?.perspective == null ? null : String(raw.perspective),
+    }))
+  }, [])
+}
+export async function loadStrategies(): Promise<ScopeResult<PerfStrategy[]>> {
+  return safe<PerfStrategy[]>("strategies", async () => {
+    const res: any = await apiClient.get("/performance/config/strategies?includeArchived=false")
+    return pickArray(res, "data").map((raw: any) => {
+      const metadata = raw?.metadata && typeof raw.metadata === "object" ? raw.metadata : null
+      return {
+        ...adaptNamed(raw),
+        performanceContractId: raw?.performanceContractId == null ? null : String(raw.performanceContractId),
+        parentGoalId: raw?.parentGoalId == null ? null : String(raw.parentGoalId),
+        name: String(metadata?.cycle || raw?.title || raw?.name || ""),
+        title: String(raw?.title ?? raw?.name ?? ""),
+        periodStart: raw?.periodStart ? String(raw.periodStart) : null,
+        periodEnd: raw?.periodEnd ? String(raw.periodEnd) : null,
+        visionStatement: raw?.visionStatement == null ? null : String(raw.visionStatement),
+        pillarWeights: raw?.pillarWeights && typeof raw.pillarWeights === "object" ? raw.pillarWeights : null,
+        metadata,
+        archivedAt: raw?.archivedAt ? String(raw.archivedAt) : null,
+        cycle: metadata?.cycle || "",
+        owner: metadata?.owner || "",
+        sponsor: metadata?.sponsor || "",
+        approval: metadata?.approval || "",
+        intent: metadata?.intent || "",
+        vision: raw?.visionStatement || metadata?.vision || "",
+        mission: metadata?.mission || "",
+        themes: metadata?.themes || "",
+        framework: metadata?.framework || "Balanced Scorecard",
+        cadence: metadata?.cadence || "",
+        risk: metadata?.risk || "",
+        effective: raw?.periodStart ? String(raw.periodStart).slice(0, 10) : "",
+        end: raw?.periodEnd ? String(raw.periodEnd).slice(0, 10) : "",
+        objectives: [],
+      }
+    })
+  }, [])
+}
+export async function loadGoals(): Promise<ScopeResult<PerfGoal[]>> {
+  return safe<PerfGoal[]>("goals", async () => {
+    const res: any = await apiClient.get("/performance/goals?view=list")
+    return pickArray(res, "goals", "data").map((raw: any) => {
+      const assigned = raw?.assignedTo
+      const owner = assigned?.name || [assigned?.firstName, assigned?.lastName].filter(Boolean).join(" ") || null
+      return {
+        ...adaptNamed(raw),
+        title: String(raw?.title ?? raw?.name ?? ""),
+        strategyId: raw?.strategyId == null ? null : String(raw.strategyId),
+        strategicThemeId: raw?.strategicThemeId == null ? null : String(raw.strategicThemeId),
+        scorecardPillar: raw?.scorecardPillar == null ? null : String(raw.scorecardPillar),
+        scorecardWeight: raw?.scorecardWeight == null ? null : Number(raw.scorecardWeight),
+        targetValue: raw?.targetValue == null ? null : Number(raw.targetValue),
+        targetUnit: raw?.targetUnit == null ? null : String(raw.targetUnit),
+        goalType: raw?.type == null ? null : String(raw.type),
+        owner,
+        ownerId: raw?.assignedToId == null ? null : String(raw.assignedToId),
+        departmentName: raw?.departmentName == null ? null : String(raw.departmentName),
+        currentValue: raw?.currentValue == null ? null : Number(raw.currentValue),
+        progressPercentage: raw?.progressPercentage == null ? null : Number(raw.progressPercentage),
+        confidence: raw?.confidence == null ? null : String(raw.confidence),
+        startDate: raw?.startDate == null ? null : String(raw.startDate),
+        endDate: raw?.endDate == null ? null : String(raw.endDate),
+        lastCheckDate: raw?.lastCheckDate == null ? null : String(raw.lastCheckDate),
+        nextCheckDate: raw?.nextCheckDate == null ? null : String(raw.nextCheckDate),
+        priority: raw?.priority == null ? null : String(raw.priority),
+        trackingFrequency: raw?.trackingFrequency == null ? null : String(raw.trackingFrequency),
+        isReverseKpi: Boolean(raw?.isReverseKpi ?? raw?.kpi?.isReverseKpi),
+        parentGoalId: raw?.parentGoalId == null ? null : String(raw.parentGoalId),
+        keyResultCount: Number(raw?._count?.subGoals ?? raw?.subGoals?.length ?? 0),
+        attachments: Array.isArray(raw?.activities?.attachments) ? raw.activities.attachments.map((a: any) => ({ fileName: String(a?.fileName || "Evidence attachment"), fileUrl: a?.fileUrl == null ? null : String(a.fileUrl), fileSizeBytes: a?.fileSize == null ? null : Number(a.fileSize), createdAt: a?.uploadedAt == null ? null : String(a.uploadedAt) })) : [],
+      }
+    })
+  }, [])
+}
 export const loadArchivedStrategies = namedLoader(
   "archivedStrategies",
   "/performance/config/strategies/archives",
@@ -192,7 +299,7 @@ export const loadArchivedStrategies = namedLoader(
 export const loadSyncJobs = namedLoader("syncJobs", "/performance/integration/jobs", "data")
 
 /**
- * `/api/performance/scorecards/org-bsc` — real, computed org-wide BSC score. Always callable
+ * `/api/performance/dashboard/organization-bsc` — real, computed org-wide BSC score. Always callable
  * (no contract required); a genuine failure here is a real error, so this goes through
  * ordinary `safe()`.
  */
@@ -200,7 +307,7 @@ export async function loadOrgBsc(): Promise<ScopeResult<PerfOrgBsc | null>> {
   return safe<PerfOrgBsc | null>(
     "orgBsc",
     async () => {
-      const res: any = await apiClient.get("/performance/scorecards/org-bsc")
+      const res: any = await apiClient.get("/performance/dashboard/organization-bsc")
       return adaptOrgBsc(res?.data)
     },
     null,
@@ -218,7 +325,9 @@ export async function loadOrgBsc(): Promise<ScopeResult<PerfOrgBsc | null>> {
  */
 export async function loadMyScorecard(): Promise<ScopeResult<PerfMyScorecard | null>> {
   try {
-    const res: any = await apiClient.get("/performance/scorecards/user")
+    // ?ifMissing=empty: "no contract" comes back as 200 + data:null (with the reason) instead of a console 404
+    const res: any = await apiClient.get("/performance/scorecards/user?ifMissing=empty")
+    if (res?.data == null) throw new Error(res?.message || "No performance contract is active for this period.")
     return { data: adaptMyScorecard(res?.data), error: null, empty: false }
   } catch (err: any) {
     const reason = err?.message ? String(err.message) : "No performance contract is active for this period."
@@ -251,6 +360,26 @@ export async function loadDeptScorecards(): Promise<ScopeResult<PerfDeptScorecar
   return safe<PerfDeptScorecard[]>(
     "deptScorecards",
     async () => {
+      // One batched call (same per-department result as the single GET below); falls back to the
+      // per-department calls only if the API predates the summary route.
+      let summary: any[] | null = null
+      try {
+        const sres: any = await apiClient.get("/performance/scorecards/departments/summary")
+        if (Array.isArray(sres?.data)) summary = sres.data
+      } catch {
+        summary = null
+      }
+      if (summary) {
+        return summary.map((it: any): PerfDeptScorecard => {
+          const name = String(it?.department || "")
+          const reason = it?.message ? String(it.message) : "No active performance contract for this department."
+          const adapted = it?.data != null ? adaptDeptScorecard(name, it.data) : null
+          if (it?.data != null && !adapted) {
+            return { available: false, blockedReason: "Unexpected response shape", department: name, overallScore: null, status: null, manager: null, rows: [] }
+          }
+          return adapted ?? { available: false, blockedReason: reason, department: name, overallScore: null, status: null, manager: null, rows: [] }
+        })
+      }
       const deptRes: any = await apiClient.get("/departments")
       const names: string[] = pickArray(deptRes, "data", "departments")
         .map((d: any) => (typeof d?.name === "string" ? d.name : null))
@@ -259,7 +388,8 @@ export async function loadDeptScorecards(): Promise<ScopeResult<PerfDeptScorecar
       const results = await Promise.all(
         names.map(async (name): Promise<PerfDeptScorecard> => {
           try {
-            const res: any = await apiClient.get(`/performance/scorecards/department/${encodeURIComponent(name)}`)
+            const res: any = await apiClient.get(`/performance/scorecards/department/${encodeURIComponent(name)}?ifMissing=empty`)
+            if (res?.data == null) throw new Error(res?.message || "No active performance contract for this department.")
             return (
               adaptDeptScorecard(name, res?.data) ?? {
                 available: false,
@@ -294,7 +424,8 @@ export async function loadDeptScorecards(): Promise<ScopeResult<PerfDeptScorecar
 /** `/api/performance/scorecards/board` — always one call, org-wide, no per-entity selection. */
 export async function loadBoardScorecard(): Promise<ScopeResult<PerfGovScorecard | null>> {
   try {
-    const res: any = await apiClient.get("/performance/scorecards/board")
+    const res: any = await apiClient.get("/performance/scorecards/board?ifMissing=empty")
+    if (res?.data == null) throw new Error(res?.message || "No active Board performance contract for this period.")
     return { data: adaptGovScorecard(res?.data, "board"), error: null, empty: false }
   } catch (err: any) {
     const reason = err?.message ? String(err.message) : "No active Board performance contract for this period."
@@ -309,7 +440,8 @@ export async function loadBoardScorecard(): Promise<ScopeResult<PerfGovScorecard
 /** `/api/performance/scorecards/ceo` — always one call, org-wide, no per-entity selection. */
 export async function loadCeoScorecard(): Promise<ScopeResult<PerfGovScorecard | null>> {
   try {
-    const res: any = await apiClient.get("/performance/scorecards/ceo")
+    const res: any = await apiClient.get("/performance/scorecards/ceo?ifMissing=empty")
+    if (res?.data == null) throw new Error(res?.message || "No active CEO performance contract for this period.")
     return { data: adaptGovScorecard(res?.data, "ceo"), error: null, empty: false }
   } catch (err: any) {
     const reason = err?.message ? String(err.message) : "No active CEO performance contract for this period."
@@ -322,7 +454,8 @@ export async function loadCeoScorecard(): Promise<ScopeResult<PerfGovScorecard |
 }
 
 /**
- * `/api/performance/contracts` -> { success, count, total, skip, take, data } (verified 8 Sep).
+ * `/api/performance/contracts/registry` -> governed contract rows with real signatory,
+ * objective-weight, evidence-coverage and readiness fields.
  *
  * Not `namedLoader`: that reduces every row to {id,name,description,status} and the contract
  * endpoint returns period, subject, department, reviewer, approver and budget as well. The
@@ -332,7 +465,7 @@ export async function loadContracts(): Promise<ScopeResult<PerfContract[]>> {
   return safe<PerfContract[]>(
     "contracts",
     async () => {
-      const res: any = await apiClient.get("/performance/contracts")
+      const res: any = await apiClient.get("/performance/contracts/registry")
       return pickArray(res, "data").map(adaptContract)
     },
     [],
@@ -436,7 +569,7 @@ export async function loadReviews(): Promise<ScopeResult<PerfReview[]>> {
   return safe<PerfReview[]>(
     "reviews",
     async () => {
-      const res: any = await apiClient.get("/performance-reviews")
+      const res: any = await apiClient.get("/performance-reviews?page=1&limit=100")
       return pickArray(res?.data, "reviews").map(adaptReview)
     },
     [],
@@ -448,7 +581,7 @@ export async function loadReviewCycles(): Promise<ScopeResult<PerfNamed[]>> {
   return safe<PerfNamed[]>(
     "reviewCycles",
     async () => {
-      const res: any = await apiClient.get("/performance/review-cycles")
+      const res: any = await apiClient.get("/performance/review-cycles?page=1&limit=100")
       return pickArray(res?.data, "cycles").map(adaptNamed)
     },
     [],
@@ -477,6 +610,22 @@ export async function loadTimesheets(): Promise<ScopeResult<PerfTimesheet[]>> {
   )
 }
 
+/** Project catalog shared with Accounting Timesheets; employees use it when logging time. */
+export async function loadAccountingProjects(): Promise<ScopeResult<any[]>> {
+  return safe<any[]>("accountingProjects", async () => {
+    const res: any = await apiClient.get("/accounting/projects")
+    return pickArray(res, "data").filter((p: any) => p?.isActive !== false).map((p: any) => ({ id: String(p.id), name: String(p.name || ""), isActive: p.isActive !== false, clientName: p.clientName ?? null, projectType: p.projectType ?? null }))
+  }, [])
+}
+
+/** Performance project workspaces, including task completion and timesheet rollups. */
+export async function loadPerformanceProjects(): Promise<ScopeResult<PerfProject[]>> {
+  return safe<PerfProject[]>("performanceProjects", async () => {
+    const res: any = await apiClient.get("/performance/projects")
+    return pickArray(res, "data").map(adaptPerformanceProject)
+  }, [])
+}
+
 /**
  * `/api/accounting/timesheets/team` — a manager's own department, every status. Requires
  * `accounting.timesheets.manage`; anyone without it gets a 403, which `safe()` turns into an
@@ -488,6 +637,10 @@ export async function loadTeamTimesheets(): Promise<ScopeResult<PerfTeamTimeshee
   return safe<PerfTeamTimesheet[]>(
     "teamTimesheets",
     async () => {
+      // Only a timesheet approver may read the team route; anyone else would get a 403 on every page load.
+      const acc: any = await apiClient.get("/performance/access/me").catch(() => null)
+      const a: any = acc?.data ?? acc
+      if (a && a.timesheetApprover === false) return []
       const res: any = await apiClient.get("/accounting/timesheets/team")
       return pickArray(res, "data").map(adaptTeamTimesheet)
     },
@@ -558,7 +711,7 @@ export async function loadAnalyticsReports(): Promise<ScopeResult<PerfAnalyticsR
   return safe<PerfAnalyticsReports | null>(
     "analyticsReports",
     async () => {
-      const res: any = await apiClient.get("/performance/analytics/reports")
+      const res: any = await apiClient.get("/performance/analytics/reports?view=summary")
       return adaptAnalyticsReports(res?.data)
     },
     null,
@@ -587,7 +740,36 @@ export async function loadDeptComparison(): Promise<ScopeResult<PerfDeptComparis
  * state backed by a real request is strictly better than a fabricated number, and these are
  * exactly the surfaces users populate through CRUD.
  */
+/** Scopes a role's grants do not reach are not requested at all (a 403 on every page load is noise, not data). */
+function gate<T>(allowed: boolean, load: () => Promise<ScopeResult<T>>, fallback: T): Promise<ScopeResult<T>> {
+  return allowed ? load() : Promise.resolve({ data: fallback, error: null, empty: true } as ScopeResult<T>)
+}
+
+/** Not requested for this role; the scope still reads as unavailable (as the 403 did), never as a real zero. */
+function permit<T>(allowed: boolean, load: () => Promise<ScopeResult<T>>, fallback: T): Promise<ScopeResult<T>> {
+  return allowed ? load() : Promise.resolve({ data: fallback, error: "Not available to your role.", empty: false } as ScopeResult<T>)
+}
+
+/** Without organisation scope a person's own scorecard is refused until published, so ask the version list first. */
+async function loadMyScorecardIfReadable(acc: any, restricted: boolean): Promise<ScopeResult<PerfMyScorecard | null>> {
+  if (restricted) {
+    const res: any = await apiClient.get(`/performance/scorecards/governance/versions?scorecardKey=${encodeURIComponent(`EMP:${acc.userId}`)}`).catch(() => null)
+    if (!res?.data?.length) {
+      const blockedReason = "Your scorecard has not been published yet."
+      return { data: { available: false, blockedReason, overallScore: null, status: null, goalCount: 0, contractTitle: null, periodLabel: null, rows: [] }, error: null, empty: false }
+    }
+  }
+  return loadMyScorecard()
+}
+
 export async function loadPerformanceLiveData(): Promise<PerfLivePayload> {
+  const accRes: any = await apiClient.get("/performance/access/me").catch(() => null)
+  const acc: any = accRes?.data ?? accRes
+  const known = !!acc && typeof acc === "object" && !!acc.resources
+  const admin = !!acc && (acc.isAdmin === true || acc.systemAdmin === true)
+  const orgWide = admin || acc?.scope === "organization"
+  const can = (res: string) => !known || admin || !!acc.resources?.[res]?.view || !!acc.resources?.[res]?.manage
+  const org = (res: string) => !known || (can(res) && orgWide)
   const [
     departments,
     tasks,
@@ -609,10 +791,13 @@ export async function loadPerformanceLiveData(): Promise<PerfLivePayload> {
     reviewCycles,
     timesheets,
     teamTimesheets,
+    accountingProjects,
+    performanceProjects,
     pillarConfig,
     vision,
     archivedStrategies,
     analyticsKpi,
+    kpiRegistryAnalytics,
     analyticsDashboard,
     analyticsReports,
     deptComparison,
@@ -625,37 +810,40 @@ export async function loadPerformanceLiveData(): Promise<PerfLivePayload> {
   ] = await Promise.all([
     loadDepartments(),
     loadTasks(),
-    loadKpis(),
+    permit(can("kpi"), loadKpis, [] as any),
     loadPillars(),
-    loadThemes(),
-    loadStrategies(),
+    permit(can("config"), loadThemes, [] as any),
+    permit(can("config"), loadStrategies, [] as any),
     loadGoals(),
     loadContracts(),
-    loadRisks(),
+    permit(can("risks"), loadRisks, [] as any),
     loadUsers(),
-    loadCorrectiveActions(),
-    loadCorrectiveSummary(),
-    loadAlerts(),
-    loadAlertSummary(),
+    permit(can("corrective"), loadCorrectiveActions, [] as any),
+    permit(can("corrective"), loadCorrectiveSummary, null as any),
+    permit(can("alerts"), loadAlerts, [] as any),
+    gate(can("alerts"), loadAlertSummary, null as any),
     loadDocuments(),
     loadDocumentFolders(),
     loadReviews(),
     loadReviewCycles(),
     loadTimesheets(),
     loadTeamTimesheets(),
-    loadPillarConfig(),
-    loadVision(),
-    loadArchivedStrategies(),
-    loadAnalyticsKpi(),
-    loadAnalyticsDashboard(),
-    loadAnalyticsReports(),
-    loadDeptComparison(),
-    loadSyncJobs(),
+    loadAccountingProjects(),
+    loadPerformanceProjects(),
+    gate(org("config"), loadPillarConfig, [] as any),
+    gate(org("config"), loadVision, null as any),
+    gate(org("config"), loadArchivedStrategies, [] as any),
+    gate(can("analytics"), loadAnalyticsKpi, null as any),
+    gate(can("kpi") && (orgWide || acc?.scope === "department"), loadKpiRegistryAnalytics, null as any),
+    gate(org("analytics"), loadAnalyticsDashboard, null as any),
+    gate(can("analytics"), loadAnalyticsReports, null as any),
+    gate(org("analytics"), loadDeptComparison, null as any),
+    gate(org("integration"), loadSyncJobs, [] as any),
     loadOrgBsc(),
-    loadMyScorecard(),
+    loadMyScorecardIfReadable(acc, known && !admin && !orgWide),
     loadDeptScorecards(),
-    loadBoardScorecard(),
-    loadCeoScorecard(),
+    gate(org("scorecards"), loadBoardScorecard, null as any),
+    gate(org("scorecards"), loadCeoScorecard, null as any),
   ])
 
   return {
@@ -679,10 +867,13 @@ export async function loadPerformanceLiveData(): Promise<PerfLivePayload> {
     reviewCycles,
     timesheets,
     teamTimesheets,
+    accountingProjects,
+    performanceProjects,
     pillarConfig,
     vision,
     archivedStrategies,
     analyticsKpi,
+    kpiRegistryAnalytics,
     analyticsDashboard,
     analyticsReports,
     deptComparison,

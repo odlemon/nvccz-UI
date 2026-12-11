@@ -12,6 +12,15 @@ import { useClientDesignAuthBridge } from "@/lib/client-design-mock/auth-bridge"
 import { useBrandLogoOverride } from "@/lib/client-design-mock/brand-logo-override"
 import "@/components/layout/arcus-header-overrides.css"
 
+/**
+ * Last module this document authorized for the signed-in user. The App Router
+ * rebuilds this shell from the root when a history entry's route tree does not
+ * match its URL (Back/Forward into /portfolio/<page>), so a per-mount value
+ * cannot smooth that rebuild: the shell would paint the loading fallback and
+ * only then mount the module.
+ */
+let lastAuthorizedModule: string | null = null
+
 interface ClientDesignModuleShellProps {
   children: React.ReactNode
   defaultModuleId: string
@@ -22,6 +31,9 @@ interface ClientDesignModuleShellProps {
   skipTopbar?: boolean
   /** When true, hide the built-in theme toggle in SharedTopbar. */
   hideThemeToggle?: boolean
+  hideHomeButton?: boolean
+  /** Optional module-owned RBAC check for modules whose roles are separate from platform roles. */
+  scopedModuleAccessCheck?: () => Promise<boolean>
 }
 
 /**
@@ -37,6 +49,8 @@ export function ClientDesignModuleShell({
   mockApp,
   skipTopbar = false,
   hideThemeToggle = false,
+  hideHomeButton = false,
+  scopedModuleAccessCheck,
 }: ClientDesignModuleShellProps) {
   useClientDesignAuthBridge()
   useBrandLogoOverride()
@@ -44,6 +58,10 @@ export function ClientDesignModuleShell({
   const pathname = usePathname()
   const shellRef = useRef<HTMLDivElement>(null)
   const { hasModuleAccess, isAuthenticated, isLoading: permissionsLoading } = useRolePermissions()
+  // A cached, already-authorized module should stay mounted while role details are
+  // refreshed in the background. Replacing the entire module with the loading
+  // fallback during that refresh caused a visible blank flash on client navigation.
+  const [resolvedAuthorizedModule, setResolvedAuthorizedModule] = useState<string | null>(lastAuthorizedModule)
 
   useEffect(() => {
     const routeConfig = getModuleByPath(pathname)
@@ -51,14 +69,58 @@ export function ClientDesignModuleShell({
   }, [pathname])
 
   const routeModuleId = getModuleByPath(pathname)?.id ?? currentModule
-  // My Pay is employee self-service, not Payroll administration. Its API
-  // endpoints are authenticated and self-scoped on the server.
-  const isPersonalPayrollRoute = pathname === "/payroll/mypay"
+  const hasPlatformModuleAccess = hasModuleAccess(routeModuleId)
+  const scopedAccessRequired = Boolean(scopedModuleAccessCheck && isAuthenticated && !hasPlatformModuleAccess)
+  const [scopedModuleAccess, setScopedModuleAccess] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    let active = true
+    if (!scopedAccessRequired || !scopedModuleAccessCheck) {
+      setScopedModuleAccess(null)
+      return () => { active = false }
+    }
+
+    setScopedModuleAccess(null)
+    void scopedModuleAccessCheck()
+      .then((allowed) => { if (active) setScopedModuleAccess(allowed) })
+      .catch(() => { if (active) setScopedModuleAccess(false) })
+    return () => { active = false }
+  }, [scopedAccessRequired, scopedModuleAccessCheck])
+
+  const scopedAccessLoading = scopedAccessRequired && scopedModuleAccess === null
+  const moduleAccessLoading = permissionsLoading || scopedAccessLoading
+  const hasResolvedModuleAccess = hasPlatformModuleAccess || (scopedAccessRequired && scopedModuleAccess === true)
+  // Home is the authenticated landing page for every staff role. It is not a
+  // business module, so it must not be blocked by the module-level RBAC gate.
+  const isHomeRoute = pathname === "/" || pathname === "/home" || pathname === "/home/"
+  // Payroll V6 evaluates its own role policy through the Payroll access API;
+  // the platform module gate does not include Payroll-only role assignments.
+  const isPayrollAdminRoute = pathname === "/payroll" || pathname.startsWith("/payroll/")
+  // Tasks & Projects is open to every signed-in person: someone with no Performance role still works on their own tasks and
+  // the projects they are on. The API scopes both lists to them.
+  const isPerformanceTasksRoute = pathname === "/performance/tasks" || pathname.startsWith("/performance/tasks/")
   const moduleDenied =
-    !permissionsLoading &&
+    !moduleAccessLoading &&
     isAuthenticated &&
-    !isPersonalPayrollRoute &&
-    !hasModuleAccess(routeModuleId)
+    !isHomeRoute &&
+    !isPayrollAdminRoute &&
+    !isPerformanceTasksRoute &&
+    !hasResolvedModuleAccess
+
+  useEffect(() => {
+    if (moduleAccessLoading) return
+    // Keep the last authorized module mounted across App Router shell rebuilds.
+    lastAuthorizedModule = isAuthenticated && !moduleDenied ? routeModuleId : null
+    setResolvedAuthorizedModule(lastAuthorizedModule)
+  }, [moduleAccessLoading, isAuthenticated, moduleDenied, routeModuleId])
+  const keepAuthorizedModuleMounted =
+    moduleAccessLoading &&
+    isAuthenticated &&
+    resolvedAuthorizedModule === routeModuleId
+
+  // The loading and denied screens below render without the shell element.
+  const shellMounted =
+    !(moduleAccessLoading && !keepAuthorizedModuleMounted) && isAuthenticated && !moduleDenied
 
   // The mounted "-mock" module's own nav rail (".sidebar", per the shared
   // convention in home-v3/performance-v22/portfolio-v11's *-overrides.css) is
@@ -94,7 +156,9 @@ export function ClientDesignModuleShell({
       window.clearInterval(intervalId)
       window.removeEventListener("resize", syncSidebarWidth)
     }
-  }, [pathname])
+    // shellMounted: on a full page load the first pass runs while the loading
+    // screen is up, so without it the width was never reserved.
+  }, [pathname, shellMounted])
 
   useEffect(() => {
     const html = document.documentElement
@@ -157,7 +221,7 @@ export function ClientDesignModuleShell({
     // Module switching handled by ArcusAppSwitcherProvider -> AppSwitcherDropdown
   }
 
-  if (permissionsLoading) return <>{loadingFallback}</>
+  if (moduleAccessLoading && !keepAuthorizedModuleMounted) return <>{loadingFallback}</>
   if (!isAuthenticated || moduleDenied) {
     const reason = !isAuthenticated
       ? "Sign in with an authorized staff account to continue."
@@ -190,16 +254,17 @@ export function ClientDesignModuleShell({
             onModuleSelect={handleModuleSelect}
             currentModule={currentModule}
             hideThemeToggle={hideThemeToggle}
+            hideHomeButton={hideHomeButton}
           />
         )}
-        <div className={`flex-1 min-h-0 ${isPersonalPayrollRoute ? "overflow-auto" : "overflow-hidden"}`}>
-          {isPersonalPayrollRoute ? children : <Suspense fallback={loadingFallback}>{mockApp}</Suspense>}
+        <div className="flex-1 min-h-0 overflow-hidden">
+          {isPayrollAdminRoute
+            ? mockApp
+            : <Suspense fallback={loadingFallback}>{mockApp}</Suspense>}
         </div>
-        {!isPersonalPayrollRoute && (
-          <div className="sr-only" aria-hidden>
-            {children}
-          </div>
-        )}
+        <div className="sr-only" aria-hidden>
+          <Suspense fallback={null}>{children}</Suspense>
+        </div>
         <ClientDesignAppSwitcher currentModule={currentModule} showHeaderButton={false} />
       </div>
     </ArcusAppSwitcherProvider>

@@ -51,10 +51,10 @@ const rolePermissions={
 };
 const pagePermission={overview:'dashboard.view',ledger:'ledger.view',journals:'journal.create',cash:'cash.manage',reconciliation:'bank.reconcile',payables:'payables.manage',receivables:'receivables.manage',inventory:'inventory.value',assets:'assets.manage',investments:'ledger.view',expenses:'payables.manage',coa:'ledger.view',fx:'ledger.post',consolidation:'reports.build',reports:'reports.build',compliance:'tax.prepare',close:'close.manage',vault:'vault.edit',approvals:'journal.approve',audit:'audit.view',access:'rbac.manage',integrations:'settings.manage',settings:'settings.manage'};
 const navGroups=[
- ['Control centre',[['overview','Command Centre','dashboard','7'],['approvals','Approval Queue','approve','11'],['close','Period Close','close','3']]],
- ['Daily accounting',[['ledger','General Ledger','ledger'],['journals','Journal Entries','journal','4'],['cash','Cash & Liquidity','cash'],['reconciliation','Bank Reconciliation','bank','11'],['payables','Payables & Payments','payable','8'],['receivables','Receivables','receivable','6'],['expenses','Expenses & Claims','expense','4']]],
+ ['Control centre',[['overview','Dashboard','dashboard','7'],['approvals','Approval Queue','approve','11'],['close','Period Close','close','3']]],
+ ['Daily accounting',[['ledger','General Ledger','ledger'],['cash','Cashbook','cash'],['reconciliation','Bank Reconciliation','bank','11'],['payables','Payables & Payments','payable','8'],['receivables','Receivables','receivable','6'],['expenses','Expenses','expense','4']]],
  ['Registers & valuation',[['inventory','Inventory Accounting','inventory'],['assets','Fixed Assets','asset'],['investments','Short-Term Investments','invest']]],
- ['Reporting & compliance',[['reports','Financial Reports','report'],['compliance','Compliance & Tax','tax','2'],['fx','FX Revaluation','fx'],['consolidation','Group Consolidation','group'],['coa','Chart of Accounts','coa']]],
+ ['Reporting & compliance',[['reports','Financial Reports','report'],['compliance','Compliance & Tax','tax'],['fx','FX Revaluation','fx'],['coa','Chart of Accounts','coa']]],
  ['Governance',[['vault','Document Vault','vault'],['audit','Audit Trail','audit'],['access','Access Control','access'],['integrations','Integrations','plug'],['settings','Settings','settings']]]
 ];
 const state={page:(typeof initialPage==='string'&&initialPage)?initialPage:'overview',theme:'light',entity:'mcp',period:'Jul 2026',role:'Finance Director',currency:'USD',ledgerSearch:'',ledgerAccount:'All accounts',folder:'Close evidence',selectedReport:'pnl',selectedInvoice:'AP-2026-0187',journalStage:2,notificationCount:5,activePayableTab:'invoices',reportMode:'actual',docDraft:null};
@@ -304,7 +304,7 @@ function assetsPage(){const cost=assets.reduce((a,b)=>a+b.cost,0),accum=assets.r
 function investmentsPage(){const usd=investments.filter(x=>x.currency==='USD').reduce((a,b)=>a+b.carrying,0);return `${pageHead('Specialist workspace','Short-Term Investments','Track placements, maturities, carrying value, accruals, limits, issuer concentration and governed evidence.',btn(`${icon('plus')} New placement`,'new-investment','primary')+btn('Record maturity','record-maturity')+btn('Run interest accrual','run-interest'))}
 <div class="grid kpis">${kpi('Principal · USD',fmt(investments.filter(x=>x.currency==='USD').reduce((a,b)=>a+b.principal,0)),'active placements','invest')}${kpi('Carrying value · USD',fmt(usd),'principal + accruals','report')}${kpi('Accrued interest',fmt(46200),'July accrual','cash')}${kpi('Maturing in 30 days',fmt(827600),'1 placement','calendar','1','warn')}${kpi('Weighted yield','8.7%','USD portfolio','report')}${kpi('Limit exceptions','1','issuer concentration','warning','1','bad')}</div>
 <div class="split-2"><div>${card('Investment register','Placements, maturities and carrying values',`<div class="table-wrap"><table class="data-table"><thead><tr><th>Reference</th><th>Issuer</th><th>Instrument</th><th>Currency</th><th class="num">Principal</th><th>Yield</th><th>Maturity</th><th class="num">Carrying value</th><th>Limit</th><th>Status</th></tr></thead><tbody>${investments.map(x=>`<tr data-action="investment-detail" data-id="${x.id}"><td class="link">${x.id}</td><td>${x.issuer}</td><td>${x.type}</td><td>${x.currency}</td><td class="num">${fmt(x.principal,x.currency)}</td><td>${x.rate}%</td><td>${x.maturity}<span class="sub">${x.days?x.days+' days':'On demand'}</span></td><td class="num">${fmt(x.carrying,x.currency)}</td><td>${badge(x.limit)}</td><td>${badge(x.status)}</td></tr>`).join('')}</tbody></table></div>`)}</div><div class="stack sticky">${card('Maturity ladder','Upcoming liquidity events',`<div class="chart-shell" style="height:195px"><svg viewBox="0 0 420 180" preserveAspectRatio="xMidYMid meet"><line class="chart-grid" x1="35" y1="145" x2="405" y2="145"/><rect class="chart-bar alt" x="55" y="79" width="42" height="66" rx="4"/><rect class="chart-bar" x="120" y="40" width="42" height="105" rx="4"/><rect class="chart-bar alt" x="185" y="95" width="42" height="50" rx="4"/><rect class="chart-bar" x="250" y="62" width="42" height="83" rx="4"/><rect class="chart-bar alt" x="315" y="114" width="42" height="31" rx="4"/><text class="chart-axis" x="76" y="163" text-anchor="middle">0–30</text><text class="chart-axis" x="141" y="163" text-anchor="middle">31–60</text><text class="chart-axis" x="206" y="163" text-anchor="middle">61–90</text><text class="chart-axis" x="271" y="163" text-anchor="middle">91–120</text><text class="chart-axis" x="336" y="163" text-anchor="middle">120+</text><text class="chart-axis" x="4" y="12">Maturity value</text></svg></div>`)}${card('Treasury controls','Counterparty and evidence assertions',statusRows([['Issuer limits','1 concentration review','Review'],['Placement approvals','All approved','Complete'],['Interest schedules','5 of 5 generated','Complete'],['Evidence files','Term sheets and confirmations','Complete'],['Market valuation','Not required for held-to-maturity','Recorded']]),btn('Open concentration analysis','issuer-analysis','soft small'))}</div></div>`}
-function expensesPage(){return `${pageHead('Additional workflow','Expenses and Employee Claims','Review itemised claims, receipts, policy exceptions, budgets and reimbursement approvals.',btn(`${icon('plus')} New claim`,'new-claim','primary')+btn('Import corporate card','import-card'))}
+function expensesPage(){return `${pageHead('Additional workflow','Expenses','Record business expenses, approvals, ledger posting, payment and supporting evidence.',btn(`${icon('plus')} New claim`,'new-claim','primary')+btn('Import corporate card','import-card'))}
 <div class="grid kpis">${kpi('Submitted',fmt(36480),'45 claims','expense')}${kpi('Awaiting review',fmt(12744.5),'14 claims','warning','14','warn')}${kpi('Policy exceptions',fmt(6320.45),'4 claims','warning','4','bad')}${kpi('Approved unpaid',fmt(18520),'18 claims','payable')}${kpi('Missing receipts','4','reimbursement blocked','file','4','bad')}${kpi('Average cycle','2.8 days','target 3 days','calendar')}</div>
 <div class="split-2"><div>${card('Claims queue','Itemised spend and control status',`<div class="table-wrap"><table class="data-table"><thead><tr><th>Claim</th><th>Employee</th><th>Purpose</th><th>Submitted</th><th class="num">Amount</th><th>Receipts</th><th>Budget</th><th>Policy</th><th>Status</th></tr></thead><tbody>${claims.map(x=>`<tr data-action="claim-detail" data-id="${x.id}"><td class="link">${x.id}</td><td>${x.employee}</td><td>${x.purpose}</td><td>${x.submitted}</td><td class="num">${fmt(x.amount,x.currency)}</td><td>${x.receipts}</td><td>${x.budget}</td><td>${badge(x.policy)}</td><td>${badge(x.status)}</td></tr>`).join('')}</tbody></table></div>`)}</div><div class="stack sticky">${card('Selected claim','EXP-2026-0739 · Nigel Moyo',`<div class="mini-sheet"><div class="head"><strong>Line item</strong><strong>Category</strong><strong>Receipt</strong><strong>Amount</strong></div><div><span>Air ticket</span><span>Travel</span><span>Attached</span><span>${fmt(920)}</span></div><div><span>Accommodation</span><span>Lodging</span><span>Attached</span><span>${fmt(540)}</span></div><div><span>Meals</span><span>Subsistence</span><span>Attached</span><span>${fmt(210)}</span></div><div><span>Transport</span><span>Local travel</span><span>Attached</span><span>${fmt(150)}</span></div></div><div style="margin-top:10px">${statusRows([['Receipt coverage','5 of 5','Complete'],['Budget availability','Within project budget','Complete'],['Daily meal limit','Exceeded by '+fmt(35),'Exception'],['Manager approval','Recorded','Complete'],['Finance approval','Pending','Pending']])}</div>`,btn('Return claim','return-claim','danger small')+btn('Approve claim','approve-claim','primary small'))}${card('Policy analytics','Exception drivers this month',`${progressRow('Travel class',42,'5 exceptions','amber')}${progressRow('Receipt quality',31,'4 exceptions','amber')}${progressRow('Daily limits',18,'2 exceptions','red')}${progressRow('Late submission',9,'1 exception')}`)}</div></div>`}
 function coaPage(){return `${pageHead('Governance workspace','Chart of Accounts Governance','Govern account changes as versioned, impact-assessed and approvable change sets across entities and reports.',btn('Export chart','export-coa')+btn(`${icon('plus')} New change set`,'new-coa-change','primary'))}
@@ -354,7 +354,7 @@ function navCount(id){
  const len=(a,f)=>Array.isArray(a)?a.filter(f).length:null;
  const openStatuses=x=>!['Approved','Complete','Rejected','Void','Posted','Paid'].includes(x&&x.status);
  let v=null;
- if(id==='approvals')v=S8?len(S8.approvals,openStatuses):null;
+ if(id==='approvals'){const q=window.AccLive&&window.AccLive.apqLoad?window.AccLive.apqLoad():null;v=q&&q.state==='ok'&&Array.isArray(q.data)?q.data.length:null}
  else if(id==='journals')v=S8?len(S8.journals,x=>x.status==='Submitted'):null;
  else if(id==='payables')v=S8?len(S8.bills,x=>(Number(x.open)||0)>0):null;
  else if(id==='receivables')v=S8?len(S8.invoices,x=>(Number(x.open)||0)>0):null;
@@ -365,7 +365,7 @@ function navCount(id){
 }
 function renderNav(){const navEl=$('#nav');if(!navEl)return;navEl.innerHTML=navGroups.map(([g,items])=>{const allowed=items.filter(([id])=>permittedPage(id));if(!allowed.length)return'';return `<div class="nav-group">${g}</div>${allowed.map(([id,label,ico])=>{const count=navCount(id);return `<button class="nav-item ${state.page===id?'active':''}" data-page="${id}" title="${label}"><span class="nav-icon">${icon(ico)}</span><span class="nav-label">${label}</span>${count?`<span class="nav-count">${count}</span>`:''}</button>`}).join('')}`}).join('')}
 function applyTheme(){rootEl.dataset.theme=state.theme;const themeBtn=$('#themeBtn');if(themeBtn)themeBtn.innerHTML=icon(state.theme==='dark'?'sun':'moon');$$('[data-action="apps-launcher"]').forEach(btn=>{btn.innerHTML=icon('apps')})}
-function render(){if(!document.contains(rootEl))return;if(!permittedPage(state.page)){const first=navGroups.flatMap(x=>x[1]).find(x=>permittedPage(x[0]));state.page=first?first[0]:'overview'}renderNav();const mainEl=$('#main');if(!mainEl)return;mainEl.innerHTML=(pages[state.page]||overviewPage)();const setText8=(sel,v)=>{const el=$(sel);if(el)el.textContent=v};const setVal8=(sel,v)=>{const el=$(sel);if(el)el.value=v};const setHTML8=(sel,v)=>{const el=$(sel);if(el)el.innerHTML=v};setText8('#profileRole',state.role);setVal8('#roleSelect',state.role);setVal8('#entitySelect',state.entity);setVal8('#periodSelect',state.period);applyTheme();setHTML8('#menuBtn',icon('menu'));setHTML8('#bellBtn',icon('bell'));setHTML8('#searchIcon',icon('search'));setHTML8('#drawerClose',icon('x'));setHTML8('#modalClose',icon('x'));setHTML8('#commandIcon',icon('search'));if(typeof window.__ACCOUNTING_V52_NAV__==='function')window.__ACCOUNTING_V52_NAV__(state.page)}
+function render(){if(!document.contains(rootEl))return;if(!permittedPage(state.page)){const first=navGroups.flatMap(x=>x[1]).find(x=>permittedPage(x[0]));state.page=first?first[0]:'overview'}renderNav();const mainEl=$('#main');if(!mainEl)return;mainEl.innerHTML=(state.page==='overview'&&window.__AC52_LEGACY_DASHBOARD__?'<div id="ac52LegacyDashboardSlot"></div>':(pages[state.page]||overviewPage)());const setText8=(sel,v)=>{const el=$(sel);if(el)el.textContent=v};const setVal8=(sel,v)=>{const el=$(sel);if(el)el.value=v};const setHTML8=(sel,v)=>{const el=$(sel);if(el)el.innerHTML=v};setText8('#profileRole',state.role);setVal8('#roleSelect',state.role);setVal8('#entitySelect',state.entity);setVal8('#periodSelect',state.period);applyTheme();setHTML8('#menuBtn',icon('menu'));setHTML8('#bellBtn',icon('bell'));setHTML8('#searchIcon',icon('search'));setHTML8('#drawerClose',icon('x'));setHTML8('#modalClose',icon('x'));setHTML8('#commandIcon',icon('search'));if(typeof window.__ACCOUNTING_V52_NAV__==='function')window.__ACCOUNTING_V52_NAV__(state.page)}
 function goPage(id){if(!permittedPage(id))return deny(pagePermission[id]);state.page=id;if(typeof window.__ACCOUNTING_V52_NAV__==='function')window.__ACCOUNTING_V52_NAV__(id);closeDrawer();closeModal();closeCommand();$('#app').classList.remove('mobile-nav');render()}
 function ledgerDetail(id){const t=ledgerTxns.find(x=>x.id===id);if(!t)return;openDrawer(`${t.id} · ${t.status}`,`${t.account} · ${t.date}`,`<div class="grid three">${kpi('Debit',t.debit?fmt(t.debit,t.currency):'-','posted value','ledger')}${kpi('Credit',t.credit?fmt(t.credit,t.currency):'-','posted value','ledger')}${kpi('Currency',t.currency,'transaction currency','fx')}</div><div class="stack" style="margin-top:13px">${card('Transaction context','Source, dimensions and ownership',statusRows([['Description',t.desc,'Recorded'],['Source module',t.source,'Linked'],['Entity',t.entity,'Recorded'],['Department',t.dept,'Recorded'],['Maker',t.maker,'Recorded'],['Checker',t.checker,t.checker==='Blocked'?'Blocked':'Recorded']]))}${card('Posting evidence','Linked documents and source records',`<div class="pill-list"><span class="pill">Source record · ${t.source}</span><span class="pill">Posting certificate.pdf</span><span class="pill">Control validation.json</span></div><div class="note" style="margin-top:10px">This transaction is linked to its source record, approval trail and immutable posting event.</div>`)}${card('Audit history','Chronological record',`<div class="timeline"><div class="timeline-item"><div class="timeline-dot">1</div><div><strong>Record created</strong><span>${t.maker} · ${t.date}</span></div></div><div class="timeline-item"><div class="timeline-dot">2</div><div><strong>Control validation completed</strong><span>Dimensions, account rules and period validated</span></div></div><div class="timeline-item"><div class="timeline-dot">3</div><div><strong>${t.status==='Posted'?'Posted to ledger':'Current status: '+t.status}</strong><span>${t.checker}</span></div></div></div>`)}</div>`,btn('Open source record','source-record','soft')+btn('Export evidence','download-evidence','primary'))}
 function openRecordDrawer(title,subtitle,rows,actions=''){openDrawer(title,subtitle,statusRows(rows),actions)}
@@ -1230,7 +1230,7 @@ window.MatanhoAccounting=Object.freeze({version:'1.0.0',render,navigate:goPage,g
   const oldOverviewV4=pages.overview;
   pages.ledger=ledgerPageV4;pages.journals=journalsPageV4;pages.cash=cashPageV4;pages.receivables=receivablesPageV4;pages.payables=payablesPageV4;pages.inventory=inventoryPageV4;pages.assets=assetsPageV4;pages.reports=reportsPageV4;pages.access=accessPageV4;pages.approvals=approvalsPageV4;pages.expenses=expensesPageV4;
   pages.trialbalance=()=>{state.selectedReportV4='trial';return reportsPageV4()};pagePermission.trialbalance='reports.build';
-  const reportGroup=navGroups.find(g=>g[0]==='Reporting & compliance');if(reportGroup&&!reportGroup[1].some(x=>x[0]==='trialbalance'))reportGroup[1].splice(1,0,['trialbalance','Trial Balance','ledger']);
+  // Trial Balance remains available as a report without a separate sidebar item.
 
   function openCashModalV4(type){const title=type==='receipt'?'New cash receipt':type==='payment'?'New cash payment':'Bank transfer';const counterDefault=type==='receipt'?'4001':'5110';openModal(title,'Business-task entry; the system generates the balanced journal automatically',`<div class="form-grid two-col"><div class="field"><label>Reference number</label><input class="input" id="cashRefV4" value="CB-${type.toUpperCase()}-${Date.now().toString().slice(-5)}"></div><div class="field"><label>Transaction date</label><input class="input" id="cashDateV4" value="31 Jul 2026"></div><div class="field full"><label>Counterparty / narration</label><input class="input" id="cashNarrationV4" placeholder="Who was paid or who made the receipt?"></div><div class="field"><label>Counter-account</label><select class="select" id="cashCounterV4">${accountOptionsV4(true,counterDefault)}</select></div><div class="field"><label>Amount</label><input class="input" id="cashAmountV4" type="number" step="0.01" min="0"></div><div class="field"><label>Transaction currency</label><select class="select" id="cashCurrencyV4"><option>USD</option><option>ZiG</option><option>ZAR</option></select></div><div class="field"><label>Exchange rate to USD</label><input class="input" id="cashRateV4" type="number" step="0.0001" value="1"></div><div class="field full"><label>Supporting document</label><input class="input" type="file"></div></div><div class="journal-preview-v4"><strong>Automatic journal</strong><span>${type==='receipt'?'DR 1100 Bank / Cash · CR selected counter-account':type==='payment'?'DR selected counter-account · CR 1100 Bank / Cash':'Two bank-account lines with no income-statement effect'}</span></div>`,btn('Cancel','close-modal')+btn('Validate and post','post-cash-v4','primary',type),true)}
   function saveCashV4(type){const amount=Number($v4('#cashAmountV4')?.value),rate=Number($v4('#cashRateV4')?.value),counter=$v4('#cashCounterV4')?.value,currency=$v4('#cashCurrencyV4')?.value||'USD',description=$v4('#cashNarrationV4')?.value||'Cashbook transaction',sourceId=$v4('#cashRefV4')?.value||'CASH',date=$v4('#cashDateV4')?.value||'31 Jul 2026';if(!(amount>0))throw new Error('Enter a positive amount.');if(counter==='1100'&&type!=='transfer')throw new Error('Select a non-bank counter-account.');let lines,cf='Operating';if(type==='receipt')lines=[lineV4('1100',amount),lineV4(counter,0,amount)];else if(type==='payment')lines=[lineV4(counter,amount),lineV4('1100',0,amount)];else lines=[lineV4('1100',amount),lineV4('1100',0,amount)];const a=accountMapV4[counter];if(a?.type==='Asset'&&counter!=='1100')cf='Investing';if(['Liability','Equity'].includes(a?.type))cf='Financing';const j=postJournalV4({date,source:'Cashbook',sourceId,description,currency,rate,cashFlow:cf,maker:currentUserV4(),checker:'Automatic controls',lines});closeModal();render();toast('Cashbook entry posted',`${j.id} was generated and posted with balanced debit and credit lines.`)}
@@ -1355,7 +1355,10 @@ let v5Banks=v5Store.get('matanho-v5-banks',[
  {id:'FBC-USD-004',name:'FBC Custody USD',bank:'FBC Bank',currency:'USD',account:'•••• 9104',gl:'1100-04',balance:412600,status:'Restricted',feed:'Manual statement'}
 ]);
 let v5Letterhead=v5Store.get('matanho-v5-letterhead',{legal:'Matanho Capital Partners (Private) Limited',tagline:'Investment Management ERP',address:'11th Floor, Central Park, Harare, Zimbabwe',email:'finance@matanho.africa',phone:'+263 24 200 0000',registration:'Company No. 21487/2025 · TIN 1002847619',footer:'Confidential financial information · Generated by Matanho Accounting'});
-let v5Rates=v5Store.get('matanho-v5-rates',{pair:'USD/ZWG',bid:26.2057,ask:27.5495,avg:26.8776,date:'27 Jul 2026',source:'Reserve Bank of Zimbabwe',updated:'Cached official snapshot'});
+const v5RateFallback={pair:'USD/ZWG',bid:26.2057,ask:27.5495,avg:26.8776,date:'27 Jul 2026',source:'Reserve Bank of Zimbabwe',updated:'Cached official snapshot'};
+const v5StoredRates=v5Store.get('matanho-v5-rates',v5RateFallback);
+const v5SafeRate=(value,fallback)=>value!=null&&value!==''&&Number.isFinite(Number(value))?Number(value):fallback;
+let v5Rates={...v5RateFallback,...(v5StoredRates&&typeof v5StoredRates==='object'?v5StoredRates:{}),bid:v5SafeRate(v5StoredRates?.bid,v5RateFallback.bid),ask:v5SafeRate(v5StoredRates?.ask,v5RateFallback.ask),avg:v5SafeRate(v5StoredRates?.avg,v5RateFallback.avg),date:typeof v5StoredRates?.date==='string'&&v5StoredRates.date?v5StoredRates.date:v5RateFallback.date,source:typeof v5StoredRates?.source==='string'&&v5StoredRates.source?v5StoredRates.source:v5RateFallback.source};
 const v5Timesheets=[
  {id:'TS-2026-W31-001',employee:'Tendai Ncube',role:'Senior Accountant',project:'MFI Loan Portfolio Audit',client:'Mukuru Microfinance',week:'27 Jul–02 Aug',hours:42,billable:36,cost:1890,status:'Submitted',manager:'Farai Mapfumo'},
  {id:'TS-2026-W31-002',employee:'Nyasha Dube',role:'AR Officer',project:'Fund Administration',client:'Matanho Growth Fund I',week:'27 Jul–02 Aug',hours:40,billable:32,cost:1280,status:'Approved',manager:'Tariro Moyo'},
@@ -1483,9 +1486,9 @@ ${filterBar([v5Field('Entity / fund',v5Select('v5ReportEntity',['Matanho Capital
 
 /* Short-term investments */
 const v5AccrualSeries=[12.4,25.1,38.2,51.7,65.6,79.9,94.6,109.8,125.4,141.5,158.0,174.9];
-function investmentsPageV5(){const totalUSD=investments.filter(x=>x.currency==='USD').reduce((s,x)=>s+x.carrying,0),accrued=investments.reduce((s,x)=>s+Math.max(0,x.carrying-x.principal),0);return `${pageHeader('Treasury and liquidity','Short-Term Investments','CFO-grade liquidity, yield, maturity, counterparty and daily accrual management with multi-currency translation and automated ledger postings.',v5Button('Run daily accrual','v5-run-accrual')+v5Button('New instrument','v5-new-investment','primary'))}
+function investmentsPageV5(){const totalUSD=investments.filter(x=>x.currency==='USD').reduce((s,x)=>s+(Number(x.carrying)||0),0),accrued=investments.reduce((s,x)=>s+Math.max(0,(Number(x.carrying)||0)-(Number(x.principal)||0)),0),spotRateValue=v5Rates?.avg,spotRate=Number(spotRateValue),spotRateDisplay=spotRateValue!=null&&spotRateValue!==''&&Number.isFinite(spotRate)?spotRate.toFixed(4):'?';return `${pageHeader('Treasury and liquidity','Short-Term Investments','CFO-grade liquidity, yield, maturity, counterparty and daily accrual management with multi-currency translation and automated ledger postings.',v5Button('Run daily accrual','v5-run-accrual')+v5Button('New instrument','v5-new-investment','primary'))}
 ${filterBar([v5Field('Entity / fund',v5Select('v5InvEntity',['Group treasury','Matanho Capital Partners','Growth Fund I','Pension Fund'],'Group treasury')),v5Field('Currency',v5Select('v5InvCurrency',['All currencies','USD','ZWG','ZAR'],'All currencies')),v5Field('Instrument',v5Select('v5InvType',['All instruments','Money market','Treasury bill','Fixed deposit','Commercial paper'],'All instruments')),v5Field('Broker / issuer',v5Select('v5InvIssuer',['All issuers',...new Set(investments.map(x=>x.issuer))],'All issuers')),v5Field('Maturity horizon',v5Select('v5InvMaturity',['All maturities','0–30 days','31–60 days','61–90 days','90+ days'],'All maturities')),v5Field('Valuation date','<input class="input" type="date" value="2026-08-01">')])}
-<div class="v5-four-grid">${v5Kpi('Portfolio value',v5Money(totalUSD),'USD instruments + accruals','Real-time')}${v5Kpi('Accrued income',v5Money(accrued),'Unsettled interest','Daily')}${v5Kpi('Weighted APY','9.14%','All active instruments','+0.24pp')}${v5Kpi('30-day liquidity',v5Money(827600),'One maturity + on-demand MMF','18.7%')}</div><div class="v5-investment-layout" style="margin-top:14px"><div class="stack">${v5Panel('Portfolio value and daily accrual','Principal, accrued interest and translated carrying value',`<svg class="v5-chart" viewBox="0 0 760 250"><defs><linearGradient id="v5Area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1768ee" stop-opacity=".24"/><stop offset="1" stop-color="#1768ee" stop-opacity=".01"/></linearGradient></defs>${[35,80,125,170,215].map(y=>`<line class="grid" x1="55" x2="738" y1="${y}" y2="${y}"/>`).join('')}<path class="area" d="M55 205 ${v5AccrualSeries.map((v,i)=>`L${55+i*61} ${205-v/1.1}`).join(' ')} L726 220 L55 220 Z"/><path class="line" d="M55 205 ${v5AccrualSeries.map((v,i)=>`L${55+i*61} ${205-v/1.1}`).join(' ')}"/>${v5AccrualSeries.map((v,i)=>`<circle class="point" cx="${55+i*61}" cy="${205-v/1.1}" r="3"/><text x="${55+i*61}" y="241" text-anchor="middle">${i+1} Aug</text>`).join('')}<text x="10" y="18">Accrued income · USD ‘000</text></svg>`,v5Button('Daily yield report','v5-preview-investment-report')+v5Button('FX translation','navigate-v3','soft','fx'))}${v5Panel('Investment register','Click an instrument for daily accruals, rate history, settlement and journal evidence',`<div class="table-wrap"><table class="data-table"><thead><tr><th>Instrument</th><th>Issuer / broker</th><th>Category</th><th>Entity / fund</th><th>Currency</th><th class="num">Principal</th><th>APY</th><th>Day count</th><th>Maturity</th><th class="num">Accrued</th><th class="num">Carrying value</th><th>Status</th></tr></thead><tbody>${investments.map((x,i)=>`<tr data-action="v5-investment-detail" data-id="${x.id}"><td class="link">${x.id}</td><td>${x.issuer}</td><td>${x.type}</td><td>${i%2?'Growth Fund I':'Group Treasury'}</td><td>${x.currency}</td><td class="num">${v5Money(x.principal,x.currency)}</td><td>${x.rate}%</td><td>${i%2?'Actual/365':'Actual/360'}</td><td>${x.maturity}<span class="sub">${x.days?x.days+' days':'On demand'}</span></td><td class="num">${v5Money(x.carrying-x.principal,x.currency)}</td><td class="num">${v5Money(x.carrying,x.currency)}</td><td>${badge(x.status)}</td></tr>`).join('')}</tbody></table></div>`,v5Button('Export register','v5-export-investments'))}</div><aside class="stack">${v5Panel('Maturity heat map','Expected cash inflows by week and concentration',`<div class="v5-heatmap">${['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14'].map((w,i)=>`<div class="v5-heatcell l${1+(i*3)%5}"><strong>${w}</strong><span>${i%4===0?'$827k':i%3===0?'$640k':i%5===0?'ZiG 9.1m':'$0'}</span></div>`).join('')}</div><div class="v5-callout warn" style="margin-top:10px"><strong>Concentration review</strong><span>18.6% of liquid assets are held with Old Mutual, above the configured 15% internal review threshold.</span></div>`,v5Button('Open limit analysis','v5-investment-limits','soft'))}${v5Panel('Liquidity forecast','30, 60 and 90-day cash inflows',`${[['0–30 days',827600,82],['31–60 days',1269800,72],['61–90 days',651300,49],['90+ days',9128000,38]].map(x=>`<div class="v5-maturity-timeline"><span>${x[0]}</span><div class="track"><i style="width:${x[2]}%"></i></div><strong>${x[0]==='90+ days'?'ZiG 9.13m':v5Money(x[1])}</strong></div>`).join('')}`)}${v5Panel('Accrual engine','Continuous accounting controls',statusRows([['Last batch','31 Jul 2026 · 23:59 CAT','Complete'],['Active instruments','5 of 5 processed','Complete'],['Draft vs approved','Draft · weekly CFO review','Configured'],['Rate tables','Effective-dated','Complete'],['FX spot rate',`${v5Rates.avg.toFixed(4)} · RBZ`,'Recorded'],['Next run','01 Aug 2026 · 23:59 CAT','Scheduled']]))}</aside></div>`}
+<div class="v5-four-grid">${v5Kpi('Portfolio value',v5Money(totalUSD),'USD instruments + accruals','Real-time')}${v5Kpi('Accrued income',v5Money(accrued),'Unsettled interest','Daily')}${v5Kpi('Weighted APY','9.14%','All active instruments','+0.24pp')}${v5Kpi('30-day liquidity',v5Money(827600),'One maturity + on-demand MMF','18.7%')}</div><div class="v5-investment-layout" style="margin-top:14px"><div class="stack">${v5Panel('Portfolio value and daily accrual','Principal, accrued interest and translated carrying value',`<svg class="v5-chart" viewBox="0 0 760 250"><defs><linearGradient id="v5Area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1768ee" stop-opacity=".24"/><stop offset="1" stop-color="#1768ee" stop-opacity=".01"/></linearGradient></defs>${[35,80,125,170,215].map(y=>`<line class="grid" x1="55" x2="738" y1="${y}" y2="${y}"/>`).join('')}<path class="area" d="M55 205 ${v5AccrualSeries.map((v,i)=>`L${55+i*61} ${205-v/1.1}`).join(' ')} L726 220 L55 220 Z"/><path class="line" d="M55 205 ${v5AccrualSeries.map((v,i)=>`L${55+i*61} ${205-v/1.1}`).join(' ')}"/>${v5AccrualSeries.map((v,i)=>`<circle class="point" cx="${55+i*61}" cy="${205-v/1.1}" r="3"/><text x="${55+i*61}" y="241" text-anchor="middle">${i+1} Aug</text>`).join('')}<text x="10" y="18">Accrued income · USD ‘000</text></svg>`,v5Button('Daily yield report','v5-preview-investment-report')+v5Button('FX translation','navigate-v3','soft','fx'))}${v5Panel('Investment register','Click an instrument for daily accruals, rate history, settlement and journal evidence',`<div class="table-wrap"><table class="data-table"><thead><tr><th>Instrument</th><th>Issuer / broker</th><th>Category</th><th>Entity / fund</th><th>Currency</th><th class="num">Principal</th><th>APY</th><th>Day count</th><th>Maturity</th><th class="num">Accrued</th><th class="num">Carrying value</th><th>Status</th></tr></thead><tbody>${investments.map((x,i)=>`<tr data-action="v5-investment-detail" data-id="${x.id}"><td class="link">${x.id}</td><td>${x.issuer}</td><td>${x.type}</td><td>${i%2?'Growth Fund I':'Group Treasury'}</td><td>${x.currency}</td><td class="num">${v5Money(x.principal,x.currency)}</td><td>${x.rate}%</td><td>${i%2?'Actual/365':'Actual/360'}</td><td>${x.maturity}<span class="sub">${x.days?x.days+' days':'On demand'}</span></td><td class="num">${v5Money(x.carrying-x.principal,x.currency)}</td><td class="num">${v5Money(x.carrying,x.currency)}</td><td>${badge(x.status)}</td></tr>`).join('')}</tbody></table></div>`,v5Button('Export register','v5-export-investments'))}</div><aside class="stack">${v5Panel('Maturity heat map','Expected cash inflows by week and concentration',`<div class="v5-heatmap">${['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14'].map((w,i)=>`<div class="v5-heatcell l${1+(i*3)%5}"><strong>${w}</strong><span>${i%4===0?'$827k':i%3===0?'$640k':i%5===0?'ZiG 9.1m':'$0'}</span></div>`).join('')}</div><div class="v5-callout warn" style="margin-top:10px"><strong>Concentration review</strong><span>18.6% of liquid assets are held with Old Mutual, above the configured 15% internal review threshold.</span></div>`,v5Button('Open limit analysis','v5-investment-limits','soft'))}${v5Panel('Liquidity forecast','30, 60 and 90-day cash inflows',`${[['0–30 days',827600,82],['31–60 days',1269800,72],['61–90 days',651300,49],['90+ days',9128000,38]].map(x=>`<div class="v5-maturity-timeline"><span>${x[0]}</span><div class="track"><i style="width:${x[2]}%"></i></div><strong>${x[0]==='90+ days'?'ZiG 9.13m':v5Money(x[1])}</strong></div>`).join('')}`)}${v5Panel('Accrual engine','Continuous accounting controls',statusRows([['Last batch','31 Jul 2026 · 23:59 CAT','Complete'],['Active instruments','5 of 5 processed','Complete'],['Draft vs approved','Draft · weekly CFO review','Configured'],['Rate tables','Effective-dated','Complete'],['FX spot rate',`${spotRateDisplay} · RBZ`,'Recorded'],['Next run','01 Aug 2026 · 23:59 CAT','Scheduled']]))}</aside></div>`}
 
 /* Timesheets */
 function timesheetsPageV5(){const pending=v5Timesheets.filter(x=>x.status==='Submitted').length,total=v5Timesheets.reduce((s,x)=>s+x.hours,0),bill=v5Timesheets.reduce((s,x)=>s+x.billable,0);return `${pageHeader('Project accounting','Timesheets & Project Costing','Review submitted time, project allocation, billable utilisation, payroll cost and customer invoicing readiness before posting project journals.',v5Button('Import timesheets','v5-import-timesheets')+v5Button('Approve selected','v5-approve-timesheets','primary'))}
@@ -2196,7 +2199,7 @@ function overviewPage8(){const cash=S.banks.reduce((s,b)=>s+accountDisplayBalanc
  ['VAT reconciliation exception','Supplier tax invoice correction required','Exception','compliance'],['Unmatched bank statement lines',`${S.reconciliation.statement.filter(x=>x.status!=='Matched').length} statement items require resolution`,'Review','reconciliation'],['Journal approval queue',`${pending} controlled records require an independent checker`,'Pending','approvals'],['Investment accrual batch',`${S.investments.length} instruments scheduled at 23:59 CAT`,'Scheduled','investments'],['Receivable collection priority',`${S.invoices.filter(x=>/Overdue/i.test(x.status)).length} overdue invoice requires action`,'Overdue','receivables']
  ].map((x,i)=>`<div class="status-line" data-action="v8-go-page" data-id="${x[3]}" style="cursor:pointer"><div><strong>${x[0]}</strong><span>${x[1]}</span></div>${badge8(x[2])}</div>`).join('');return `<div class="v8-page">${head8('Finance operating system','Accounting Command Centre','A live, task-first finance workspace. Every sub-ledger action creates or routes a balanced journal, updates the general ledger and preserves a complete audit trail.',btn8(`${icon('plus')} New journal`,'v8-go-page','primary','journals')+btn8('New receipt','v8-open-cash','soft','receipt')+btn8('Preview financials','v8-go-page','','reports'))}<div class="v8-grid v8-kpis">${kpi8('Cash and cash equivalents',money8(cash),'Across 3 active banks','Live','v8-go-page','cash')}${kpi8('Accounts receivable',money8(ar),`${S.invoices.filter(x=>x.outstanding>0).length} open invoices`,'Collections','v8-go-page','receivables')}${kpi8('Accounts payable',money8(ap),`${S.bills.filter(x=>x.outstanding>0).length} open supplier bills`,'Payments','v8-go-page','payables')}${kpi8('Revenue and investment income',money8(rev),'Posted ledger balances','YTD','v8-go-page','reports')}${kpi8('Pending approvals',String(pending),'Maker-checker queue','Controlled','v8-go-page','approvals')}${kpi8('Control exceptions',String(exceptions),'Tax, cash and master data','Review','v8-go-page','audit')}</div><div class="v8-split"><div class="v8-stack">${panel8('Actual vs budget','Trailing 12 months · select a month for underlying invoices and journals',barChart8(),btn8('Open management report','v8-go-page','small soft','reports'))}${panel8('Recent immutable ledger activity','Posted journals, owners and source evidence',table8(['Journal','Date','Description','Base amount','Status','Maker'],journalRows,'760px'),btn8('General ledger','v8-go-page','small','ledger'))}</div><aside class="v8-stack">${panel8('Control and approval queue','Risk-ranked work requiring action',queue,btn8('Open approval centre','v8-go-page','small soft','approvals'))}${panel8('Period close integrity','Live readiness across the accounting cycle',`<div class="v8-flow"><div class="v8-flow-step"><i>1</i><div><strong>Sub-ledgers</strong><span>Cash, AR and AP posted</span></div></div><div class="v8-flow-step"><i>2</i><div><strong>Reconciliation</strong><span>${S.reconciliation.statement.filter(x=>x.status==='Matched').length} matched lines</span></div></div><div class="v8-flow-step pending"><i>3</i><div><strong>Trial balance</strong><span>${Math.abs(trialBalance8().reduce((s,x)=>s+x.debit-x.credit,0))<.01?'Balanced':'Exception'}</span></div></div><div class="v8-flow-step pending"><i>4</i><div><strong>Statements</strong><span>Draft management pack</span></div></div><div class="v8-flow-step blocked"><i>5</i><div><strong>Period lock</strong><span>Approval outstanding</span></div></div></div><div class="v8-callout"><strong>Double-entry integrity</strong>Total debits equal total credits across all posted journals. Control accounts are updated only through their governed sub-ledgers.</div>`,btn8('Open close centre','v8-go-page','small','close'))}</aside></div></div>`}
 function cashRows8(){const bank=S.ui.cashBank,type=S.ui.cashTab;return S.cashbook.filter(x=>(bank==='all'||x.bankId===bank)&&(type==='all'||x.type.toLowerCase()===type)).map(x=>`<tr data-action="v8-cash-detail" data-id="${x.id}"><td>${date8(x.date)}</td><td class="v8-link">${x.id}</td><td>${bank8(x.bankId)?.name||'—'}<span class="v8-sub">${bank8(x.bankId)?.institution||''}</span></td><td>${x.type}</td><td>${esc8(x.counterparty||'—')}</td><td>${esc8(x.project||'—')}</td><td>${x.currency}</td><td class="num">${money8(x.amount,x.currency)}</td><td class="num">${money8(x.baseAmount,S.baseCurrency)}</td><td class="v8-link">${x.journal}</td><td>${badge8(x.status)}</td></tr>`).join('')||`<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:32px">No cashbook records match the current filters. Create a receipt, payment or transfer to begin.</td></tr>`}
-function cashPage8(){const selected=S.ui.cashBank==='all'?S.banks[0]:bank8(S.ui.cashBank),balance=selected?currentBankBalance8(selected.id):S.banks.reduce((s,b)=>s+currentBankBalance8(b.id),0),receipts=S.cashbook.filter(x=>x.type==='Receipt').reduce((s,x)=>s+x.baseAmount,0),payments=S.cashbook.filter(x=>x.type==='Payment').reduce((s,x)=>s+x.baseAmount,0),unmatched=S.reconciliation.statement.filter(x=>x.status!=='Matched').reduce((s,x)=>s+Math.abs(x.amount),0);return `<div class="v8-page">${head8('Cash operations','Cashbook & Daily Liquidity','Continuous receipts, payments, transfers and imported batches. Posted rows generate balanced journals atomically and retain transaction-currency, base-currency and rate evidence.',btn8('Import batch','v8-import-batch')+btn8('New receipt','v8-open-cash','primary','receipt')+btn8('New payment','v8-open-cash','','payment')+btn8('New transfer','v8-open-cash','','transfer'))}<div class="v8-filterbar">${field8('Cashbook',select8('v8CashBank',[['all','All cashbooks'],...S.banks.map(b=>[b.id,b.name])],S.ui.cashBank))}${field8('Posting period',select8('v8CashPeriod',['Jul 2026','Aug 2026','Custom'],'Jul 2026'))}${field8('Currency',select8('v8CashCurrencyFilter',['All currencies','USD','ZWG','ZAR'],'All currencies'))}${field8('Project / fund',select8('v8CashProjectFilter',['All projects','Corporate','Growth Fund I','MFI Portfolio','Pension Liquidity'],'All projects'))}${field8('Status',select8('v8CashStatusFilter',['All statuses','Posted','Draft','Exception'],'All statuses'))}${field8('Search',input8('v8CashSearch','','search','Reference, counterparty or journal'))}</div><div class="v8-grid v8-kpis">${kpi8('Selected cashbook',money8(balance),'Available ledger balance',selected?.currency||S.baseCurrency,'v8-bank-detail',selected?.id||S.banks[0].id)}${kpi8('Receipts posted',money8(receipts),'Current browser session','Sub-ledger')}${kpi8('Payments posted',money8(payments),'Current browser session','Sub-ledger')}${kpi8('Unreconciled value',money8(unmatched),'Statement lines requiring action','Review','v8-go-page','reconciliation')}${kpi8('Bank feeds',`${S.banks.filter(x=>/connected|daily/i.test(x.feed)).length}/${S.banks.length}`,'API, SFTP and statement upload','Operational')}${kpi8('Ledger integrity','Balanced','Cash journals validated','Live','v8-go-page','ledger')}</div><div class="v8-tabs">${[['all','All transactions'],['receipt','Receipts'],['payment','Payments'],['transfer','Transfers']].map(x=>`<button class="v8-tab ${S.ui.cashTab===x[0]?'active':''}" data-action="v8-cash-tab" data-id="${x[0]}">${x[1]}</button>`).join('')}</div><div class="v8-split"><div class="v8-stack">${panel8('Cashbook register','Posted and draft cash transactions with project, tax, FX and linked-journal evidence',table8(['Date','Batch','Cashbook','Type','Counterparty','Project / fund','Currency','Transaction amount','Base amount','Journal','Status'],cashRows8(),'1180px'),btn8('Export register','v8-export','small')+btn8('Validate period','v8-validate-cash-period','small soft'))}</div><aside class="v8-stack">${panel8('Cash position by bank','Ledger balance, feed status and reconciliation readiness',S.banks.map(b=>`<div class="status-line" data-action="v8-bank-detail" data-id="${b.id}" style="cursor:pointer"><div><strong>${b.name}</strong><span>${b.institution} · ${b.account} · ${b.feed}</span></div><div style="text-align:right"><strong>${money8(currentBankBalance8(b.id),S.baseCurrency)}</strong><span>${badge8(b.status)}</span></div></div>`).join(''),btn8('Manage banks','v8-go-page','small','settings'))}${panel8('Posting controls','Rules applied before a cash transaction reaches the ledger',`<div class="v8-validation-list"><div class="v8-validation">Duplicate reference, bank account and value-date check</div><div class="v8-validation">Period, account, tax and project-dimension validation</div><div class="v8-validation">Transaction and base-currency amounts with stored rate</div><div class="v8-validation">Balanced debit and credit lines posted atomically</div><div class="v8-validation warn">Large or sensitive entries route to maker-checker approval</div></div>`)}</aside></div></div>`}
+function cashPage8(){const selected=S.ui.cashBank==='all'?S.banks[0]:bank8(S.ui.cashBank),balance=selected?currentBankBalance8(selected.id):S.banks.reduce((s,b)=>s+currentBankBalance8(b.id),0),receipts=S.cashbook.filter(x=>x.type==='Receipt').reduce((s,x)=>s+x.baseAmount,0),payments=S.cashbook.filter(x=>x.type==='Payment').reduce((s,x)=>s+x.baseAmount,0),unmatched=S.reconciliation.statement.filter(x=>x.status!=='Matched').reduce((s,x)=>s+Math.abs(x.amount),0);return `<div class="v8-page">${head8('Cash operations','Cashbook & Daily Liquidity','Continuous receipts, payments, transfers and imported batches. Posted rows generate balanced journals atomically and retain transaction-currency, base-currency and rate evidence.',btn8('Import batch','v8-import-batch')+btn8('New receipt','v8-open-cash','primary','receipt')+btn8('New payment','v8-open-cash','','payment')+btn8('New transfer','v8-open-cash','','transfer'))}<div class="v8-filterbar">${field8('Cashbook',select8('v8CashBank',[['all','All cashbooks'],...S.banks.map(b=>[b.id,b.name])],S.ui.cashBank))}${field8('Posting period',select8('v8CashPeriod',['Jul 2026','Aug 2026','Custom'],'Jul 2026'))}${field8('Currency',select8('v8CashCurrencyFilter',['All currencies','USD','ZWG','ZAR'],'All currencies'))}${field8('Project / fund',select8('v8CashProjectFilter',['All projects','Corporate','Growth Fund I','MFI Portfolio','Pension Liquidity'],'All projects'))}${field8('Status',select8('v8CashStatusFilter',['All statuses','Posted','Draft','Exception'],'All statuses'))}${field8('Search',input8('v8CashSearch','','search','Reference, counterparty or journal'))}</div><div class="v8-grid v8-kpis">${kpi8('Selected cashbook',S.banks.length?money8(balance):'No bank accounts configured',S.banks.length?'Available ledger balance':'Add a bank account in Settings',selected?.currency||S.baseCurrency,S.banks.length?'v8-bank-detail':'',selected?.id||S.banks[0]?.id||'')}${kpi8('Receipts posted',money8(receipts),'Current browser session','Sub-ledger')}${kpi8('Payments posted',money8(payments),'Current browser session','Sub-ledger')}${kpi8('Unreconciled value',money8(unmatched),'Statement lines requiring action','Review','v8-go-page','reconciliation')}${kpi8('Bank feeds',`${S.banks.filter(x=>/connected|daily/i.test(x.feed)).length}/${S.banks.length}`,'API, SFTP and statement upload','Operational')}${kpi8('Ledger integrity','Balanced','Cash journals validated','Live','v8-go-page','ledger')}</div><div class="v8-tabs">${[['all','All transactions'],['receipt','Receipts'],['payment','Payments'],['transfer','Transfers']].map(x=>`<button class="v8-tab ${S.ui.cashTab===x[0]?'active':''}" data-action="v8-cash-tab" data-id="${x[0]}">${x[1]}</button>`).join('')}</div><div class="v8-split"><div class="v8-stack">${panel8('Cashbook register','Posted and draft cash transactions with project, tax, FX and linked-journal evidence',table8(['Date','Batch','Cashbook','Type','Counterparty','Project / fund','Currency','Transaction amount','Base amount','Journal','Status'],cashRows8(),'1180px'),btn8('Export register','v8-export','small')+btn8('Validate period','v8-validate-cash-period','small soft'))}</div><aside class="v8-stack">${panel8('Cash position by bank','Ledger balance, feed status and reconciliation readiness',S.banks.map(b=>`<div class="status-line" data-action="v8-bank-detail" data-id="${b.id}" style="cursor:pointer"><div><strong>${b.name}</strong><span>${b.institution} · ${b.account} · ${b.feed}</span></div><div style="text-align:right"><strong>${money8(currentBankBalance8(b.id),S.baseCurrency)}</strong><span>${badge8(b.status)}</span></div></div>`).join(''),btn8('Manage banks','v8-go-page','small','settings'))}${panel8('Posting controls','Rules applied before a cash transaction reaches the ledger',`<div class="v8-validation-list"><div class="v8-validation">Duplicate reference, bank account and value-date check</div><div class="v8-validation">Period, account, tax and project-dimension validation</div><div class="v8-validation">Transaction and base-currency amounts with stored rate</div><div class="v8-validation">Balanced debit and credit lines posted atomically</div><div class="v8-validation warn">Large or sensitive entries route to maker-checker approval</div></div>`)}</aside></div></div>`}
 function cashEntryModal8(kind='receipt'){
  const isTransfer=kind==='transfer',title=kind==='receipt'?'New receipt':kind==='payment'?'New payment':'New bank transfer',accounts=S.accounts.filter(a=>a.posting&&!a.control&&(kind==='receipt'?['Revenue','Other Income','Current Liability','Equity'].includes(a.type):['Expense','Current Asset','Non-current Asset','Current Liability'].includes(a.type)));const defaultAccount=kind==='receipt'?'4100':'5140';
  openModal(title,'Guided cashbook entry · journal validation updates as you type',`<div class="v8-filterbar" style="grid-template-columns:repeat(3,minmax(0,1fr))">${field8('Source cashbook',select8('v8CashEntryBank',S.banks.map(b=>[b.id,b.name]),S.ui.cashBank==='all'?S.banks[0].id:S.ui.cashBank))}${field8('Currency',select8('v8CashEntryCurrency',['USD','ZWG','ZAR'],'USD'))}${field8('Exchange rate to USD',input8('v8CashEntryRate','1','number','','step="0.0001"'))}${isTransfer?field8('Destination cashbook',select8('v8CashEntryTarget',S.banks.map(b=>[b.id,b.name]),S.banks[1].id)):field8('Counterparty',select8('v8CashEntryCounterparty',['Direct entry',...S.customers.map(c=>c.name),...S.vendors.map(v=>v.name)],'Direct entry'))}${!isTransfer?field8(kind==='receipt'?'Credit account':'Debit account',select8('v8CashEntryAccount',accounts.map(a=>[a.code,`${a.code} · ${a.name}`]),defaultAccount)):''}${field8('Tax treatment',select8('v8CashEntryVat',[['0','No VAT'],['0.15','VAT 15%'],['0','Zero rated']],'0'))}${field8('Date',input8('v8CashEntryDate',new Date().toISOString().slice(0,10),'date'))}${field8('Reference',input8('v8CashEntryRef',`${kind==='receipt'?'RCPT':kind==='payment'?'PAY':'TRF'}-${String(S.seq.cash+1).padStart(4,'0')}`))}${field8('Amount',input8('v8CashEntryAmount','0','number','','min="0" step="0.01"'))}${field8('Project / fund',select8('v8CashEntryProject',['Corporate','Growth Fund I','MFI Portfolio','Pension Liquidity'],'Corporate'))}<div class="v8-field" style="grid-column:1/-1"><label>Description / narration</label><textarea class="v8-textarea" id="v8CashEntryDescription" placeholder="Explain the business purpose, document reference and counterparty"></textarea></div></div><div class="v8-split-even"><div>${panel8('Expected journal','The journal must balance before posting',`<div id="v8CashJournalPreview"></div>`)}</div><div>${panel8('Control result','Validation, source and evidence summary',`<div id="v8CashControlPreview"></div>`)}</div></div>`,btn8('Cancel','v8-close-modal')+btn8('Save draft','v8-save-cash-draft')+btn8('Review & post','v8-review-cash','primary',kind),true);setTimeout(updateCashPreview8,0)}
@@ -2330,7 +2333,7 @@ function investmentSeries8(inv,days=20){const out=[],den=dayDenominator8(inv.day
 function investmentLineChart8(inv){const data=(inv.daily?.length?inv.daily.slice(-20):investmentSeries8(inv,20)),w=820,h=250,p={l:54,r:20,t:20,b:36},vals=data.map(x=>x.balance),min=Math.min(...vals,0),max=Math.max(...vals,1),range=Math.max(1,max-min),pts=data.map((x,i)=>({x:p.l+i*(w-p.l-p.r)/Math.max(1,data.length-1),y:p.t+(max-x.balance)/range*(h-p.t-p.b),v:x}));const path=pts.map((x,i)=>`${i?'L':'M'} ${x.x.toFixed(1)} ${x.y.toFixed(1)}`).join(' ');return `<svg class="v8-chart" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="v8area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#087cff" stop-opacity=".26"/><stop offset="1" stop-color="#087cff" stop-opacity=".02"/></linearGradient></defs>${[0,.25,.5,.75,1].map(f=>{const y=p.t+f*(h-p.t-p.b),v=max-f*range;return `<line class="gridline" x1="${p.l}" x2="${w-p.r}" y1="${y}" y2="${y}"/><text x="4" y="${y+3}">${money8(v,inv.currency)}</text>`}).join('')}<path class="area" d="${path} L ${pts.at(-1)?.x||p.l} ${h-p.b} L ${p.l} ${h-p.b} Z"/><path class="line" d="${path}"/>${pts.filter((_,i)=>i%Math.max(1,Math.floor(data.length/6))===0||i===data.length-1).map(x=>`<circle class="dot" data-action="v8-investment-point" data-id="${inv.id}|${x.v.date}" cx="${x.x}" cy="${x.y}" r="4"><title>${x.v.date}: ${money8(x.v.balance,inv.currency)}</title></circle><text x="${x.x}" y="${h-12}" text-anchor="middle">${x.v.date.slice(5)}</text>`).join('')}<text x="${p.l}" y="12">Cumulative accrued interest (${inv.currency})</text></svg>`}
 function heatClass8(apy,risk){if(/High/i.test(risk)||apy<0)return'r2';if(/Review/i.test(risk))return'r1';if(apy>=10)return'g3';if(apy>=9)return'g2';if(apy>=8)return'g1';if(apy>=5)return'a1';return'a2'}
 function investmentHeatmap8(){const weeks=['W1','W2','W3','W4','W5'];return `<div class="v8-heatmap">${S.investments.flatMap(inv=>weeks.map((w,i)=>{const yieldRate=inv.apy+(i-2)*.08,cls=heatClass8(yieldRate,inv.risk);return `<div class="v8-heatcell ${cls}" data-action="v8-investment-heat" data-id="${inv.id}|${w}"><strong>${esc8(inv.issuer)}</strong><span>${yieldRate.toFixed(2)}%</span><em>${w} · ${esc8(inv.currency)} · ${esc8(inv.entity)}</em></div>`})).join('')}</div>`}
-function investmentsPage8(){const total=S.investments.reduce((s,x)=>s+investmentBaseValue8(x),0),accrued=S.investments.reduce((s,x)=>s+x.accrued*fx8(x.currency),0),daily=S.investments.reduce((s,x)=>{const den=dayDenominator8(x.dayCount,'2026-08-01');return s+(x.principal+x.accrued)*(x.apy/100)/den*fx8(x.currency)},0),maturing=S.investments.filter(x=>x.maturity!=='On demand'&&new Date(x.maturity)<=new Date('2026-10-31')).reduce((s,x)=>s+investmentBaseValue8(x),0),rows=S.investments.map(x=>`<tr data-action="v8-investment-detail" data-id="${x.id}"><td class="v8-link">${x.id}</td><td>${esc8(x.issuer)}<span class="v8-sub">${esc8(x.type)} · ${esc8(x.entity)}</span></td><td>${x.currency}</td><td class="num">${money8(x.principal,x.currency)}</td><td class="num">${x.apy.toFixed(2)}%</td><td>${esc8(x.method)}</td><td>${esc8(x.dayCount)}</td><td class="num">${money8(x.accrued,x.currency)}</td><td>${x.maturity==='On demand'?x.maturity:date8(x.maturity)}</td><td>${badge8(x.risk)}</td><td>${badge8(x.status)}</td></tr>`).join('');return `<div class="v8-page">${head8('Treasury and liquidity','Short-Term Investments','CFO-grade portfolio valuation, daily appreciation, effective-dated rates, maturity liquidity, dimensional reporting, FX translation and automated journal posting.',btn8('New placement','v8-new-investment','primary')+btn8('Run daily accrual','v8-run-accrual-batch','soft')+btn8('Export portfolio','v8-export'))}<div class="v8-filterbar">${field8('Entity / fund',select8('v8InvestEntity',['All entities',...new Set(S.investments.map(x=>x.entity))],'All entities'))}${field8('Instrument type',select8('v8InvestType',['All instruments',...new Set(S.investments.map(x=>x.type))],'All instruments'))}${field8('Issuer / broker',select8('v8InvestIssuer',['All issuers',...new Set(S.investments.map(x=>x.issuer))],'All issuers'))}${field8('Currency',select8('v8InvestCurrency',['All currencies','USD','ZWG','ZAR'],'All currencies'))}${field8('Maturity horizon',select8('v8InvestMaturity',['All maturities','On demand','Next 30 days','31–60 days','61–90 days','90+ days'],'All maturities'))}${field8('Risk',select8('v8InvestRisk',['All risk','Low','Review','High'],'All risk'))}</div><div class="v8-grid v8-kpis">${kpi8('Total portfolio value',money8(total),'Principal + unsettled accrued interest','Live')}${kpi8('Accrued interest',money8(accrued),'Translated to base currency','Current')}${kpi8('Estimated daily yield',money8(daily),'Current effective rates','23:59 batch')}${kpi8('Weighted APY',`${weightedApy8().toFixed(2)}%`,'Base-value weighted','Portfolio')}${kpi8('Next 90-day liquidity',money8(maturing),'Principal + accrued interest','Forecast')}${kpi8('FX-exposed value',money8(S.investments.filter(x=>x.currency!=='USD').reduce((s,x)=>s+investmentBaseValue8(x),0)),'Non-USD instruments','Revalue')}</div><div class="v8-invest-grid"><div class="v8-stack">${panel8('Portfolio yield heat map','Compact weekly yield and risk view · select any cell for full-page granular analytics',investmentHeatmap8(),btn8('Open yield report','v8-select-report','small soft','yield'))}${panel8('Investment register','Principal, APY, day count, accrued income and maturity status',table8(['Instrument','Issuer / dimensions','Currency','Principal','APY','Calculation','Day count','Accrued','Maturity','Risk','Status'],rows,'1200px'),btn8('Daily yield report','v8-select-report','small','yield'))}</div><aside class="v8-stack">${panel8('Liquidity ladder','Expected principal and interest cash inflows',`<div class="status-line"><div><strong>On demand</strong><span>CBZ Money Market</span></div><strong>${money8(investmentBaseValue8(S.investments[0]))}</strong></div><div class="status-line"><div><strong>0–30 days</strong><span>RBZ Treasury Bill</span></div><strong>${money8(investmentBaseValue8(S.investments[1]))}</strong></div><div class="status-line"><div><strong>31–90 days</strong><span>Stanbic FD and FBC CP</span></div><strong>${money8(investmentBaseValue8(S.investments[2])+investmentBaseValue8(S.investments[3]))}</strong></div><div class="status-line"><div><strong>90+ days</strong><span>NBS ZWG Deposit</span></div><strong>${money8(investmentBaseValue8(S.investments[4]))}</strong></div>`,btn8('Liquidity forecast','v8-investment-analytics','small','STI-2026-013'))}${panel8('Continuous accounting engine','Daily batch and posting policy',`<div class="v8-validation-list"><div class="v8-validation">Scheduled run: 23:59 tenant time</div><div class="v8-validation">Posting mode: ${esc8(S.settings.investmentPostingMode)}</div><div class="v8-validation">Effective-dated rates and leap-year logic enabled</div><div class="v8-validation">DR accrued interest / CR interest income</div><div class="v8-validation warn">${S.approvals.filter(x=>x.type==='Journal'&&S.journals.find(j=>j.id===x.record)?.source==='Investments'&&x.status==='Pending').length} investment journal(s) await approval</div></div>`,btn8('Posting policy','v8-investment-policy','small soft'))}${panel8('Concentration and risk','Issuer, currency and capital protection',`<div class="status-line"><div><strong>Largest issuer</strong><span>RBZ Treasury Bill</span></div><strong>29.8%</strong></div><div class="status-line"><div><strong>ZWG exposure</strong><span>Daily FX translation required</span></div><strong>${money8(investmentBaseValue8(S.investments[4]))}</strong></div><div class="status-line"><div><strong>Capital erosion</strong><span>Negative-yield instruments</span></div>${badge8('0 instruments')}</div>`)}</aside></div></div>`}
+function investmentsPage8(){const total=S.investments.reduce((s,x)=>s+investmentBaseValue8(x),0),accrued=S.investments.reduce((s,x)=>s+x.accrued*fx8(x.currency),0),daily=S.investments.reduce((s,x)=>{const den=dayDenominator8(x.dayCount,'2026-08-01');return s+(x.principal+x.accrued)*(x.apy/100)/den*fx8(x.currency)},0),maturing=S.investments.filter(x=>x.maturity!=='On demand'&&new Date(x.maturity)<=new Date('2026-10-31')).reduce((s,x)=>s+investmentBaseValue8(x),0),rows=S.investments.map(x=>`<tr data-action="v8-investment-detail" data-id="${x.id}"><td class="v8-link">${x.id}</td><td>${esc8(x.issuer)}<span class="v8-sub">${esc8(x.type)} · ${esc8(x.entity)}</span></td><td>${x.currency}</td><td class="num">${money8(x.principal,x.currency)}</td><td class="num">${x.apy.toFixed(2)}%</td><td>${esc8(x.method)}</td><td>${esc8(x.dayCount)}</td><td class="num">${money8(x.accrued,x.currency)}</td><td>${x.maturity==='On demand'?x.maturity:date8(x.maturity)}</td><td>${badge8(x.risk)}</td><td>${badge8(x.status)}</td></tr>`).join('');return `<div class="v8-page">${head8('Treasury and liquidity','Short-Term Investments','CFO-grade portfolio valuation, daily appreciation, effective-dated rates, maturity liquidity, dimensional reporting, FX translation and automated journal posting.',btn8('New placement','v8-new-investment','primary')+btn8('Run daily accrual','v8-run-accrual-batch','soft')+btn8('Export portfolio','v8-export'))}<div class="v8-filterbar">${field8('Entity / fund',select8('v8InvestEntity',['All entities',...new Set(S.investments.map(x=>x.entity))],'All entities'))}${field8('Instrument type',select8('v8InvestType',['All instruments',...new Set(S.investments.map(x=>x.type))],'All instruments'))}${field8('Issuer / broker',select8('v8InvestIssuer',['All issuers',...new Set(S.investments.map(x=>x.issuer))],'All issuers'))}${field8('Currency',select8('v8InvestCurrency',['All currencies','USD','ZWG','ZAR'],'All currencies'))}${field8('Maturity horizon',select8('v8InvestMaturity',['All maturities','On demand','Next 30 days','31–60 days','61–90 days','90+ days'],'All maturities'))}${field8('Risk',select8('v8InvestRisk',['All risk','Low','Review','High'],'All risk'))}</div><div class="v8-grid v8-kpis">${kpi8('Total portfolio value',money8(total),'Principal + unsettled accrued interest','Live')}${kpi8('Accrued interest',money8(accrued),'Translated to base currency','Current')}${kpi8('Estimated daily yield',money8(daily),'Current effective rates','23:59 batch')}${kpi8('Weighted APY',`${weightedApy8().toFixed(2)}%`,'Base-value weighted','Portfolio')}${kpi8('Next 90-day liquidity',money8(maturing),'Principal + accrued interest','Forecast')}${kpi8('FX-exposed value',money8(S.investments.filter(x=>x.currency!=='USD').reduce((s,x)=>s+investmentBaseValue8(x),0)),'Non-USD instruments','Revalue')}</div><div class="v8-invest-grid"><div class="v8-stack">${panel8('Portfolio yield heat map','Compact weekly yield and risk view · select any cell for full-page granular analytics',investmentHeatmap8(),btn8('Open yield report','v8-select-report','small soft','yield'))}${panel8('Investment register','Principal, APY, day count, accrued income and maturity status',table8(['Instrument','Issuer / dimensions','Currency','Principal','APY','Calculation','Day count','Accrued','Maturity','Risk','Status'],rows,'1200px'),btn8('Daily yield report','v8-select-report','small','yield'))}</div><aside class="v8-stack">${panel8('Liquidity ladder','Expected principal and interest cash inflows',S.investments.length?S.investments.slice(0,5).map(x=>`<div class="status-line"><div><strong>${x.maturity==='On demand'?'On demand':date8(x.maturity)}</strong><span>${esc8(x.issuer)}</span></div><strong>${money8(investmentBaseValue8(x))}</strong></div>`).join(''):'<div class="v8-empty">No investment placements yet. Add an instrument to see forecast liquidity.</div>',S.investments.length?btn8('Liquidity forecast','v8-investment-analytics','small',S.investments[0].id):'')}${panel8('Continuous accounting engine','Daily batch and posting policy',`<div class="v8-validation-list"><div class="v8-validation">Scheduled run: 23:59 tenant time</div><div class="v8-validation">Posting mode: ${esc8(S.settings.investmentPostingMode)}</div><div class="v8-validation">Effective-dated rates and leap-year logic enabled</div><div class="v8-validation">DR accrued interest / CR interest income</div><div class="v8-validation warn">${S.approvals.filter(x=>x.type==='Journal'&&S.journals.find(j=>j.id===x.record)?.source==='Investments'&&x.status==='Pending').length} investment journal(s) await approval</div></div>`,btn8('Posting policy','v8-investment-policy','small soft'))}${panel8('Concentration and risk','Issuer, currency and capital protection',`<div class="status-line"><div><strong>Largest issuer</strong><span>RBZ Treasury Bill</span></div><strong>29.8%</strong></div><div class="status-line"><div><strong>ZWG exposure</strong><span>Daily FX translation required</span></div><strong>${money8(S.investments.filter(x => x.currency === 'ZWG').reduce((sum, x) => sum + investmentBaseValue8(x), 0))}</strong></div><div class="status-line"><div><strong>Capital erosion</strong><span>Negative-yield instruments</span></div>${badge8('0 instruments')}</div>`)}</aside></div></div>`}
 function investmentModal8(){openModal('New short-term investment','Create an instrument with dimensions, effective rate, day count, settlement account and GL mappings',`<div class="v8-filterbar" style="grid-template-columns:repeat(3,minmax(0,1fr))">${field8('Instrument name / issuer',input8('v8NewInvIssuer',''))}${field8('Category',select8('v8NewInvType',['Money Market','Treasury Bill','Commercial Paper','Certificate of Deposit','Fixed Deposit'],'Money Market'))}${field8('Entity / fund',select8('v8NewInvEntity',['Group Treasury','Growth Fund I','MFI Entity','Pension Liquidity'],'Group Treasury'))}${field8('Currency',select8('v8NewInvCurrency',['USD','ZWG','ZAR'],'USD'))}${field8('Principal amount',input8('v8NewInvPrincipal','0','number','','min="0" step="0.01"'))}${field8('Annual percentage yield',input8('v8NewInvApy','0','number','','step="0.01"'))}${field8('Interest calculation',select8('v8NewInvMethod',['Simple','Compound Daily','Compound Monthly'],'Simple'))}${field8('Day-count convention',select8('v8NewInvDayCount',['Actual/360','Actual/365','30/360'],'Actual/365'))}${field8('Settlement account',select8('v8NewInvBank',S.banks.map(b=>[b.id,b.name]),S.banks[0].id))}${field8('Start date',input8('v8NewInvStart',new Date().toISOString().slice(0,10),'date'))}${field8('Maturity date',input8('v8NewInvMaturity','2026-11-30','date'))}${field8('Posting policy',select8('v8NewInvPosting',['Draft for CFO review','Approved to GL'],'Draft for CFO review'))}${field8('Principal asset account',select8('v8NewInvPrincipalAccount',[['1500','1500 · Short-term investments']],'1500'))}${field8('Accrued interest account',select8('v8NewInvAccrualAccount',[['1510','1510 · Accrued investment income']],'1510'))}${field8('Interest income account',select8('v8NewInvIncomeAccount',[['4200','4200 · Investment interest income']],'4200'))}</div><div class="v8-callout warn"><strong>Mandatory settlement readiness</strong>The instrument cannot be saved without a linked cash account and all three GL mappings. Active instruments cannot be deleted; errors are corrected through a controlled void and reversal.</div>`,btn8('Cancel','v8-close-modal')+btn8('Review instrument','v8-review-new-investment','primary'),true)}
 function openInvestment8(id){const inv=S.investments.find(x=>x.id===id);if(!inv)return;S.ui.currentInvestment=id;save8();const series=inv.daily?.length?inv.daily.slice(-30):investmentSeries8(inv,30),journals=S.journals.filter(j=>j.sourceId===inv.id),rows=series.slice().reverse().map(x=>`<tr><td>${date8(x.date)}</td><td>${x.apy.toFixed(3)}%</td><td class="num">${money8(x.amount,inv.currency)}</td><td class="num">${money8(x.balance,inv.currency)}</td><td>${n8(x.rate||fx8(inv.currency)).toFixed(4)}</td></tr>`).join('');openDrawer(inv.issuer,`${inv.id} · ${inv.type} · ${inv.entity}`,`<div class="v8-drawer-hero"><div><div class="v8-eyebrow">Investment instrument</div><h2>${esc8(inv.issuer)}</h2><p>${esc8(inv.type)} · ${esc8(inv.entity)} · ${esc8(inv.currency)}</p></div>${badge8(inv.status)}</div><div class="v8-facts"><div class="v8-fact"><span>Principal</span><strong>${money8(inv.principal,inv.currency)}</strong></div><div class="v8-fact"><span>Accrued interest</span><strong>${money8(inv.accrued,inv.currency)}</strong></div><div class="v8-fact"><span>Current APY</span><strong>${inv.apy.toFixed(2)}%</strong></div><div class="v8-fact"><span>Portfolio value</span><strong>${money8(inv.principal+inv.accrued,inv.currency)}</strong></div></div><div class="v8-tabs" style="margin-top:12px"><button class="v8-tab active">Accrual analytics</button><button class="v8-tab" data-action="v8-investment-analytics" data-id="${inv.id}">Full analysis</button><button class="v8-tab" data-action="v8-rate-change" data-id="${inv.id}">Rate history</button><button class="v8-tab" data-action="v8-journal-detail" data-id="${journals[0]?.id||''}">Journals</button></div><div class="v8-split-even"><div>${panel8('Daily accrual trend','Cumulative interest under the active effective-dated rate',investmentLineChart8(inv))}</div><div>${panel8('Instrument master and GL mappings','Treasury dimensions and accounting policy',`<div class="v8-facts"><div class="v8-fact"><span>Calculation</span><strong>${inv.method}</strong></div><div class="v8-fact"><span>Day count</span><strong>${inv.dayCount}</strong></div><div class="v8-fact"><span>Maturity</span><strong>${inv.maturity==='On demand'?inv.maturity:date8(inv.maturity)}</strong></div><div class="v8-fact"><span>Settlement bank</span><strong>${bank8(inv.settlementBank)?.name}</strong></div><div class="v8-fact"><span>Principal GL</span><strong>${inv.principalAccount}</strong></div><div class="v8-fact"><span>Accrual GL</span><strong>${inv.accrualAccount}</strong></div><div class="v8-fact"><span>Income GL</span><strong>${inv.incomeAccount}</strong></div><div class="v8-fact"><span>Risk</span><strong>${inv.risk}</strong></div></div>`)}</div><div style="margin-top:12px">${panel8('Daily accrual register','Interest, cumulative accrued value and translation rate',table8(['Date','APY','Daily accrual','Accrued balance','FX rate'],rows,'700px'))}</div>`,btn8('Effective-dated rate','v8-rate-change','',inv.id)+btn8('Run accrual today','v8-run-single-accrual','soft',inv.id)+btn8('Liquidate / mature','v8-mature-investment','primary',inv.id));setDrawer8('investment')}
 function investmentAnalyticsPage8(){const inv=S.investments.find(x=>x.id===S.ui.currentInvestment)||S.investments[0],series=inv.daily?.length?inv.daily.slice(-60):investmentSeries8(inv,60),journalRows=S.journals.filter(j=>j.sourceId===inv.id).map(j=>`<tr data-action="v8-journal-detail" data-id="${j.id}"><td>${date8(j.date)}</td><td class="v8-link">${j.id}</td><td>${esc8(j.description)}</td><td class="num">${money8(j.total)}</td><td>${badge8(j.status)}</td></tr>`).join('');return `<div class="v8-page">${head8('Instrument analytics',`${inv.id} · ${inv.issuer}`,'Granular daily accrual, rate, FX, liquidity and journal analysis for the selected short-term investment.',btn8('Back to portfolio','v8-go-page','','investments')+btn8('Change rate','v8-rate-change','soft',inv.id)+btn8('Run accrual','v8-run-single-accrual','primary',inv.id))}<div class="v8-grid v8-kpis">${kpi8('Principal',money8(inv.principal,inv.currency),inv.currency,'Original')}${kpi8('Accrued interest',money8(inv.accrued,inv.currency),`${series.length} analysed days`,'Current')}${kpi8('Current APY',`${inv.apy.toFixed(2)}%`,inv.method,'Effective')}${kpi8('Daily accrual',money8(series.at(-1)?.amount||0,inv.currency),inv.dayCount,'Estimate')}${kpi8('Base-currency value',money8(investmentBaseValue8(inv)),'Using approved FX rate','Translated')}${kpi8('Maturity',inv.maturity==='On demand'?'On demand':date8(inv.maturity),bank8(inv.settlementBank)?.name,'Liquidity')}</div><div class="v8-split"><div class="v8-stack">${panel8('Accrual time series','Daily and cumulative interest under the effective rate table',investmentLineChart8(inv),btn8('Download daily accruals','v8-export','small'))}${panel8('Accrual register','Detailed interest and translation evidence',table8(['Date','APY','Daily accrual','Cumulative accrued','FX rate','Base equivalent'],series.slice().reverse().map(x=>`<tr><td>${date8(x.date)}</td><td>${x.apy.toFixed(3)}%</td><td class="num">${money8(x.amount,inv.currency)}</td><td class="num">${money8(x.balance,inv.currency)}</td><td>${n8(x.rate||fx8(inv.currency)).toFixed(4)}</td><td class="num">${money8(x.amount*n8(x.rate||fx8(inv.currency)))}</td></tr>`).join(''),'840px'))}</div><aside class="v8-stack">${panel8('Rate table','Effective-dated APY changes',inv.rates.map(r=>`<div class="status-line"><div><strong>${r.apy.toFixed(2)}%</strong><span>Effective ${date8(r.effective)}</span></div>${badge8(r.effective===inv.rates.at(-1).effective?'Current':'Historical')}</div>`).join(''),btn8('Add rate change','v8-rate-change','small soft',inv.id))}${panel8('Journal automation','Daily DR accrued interest / CR investment income',table8(['Date','Journal','Description','Value','Status'],journalRows||'<tr><td colspan="5">No generated journals yet.</td></tr>','560px'))}${panel8('Stress and boundary analysis','Capital, yield and FX sensitivity',`<div class="status-line"><div><strong>APY –100 bps</strong><span>Annual income sensitivity</span></div><strong>${money8(-inv.principal*.01,inv.currency)}</strong></div><div class="status-line"><div><strong>FX –10%</strong><span>Base carrying-value sensitivity</span></div><strong>${money8(-investmentBaseValue8(inv)*.10)}</strong></div><div class="status-line"><div><strong>Early liquidation</strong><span>Estimated principal + accrued</span></div><strong>${money8(inv.principal+inv.accrued,inv.currency)}</strong></div>`)}</aside></div></div>`}
@@ -2805,7 +2808,11 @@ rootEl.__ac52Hydrate=function(source){if(!document.contains(rootEl))return;if(!s
     $$('.kpi,.v8-kpi,.v5-kpi',root).forEach((el,i)=>{if(el.closest('.v10-focus,.v10-drawer,.v10-modal,.v10-deep'))return;if(el.dataset.action&&!el.dataset.v10OriginalAction)el.dataset.v10OriginalAction=el.dataset.action;el.removeAttribute('data-action');el.dataset.v10Ready='kpi';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',`Open ${titleOf(el)} detail`)});
     const chartSel='.chart-shell,.v8-chart,.v5-chart,.v6-chart,.v6-heatmap,.v8-heatmap';$$(chartSel,root).forEach(el=>{if(el.closest('.v10-focus,.v10-drawer,.v10-modal,.v10-deep'))return;el.dataset.v10Ready='chart';el.dataset.v10Chart='true';el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',`Enlarge ${titleOf(el)}`)});
     $$('.v6-heatcell,.v8-heatcell,.v5-heatcell',root).forEach(el=>{if(el.closest('.v10-deep'))return;if(el.dataset.action&&!el.dataset.v10OriginalAction)el.dataset.v10OriginalAction=el.dataset.action;el.removeAttribute('data-action');el.dataset.v10Ready='heat';el.tabIndex=0;el.setAttribute('role','button')});
-    $$('tbody tr',root).forEach(row=>{if(row.dataset.action||row.closest('.v10-focus,.v10-drawer,.v10-modal,.v10-deep')||row.querySelector('input,select,textarea,button,[data-action]'))return;row.dataset.v10Ready='row';row.tabIndex=0;row.setAttribute('role','button')});
+    // Treat every top-level data-table row as a detail target unless it already
+    // owns a specific action. Action buttons remain safe because the delegated
+    // handler ignores controls; clicking the row's data cells opens the generic
+    // record detail view instead of leaving the table inert.
+    $$('tbody tr',root).forEach(row=>{if(row.dataset.action||row.closest('.v10-focus,.v10-drawer,.v10-modal,.v10-deep')||row.querySelector('input,select,textarea'))return;row.dataset.v10Ready='row';row.tabIndex=0;row.setAttribute('role','button');row.setAttribute('aria-label',`Open ${titleOf(row.closest('table'))} record details`)});
     enforceMinFont(root);
   }
   document.addEventListener('click',e=>{
@@ -3612,11 +3619,11 @@ function sidebar23(expanded){sidebarExpanded=!!expanded;const app=q('#app');if(!
 function title(){return q('#main h1')?.textContent?.replace(/Layer \d+/g,'').trim()||''}
 function pageRoot(){return q('#main')}
 function addFilterControl(root){if(!root)return;let filter=[...root.querySelectorAll('.filterbar,.v17-filters,.v8-filterbar,.v12-filterbar,.v15-filterbar')].find(x=>!x.closest('.modal,.drawer')&&!x.classList.contains('v23-filter-panel'));if(!filter)return;filter.classList.add('v23-filter-panel');filter.classList.remove('open');const existing=root.querySelector('.v17-filter-toggle,.v8-filter-toggle,.v12-filter-toggle,.v15-filter-toggle');if(existing){existing.classList.add('v23-filter-toggle');existing.dataset.v23='filters';existing.removeAttribute('data-v17');existing.removeAttribute('data-action');existing.innerHTML='<span>Filters</span>';const toolbar=existing.closest('.v17-toolbar,.v8-toolbar,.v12-toolbar,.v15-toolbar');if(toolbar)toolbar.classList.add('v23-filter-row');return}if(root.querySelector('.v23-filter-toggle'))return;const kp=root.querySelector('.v17-kpis,.grid.kpis,.v8-kpis,.v12-kpis,.v23-kpis');const row=document.createElement('div');row.className='v23-filter-row';row.innerHTML=`<button class="v23-filter-toggle" data-v23="filters"><span>Filters</span></button>`;if(kp)kp.insertAdjacentElement('afterend',row);else filter.insertAdjacentElement('beforebegin',row)}
-function condenseActions(root){qa('tbody tr',root).forEach(row=>{if(row.dataset.v23Actions)return;const buttons=qa('button',row).filter(b=>!b.classList.contains('v23-kebab'));if(buttons.length<2)return;row.dataset.v23Actions='1';let cell=buttons.at(-1).closest('td');if(!cell){cell=document.createElement('td');row.appendChild(cell)}cell.classList.add('v23-action-cell');const menu=document.createElement('div');menu.className='v23-menu';buttons.forEach(b=>menu.appendChild(b));const more=document.createElement('button');more.type='button';more.className='v23-kebab';more.dataset.v23='row-menu';more.setAttribute('aria-label','More actions');more.textContent='⋯';cell.prepend(more);cell.appendChild(menu)})}
+function condenseActions(root){qa('tbody tr',root).forEach(row=>{if(row.dataset.v23Actions)return;const buttons=qa('button',row).filter(b=>!b.classList.contains('v23-kebab'));if(buttons.length<2)return;row.dataset.v23Actions='1';let cell=buttons.at(-1).closest('td');if(!cell){cell=document.createElement('td');row.appendChild(cell)}cell.classList.add('v23-action-cell');cell.closest('.table-wrap,.v28-tablewrap')?.classList.add('v23-actions-overflow');const menu=document.createElement('div');menu.className='v23-menu';buttons.forEach(b=>menu.appendChild(b));const more=document.createElement('button');more.type='button';more.className='v23-kebab';more.dataset.v23='row-menu';more.setAttribute('aria-label','More actions');more.textContent='...';cell.prepend(more);cell.appendChild(menu)})}
 function markDocs(root){qa('tbody tr,.v17-file,.vault-file,.document-card',root).forEach(el=>{if(el.dataset.v23DocRow)return;const text=el.textContent||'';if(/\b(DOC|INV|QUO|PO|BILL|STAT|PBC|VAT|WHT)-[A-Z0-9-]+\b|invoice|quotation|purchase order|statement|evidence|certificate|working paper/i.test(text)){el.dataset.v23DocRow='1';el.style.cursor='pointer'}})}
 function fixSupplier(root){if(!/Vendor Registry|Supplier master data/i.test(title()))return;root.classList.add('v23-no-generic-analysis');qa('.v21-panel-explore,.v22-pane-explore',root).forEach(x=>x.remove());qa('button',root).filter(b=>/Open analysis|Explore/i.test(b.textContent||'')).forEach((b,i)=>{if(i>0)b.remove()})}
 function leftTitles(root){qa('.page-head,.v17-head,.v15-head,.v12-head,.v8-page-head,.v11-head,.v21-layer-head',root).forEach(x=>x.style.textAlign='left')}
-function enhanceTimesheets(root){if(!/Timesheets/i.test(title()))return;const table=root.querySelector('table');if(!table||table.dataset.v23Evidence)return;table.dataset.v23Evidence='1';const hr=table.tHead?.rows?.[0];if(hr){const th=document.createElement('th');th.textContent='Actions';hr.appendChild(th)}qa('tbody tr',table).forEach((r,i)=>{const id=r.dataset.id||r.cells?.[0]?.textContent?.trim()||`TS-${i+1}`;const td=document.createElement('td');td.className='v23-action-cell';td.innerHTML=`<button class="v23-kebab" data-v23="row-menu" aria-label="Timesheet actions">⋯</button><div class="v23-menu"><button data-v23="timesheet-open" data-id="${esc(id)}">Open submission</button><button data-v23="timesheet-evidence" data-id="${esc(id)}">Review evidence</button><button data-v23="timesheet-approve" data-id="${esc(id)}">Approve</button><button data-v23="timesheet-return" data-id="${esc(id)}">Return for correction</button></div>`;r.appendChild(td)})}
+function enhanceTimesheets(root){if(!/Timesheets/i.test(title()))return;const table=root.querySelector('table');if(!table||table.dataset.v23Evidence)return;table.dataset.v23Evidence='1';const rows=qa('tbody tr',table);if(rows.some(r=>r.querySelector('button[data-al^="ts-"]')))return;const hr=table.tHead?.rows?.[0];if(hr){const th=document.createElement('th');th.textContent='Actions';hr.appendChild(th)}rows.forEach((r,i)=>{const id=r.dataset.id||r.cells?.[0]?.textContent?.trim()||`TS-${i+1}`;const td=document.createElement('td');td.className='v23-action-cell';td.innerHTML=`<button class="v23-kebab" data-v23="row-menu" aria-label="Timesheet actions">...</button><div class="v23-menu"><button data-v23="timesheet-open" data-id="${esc(id)}">Open submission</button><button data-v23="timesheet-evidence" data-id="${esc(id)}">Review evidence</button><button data-v23="timesheet-approve" data-id="${esc(id)}">Approve</button><button data-v23="timesheet-return" data-id="${esc(id)}">Return for correction</button></div>`;r.appendChild(td)})}
 function enhanceInvestments(root){if(!/Short-Term Investments/i.test(title()))return;qa('.v17-grid.two',root).forEach(g=>{qa(':scope > div',g).forEach(x=>x.style.display='flex');qa('.v17-panel',g).forEach(x=>x.style.width='100%')});const filters=root.querySelector('.v17-filters,.v23-filter-panel');if(filters)filters.classList.add('v23-filter-panel');}
 function enhanceSettings(root){if(!/Accounting Settings/i.test(title()))return;if(!root.querySelector('.v23-config-kpis')){const head=root.querySelector('.v17-head,.page-head');/* These five were fixed literals ('3','4','1','7','3') sitting above panels that showed
    different numbers for the same things — the strip claimed 3 banks while the panel below
@@ -3695,10 +3702,10 @@ document.addEventListener('click',e=>{
  if(a==='sidebar'){e.preventDefault();e.stopImmediatePropagation();sidebar23(!sidebarExpanded);return}
  if(a==='filters'){e.preventDefault();const root=pageRoot(),p=root?.querySelector('.v23-filter-panel');if(p){p.classList.toggle('open');q('b',t).textContent=p.classList.contains('open')?'Hide':'Show'}return}
  if(/-filter$/.test(a)){e.preventDefault();const map={'inventory-filter':'#v23InventoryFilters','fx-filter':'#v23FxFilters','cons-filter':'#v23ConsFilters'};const p=q(map[a]);if(p){p.classList.toggle('open');q('b',t).textContent=p.classList.contains('open')?'Hide':'Show'}return}
- if(a==='row-menu'){e.preventDefault();e.stopPropagation();const cell=t.closest('.v23-action-cell');qa('.v23-action-cell.open').filter(x=>x!==cell).forEach(x=>x.classList.remove('open'));cell?.classList.toggle('open');return}
+ if(a==='row-menu'){e.preventDefault();e.stopPropagation();const cell=t.closest('.v23-action-cell');qa('.v23-action-cell.open').filter(x=>x!==cell).forEach(x=>x.classList.remove('open'));cell?.classList.toggle('open');if(cell?.classList.contains('open')){const menu=cell.querySelector(':scope > .v23-menu'),r=t.getBoundingClientRect();if(menu){const mw=220,mh=menu.scrollHeight||122;let left=Math.min(r.right+6,innerWidth-mw-10);if(left<10)left=10;let top=r.bottom+6;if(top+mh>innerHeight-10)top=Math.max(10,r.top-mh-6);menu.style.left=left+'px';menu.style.top=top+'px'}}return}
  if(a==='timesheet-evidence'){e.preventDefault();e.stopImmediatePropagation();timesheetEvidence23(id);return}
  if(a==='timesheet-open'){e.preventDefault();e.stopImmediatePropagation();const row=t.closest('tr');row?.click();return}
- if(a==='timesheet-approve'||a==='v23-timesheet-approve'){e.preventDefault();e.stopImmediatePropagation();openModal('Approve timesheet','Confirm that submitted hours, project allocation and evidence are sufficient for cost allocation and billing.',`<div class="v23-list"><div class="v23-list-item"><div><strong>${esc(id)}</strong><span>Evidence reviewed · project active · billable support complete</span></div>${status('Ready')}</div></div>`,`${btn('No','close-modal')}${btn('Yes, approve','close-modal','primary')}`);return}
+ if(a==='timesheet-approve'||a==='v23-timesheet-approve'){e.preventDefault();e.stopImmediatePropagation();openModal('Approve timesheet','Confirm that submitted hours, project allocation and evidence are sufficient for cost allocation and billing.',`<div class="v23-list"><div class="v23-list-item"><div><strong>${esc(id)}</strong><span>Evidence reviewed · project active · billable support complete</span></div>${status('Ready')}</div></div>`,`${btn('No','close-modal')}<button class="v34-btn primary" data-v34="timesheet-approve-confirm" data-v23-confirm-action="timesheet-approve-confirm" data-id="${esc(id)}">Yes, approve</button>`);return}
  if(a==='timesheet-return'){e.preventDefault();e.stopImmediatePropagation();openModal('Return timesheet','Explain what must be corrected before the submission can be re-reviewed.',field23('Reason','<textarea id="v23ReturnReason">Please correct the unsupported task narration and resubmit.</textarea>',true),`${btn('Cancel','close-modal')}${btn('Return to employee','close-modal','primary')}`);return}
  if(a==='inventory-item'){e.preventDefault();e.stopImmediatePropagation();inventoryDrawer23(id);return}
  if(a==='inventory-issue'||a==='v23-inventory-issue'){e.preventDefault();openModal('Issue inventory','Record consumption against an employee, project, customer job, cost centre or internal department.',`<div class="v23-form-grid">${field23('Inventory item',select23('v23IssueSku',inventory.map(x=>[x.sku,`${x.sku} · ${x.item}`]),id||inventory[0].sku))}${field23('Issue date',input23('v23IssueDate','2026-08-11','date'))}${field23('Quantity',input23('v23IssueQty','1','number'))}${field23('Use type',select23('v23IssueUse',['Internal consumption','Customer job','Project / mandate','Employee issue','Transfer to WIP'],'Internal consumption'))}${field23('Project / mandate',select23('v23IssueProject',['None','Fleet maintenance','Growth Fund I','Workshop Operations','Corporate IT'],'None'))}${field23('Recipient / custodian',input23('v23IssueRecipient','','text','Employee, branch or project lead'))}${field23('Cost centre',select23('v23IssueCC',['Technology','Operations','Workshop','Finance'],'Operations'))}${field23('Reference',input23('v23IssueRef','ISS-2026-'))}${field23('Purpose','<textarea id="v23IssuePurpose">Operational consumption.</textarea>',true)}</div>`,`${btn('Cancel','close-modal')}${btn('Review issue','close-modal','primary')}`,true);return}
@@ -3750,7 +3757,7 @@ const field=(l,c)=>`<div class="v34-field"><label>${e(l)}</label>${c}</div>`;
 const select=(opts)=>`<select>${opts.map(x=>`<option>${e(x)}</option>`).join('')}</select>`;
 const filter=(key,fields)=>`<div class="v34-filterbar"><button class="v34-filter-toggle" data-v34="filter" data-id="${key}">Filters ${V34.filters[key]?'▴':'▾'}</button><div class="v34-filter-panel ${V34.filters[key]?'open':''}">${fields.join('')}</div></div>`;
 const table=(headers,rows,min='1020px')=>`<div class="v34-tablewrap"><table class="v34-table" style="min-width:${min}"><thead><tr>${headers.map(h=>`<th>${e(h)} ↕</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
-const more=(id,items)=>items.length<2?(items[0]?btn(items[0].label,items[0].action,'',items[0].id||id):''):`<button class="v34-btn icon" data-v34="more" data-menu="${e(id)}">⋯</button><template id="${e(id)}">${items.map(x=>`<button data-v34="${x.action}" data-id="${e(x.id||id)}">${e(x.label)}</button>`).join('')}</template>`;
+const more=(id,items)=>items.length<2?(items[0]?btn(items[0].label,items[0].action,'',items[0].id||id):''):`<button class="v34-btn icon" data-v34="more" data-menu="${e(id)}">...</button><template id="${e(id)}">${items.map(x=>`<button data-v34="${x.action}" data-id="${e(x.id||id)}">${e(x.label)}</button>`).join('')}</template>`;
 const row=(title,sub,right='',action='',id='')=>`<div class="v34-row" ${action?`data-v34="${action}" data-id="${e(id)}"`:''}><div><strong>${e(title)}</strong><span>${e(sub)}</span></div><b>${right}</b></div>`;
 function chart(vals,title,color='#0b74ff',suffix='k'){const W=680,H=210,l=44,r=16,t=28,b=34,max=Math.max(...vals)*1.12,min=0,x=i=>l+i*(W-l-r)/(vals.length-1),y=v=>H-b-(v-min)/(max-min)*(H-t-b),pts=vals.map((v,i)=>`${x(i)},${y(v)}`).join(' '),months=['Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May','Jun','Jul'];return `<div class="v34-chart" style="--color:${color}"><svg viewBox="0 0 ${W} ${H}"><text x="${l}" y="14" style="font-weight:850;fill:#213850">${e(title)}</text>${[0,.25,.5,.75,1].map(p=>{const yy=t+p*(H-t-b);return `<line class="grid" x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}"/><text x="${l-7}" y="${yy+3}" text-anchor="end">${Math.round(max*(1-p))}${suffix}</text>`}).join('')}<line class="axis" x1="${l}" x2="${l}" y1="${t}" y2="${H-b}"/><line class="axis" x1="${l}" x2="${W-r}" y1="${H-b}" y2="${H-b}"/><polyline class="line" points="${pts}"/>${vals.map((v,i)=>`<circle class="point" cx="${x(i)}" cy="${y(v)}" r="3"><title>${months[i]} · ${v}${suffix}</title></circle>`).join('')}${months.map((m,i)=>`<text x="${x(i)}" y="${H-11}" text-anchor="middle">${m}</text>`).join('')}</svg></div>`}
 function vendors(){try{return window.MatanhoAccountingV2?.vendors?.()||[]}catch{return []}}
@@ -3787,7 +3794,7 @@ function expensesPage34(){const t=V34.exp;const total=claims.reduce((s,x)=>s+Num
  else if(t==='cards')body=panel('Corporate card feed','Import, code, evidence-match and approve card transactions.',table(['Date','Cardholder','Merchant','Amount','GL account','Project','Evidence','Match','Status'],cardTx.map(x=>`<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td class="num">${money(x[3])}</td><td>${x[4]}</td><td>${x[5]}</td><td class="v34-link" data-v34="document" data-id="${x[6]}">${x[6]}</td><td>${x[7]}</td><td>${st(x[8])}</td></tr>`).join(''),'980px'));
  else if(t==='recurring')body=`<div class="v34-grid equal">${panel('Recurring expenses','Scheduled bills, accruals and recurring operating costs.',table(['Schedule','Type','Counterparty','Frequency','Next run','Amount','Owner','Status'],[['REC-001','Supplier bill','Cloud Africa','Monthly','31 Aug',6220,'Chipo Ndlovu','Active'],['REC-003','Expense accrual','Dube & Partners Legal','Monthly','31 Aug',18750,'Tariro Moyo','Review'],['REC-009','Software subscription','Microsoft','Annual','01 Sep',14800,'Technology','Active']].map(r=>`<tr>${r.map((c,i)=>`<td class="${i===0?'v34-link':i===5?'num':''}">${i===5?money(c):i===7?st(c):e(c)}</td>`).join('')}</tr>`).join(''),'900px'))}${panel('Automation controls','What the scheduler validates before each posting.',`<div class="v34-list">${row('Open period check','Blocks posting into locked periods',st('Ready'))}${row('Duplicate detection','Reference + counterparty + amount',st('Ready'))}${row('Tax treatment','Effective-dated VAT rules',st('Ready'))}${row('Approval routing','Maker-checker per threshold',st('Ready'))}</div>`)}</div>`;
  else body=`<div class="v34-grid equal">${panel('Policy matrix','Expense categories, limits, evidence and approvals.',table(['Category','Daily limit','Evidence','Approval','Tax treatment','Status'],[['Travel','$250','Receipt + purpose','Line manager','VAT where valid','Active'],['Accommodation','$180','Tax invoice','Manager + Finance','VAT','Active'],['Client entertainment','$120','Receipt + attendees','Director','Partial VAT','Active'],['Software','No fixed cap','Invoice + business owner','Budget owner','Reverse charge if foreign','Active']].map(r=>`<tr>${r.map((c,i)=>`<td>${i===5?st(c):c}</td>`).join('')}</tr>`).join(''),'820px'))}${panel('Exception themes','Why claims are being returned or escalated.',chart([8,5,4,6,3,2,7,4,3,5,2,4],'Policy exceptions','#db3450',''))}</div>`;
- return `<div class="v34-page">${pageHeadAndFilters('Expense control','Expenses & Claims','Employee claims, corporate cards, recurring expenses and policy governance with source evidence and reimbursement controls.',`${btn('New expense claim','action-modal','primary','Expense claim')}${btn('Import card feed','action-modal','','Corporate card import')}`,'exp',[field('Employee',select(['All employees',...new Set(claims.map(x=>x.employee))])),field('Policy',select(['All policies','Clear','Exception','Missing receipt'])),field('Project',select(['All projects','None','Growth Fund I','MFI Portfolio']))])}<div class="v34-kpis">${kpi('Submitted',money(total),'Open claims','#6b4cff')}${kpi('Ready to approve',money(expReadyToApprove),'Awaiting reviewer','#009b68')}${kpi('Policy exceptions',String(expPolicyExceptions),expPolicyExceptions?'Need rationale':'None open','#db3450')}${kpi('Evidence coverage',`${expEvidencePct}%`,`${expMissingReceipts} receipts missing`,'#e99000')}${kpi('Corporate card',money(expCardTotal),'Unposted feed','#00a8dc')}${kpi('Next reimbursement','—','Not yet tracked','#0b74ff')}</div>${tabs('exp',[['command','Command'],['claims','Claims'],['cards','Corporate cards'],['recurring','Recurring'],['policy','Policy studio']],t)}${body}</div>`}
+ return `<div class="v34-page">${pageHeadAndFilters('Expense control','Expenses','Employee claims, corporate cards, recurring expenses and policy governance with source evidence and reimbursement controls.',`${btn('New expense claim','action-modal','primary','Expense claim')}${btn('Import card feed','action-modal','','Corporate card import')}`,'exp',[field('Employee',select(['All employees',...new Set(claims.map(x=>x.employee))])),field('Policy',select(['All policies','Clear','Exception','Missing receipt'])),field('Project',select(['All projects','None','Growth Fund I','MFI Portfolio']))])}<div class="v34-kpis">${kpi('Submitted',money(total),'Open claims','#6b4cff')}${kpi('Ready to approve',money(expReadyToApprove),'Awaiting reviewer','#009b68')}${kpi('Policy exceptions',String(expPolicyExceptions),expPolicyExceptions?'Need rationale':'None open','#db3450')}${kpi('Evidence coverage',`${expEvidencePct}%`,`${expMissingReceipts} receipts missing`,'#e99000')}${kpi('Corporate card',money(expCardTotal),'Unposted feed','#00a8dc')}${kpi('Next reimbursement','—','Not yet tracked','#0b74ff')}</div>${tabs('exp',[['command','Command'],['claims','Claims'],['cards','Corporate cards'],['recurring','Recurring'],['policy','Policy studio']],t)}${body}</div>`}
 function timesheetsPage34(){const t=V34.time,tsLive=ac52LiveTs(),projLive=ac52LiveProjects(),total=tsLive.reduce((s,x)=>s+x.hours,0),bill=tsLive.reduce((s,x)=>s+x.billable,0);let body='';
  if(t==='command')body=`<div class="v34-grid two"><div>${panel('Time-to-billing conversion','Billable hours approved and converted to customer revenue.',chart([22,25,24,29,31,32,34,35,36,38,40,42],'Billable value','#00a8dc'))}</div><div class="v34-stack">${panel('Review priorities','Timesheets with evidence or coding issues.',`<div class="v34-list">${tsLive.filter(x=>x.status!=='Approved').slice(0,4).map(x=>row(x.employee,`${x.id} · ${x.project} · ${x.hours}h`,st(x.status),'timesheet',x.id)).join('')}</div>`)}${panel('Project utilisation','Billable conversion by major mandate.',`<div class="v34-bar"><b>Growth Fund I</b><div class="v34-meter"><i style="width:86%;--bar:#0b74ff"></i></div><strong>86%</strong></div><div class="v34-bar"><b>MFI Review</b><div class="v34-meter"><i style="width:91%;--bar:#009b68"></i></div><strong>91%</strong></div><div class="v34-bar"><b>Workshop ERP</b><div class="v34-meter"><i style="width:74%;--bar:#6b4cff"></i></div><strong>74%</strong></div>`)}</div></div>`;
  else if(t==='timesheets')body=panel('Submitted timesheets','Sortable review register with evidence, billability and allocation status.',table(['Timesheet','Employee','Project','Client','Hours','Billable','Utilisation','Cost','Approver','Status',''],tsLive.map((x,i)=>`<tr data-v34="timesheet" data-id="${x.id}"><td class="v34-link">${x.id}</td><td>${x.employee}</td><td>${x.project}</td><td>${x.client}</td><td class="num">${x.hours}</td><td class="num">${x.billable}</td><td class="num">${x.hours?Math.round(x.billable/x.hours*100):0}%</td><td class="num">${money(x.cost)}</td><td>${x.owner}</td><td>${st(x.status)}</td><td onclick="event.stopPropagation()">${more(`v34ts-${i}`,[{label:'Open timesheet',action:'timesheet',id:x.id},...(x.status==='Submitted'?[{label:'Approve timesheet',action:'timesheet-approve',id:x.id},{label:'Return timesheet',action:'timesheet-return',id:x.id}]:[])])}</td></tr>`).join(''),'1180px'));
@@ -3816,7 +3823,7 @@ function click(ev){const el=ev.target.closest('[data-v34]');if(!el)return;const 
  if(a==='timesheet-approve'){modal('Approve timesheet',id,panel('Confirm approval','This marks the timesheet Approved and makes the hours available for cost allocation and billing.',`<div class="v34-list">${row('Timesheet',id,st('Submitted'))}</div>`),`${btn('Cancel','close')}${btn('Approve','timesheet-approve-confirm','primary',id)}`);return}
  if(a==='timesheet-return'){modal('Return timesheet',id,panel('Confirm return','This marks the timesheet Returned so the employee can correct and resubmit it.',`<div class="v34-list">${row('Timesheet',id,st('Submitted'))}</div>`),`${btn('Cancel','close')}${btn('Return','timesheet-return-confirm','danger',id)}`);return}
  if(a==='ac52-expense-create'){const vendorId=document.querySelector('#ac52ExpVendor')?.value;const catEl=document.querySelector('#ac52ExpCategory');const categoryId=catEl?.value||undefined;const category=catEl?.selectedOptions?.[0]?.dataset?.name||catEl?.selectedOptions?.[0]?.textContent||undefined;const amount=Number(document.querySelector('#ac52ExpAmount')?.value||0);const transactionDate=document.querySelector('#ac52ExpDate')?.value||new Date().toISOString().slice(0,10);const currency=document.querySelector('#ac52ExpCurrency')?.value||'USD';const description=(document.querySelector('#ac52ExpDesc')?.value||'').trim();if(!vendorId||!(amount>0)||!description){if(typeof toast==='function')toast('Incomplete claim','Vendor, amount and description are required.');return}document.querySelector('#v34Overlay')?.remove();window.dispatchEvent(new CustomEvent('matanho:before-action',{detail:{action:'expense-create',payload:{vendorId,categoryId,category,amount,currency,transactionDate,description},dataset:{},state:{}},cancelable:true}));return}
- if(a==='timesheet-approve-confirm'||a==='timesheet-return-confirm'){document.querySelector('#v34Overlay')?.remove();window.dispatchEvent(new CustomEvent('matanho:before-action',{detail:{action:a==='timesheet-approve-confirm'?'timesheet-approve':'timesheet-return',payload:{id},dataset:{},state:{}},cancelable:true}));return}
+ if(a==='timesheet-approve-confirm'||a==='timesheet-return-confirm'){document.querySelector('#v34Overlay')?.remove();document.querySelector('#modal')?.classList.remove('open','wide');document.querySelector('#modalBackdrop')?.classList.remove('open');window.dispatchEvent(new CustomEvent('matanho:before-action',{detail:{action:a==='timesheet-approve-confirm'?'timesheet-approve':'timesheet-return',payload:{id},dataset:{},state:{}},cancelable:true}));return}
  if(a==='vendor'||a==='customer'||a==='project'||a==='ap-record'||a==='ar-record'||a==='claim'||a==='timesheet'||a==='inv-record'){detail(a,id);return} if(a==='evidence'){evidence(id);return} if(a==='document'){modal('Document preview',id,panel('Controlled document','Clicking the document row opens the full source evidence.',`<div style="height:420px;border:1px solid #dfe7ef;border-radius:10px;background:#fafcff;display:grid;place-items:center;color:#74859a">Document preview · ${e(id)}</div>`));return}
  if(a==='vendor-kyc'){detail('vendor',id);return} if(a==='vendor-edit'){modal('Edit vendor profile',id,`<div class="v34-filter-panel open" style="grid-template-columns:repeat(2,minmax(0,1fr))">${field('Primary contact','<input value="Finance Contact">')}${field('Email','<input value="finance@vendor.co.zw">')}${field('Payment terms',select(['15 days','30 days','45 days','60 days']))}${field('Default currency',select(['USD','ZWG','ZAR']))}</div><p style="font-size:10px;color:#6b7c91">Bank-account and tax-identity changes remain maker-checker controlled and cannot be edited here.</p>`,`${btn('Cancel','close')}${btn('Save changes','action-modal','primary',id)}`);return}
  if(a==='action-modal'){if(window.__AC52_LIVE__&&id==='Expense claim'){const lookups=window.__ac52ExpenseLookups||{vendors:[],categories:[]};const vendors=lookups.vendors||[];const cats=lookups.categories||[];if(!vendors.length){if(typeof toast==='function')toast('No vendors','Create a vendor in Payables before recording an expense.');return}const today=new Date().toISOString().slice(0,10);const catOpts=cats.length?cats.map(c=>`<option value="${c.id}" data-name="${String(c.name).replace(/"/g,'&quot;')}">${c.name}</option>`).join(''):['Travel and Accommodation','Operations','Office Equipment','Salaries and Wages','Branding and Marketing'].map(n=>`<option value="" data-name="${n}">${n}</option>`).join('');modal('New expense claim','Posts to live accounting expenses (vendor + category required)',`<div class="v34-filter-panel open" style="grid-template-columns:repeat(2,minmax(0,1fr))">${field('Vendor',`<select id="ac52ExpVendor">${vendors.map(v=>`<option value="${v.id}">${v.name}</option>`).join('')}</select>`)}${field('Category',`<select id="ac52ExpCategory">${catOpts}</select>`)}${field('Date',`<input id="ac52ExpDate" type="date" value="${today}">`)}${field('Amount',`<input id="ac52ExpAmount" type="number" step="0.01" min="0">`)}${field('Currency',`<select id="ac52ExpCurrency"><option>USD</option><option>ZWG</option><option>ZAR</option></select>`)}<div style="grid-column:1/-1">${field('Description / purpose',`<textarea id="ac52ExpDesc" style="width:100%;min-height:70px;border:1px solid #c9d6e4;border-radius:9px;padding:9px"></textarea>`)}</div></div>`,`${btn('Cancel','close')}${btn('Save expense','ac52-expense-create','primary')}`);return}if(window.__AC52_LIVE__&&id==='Corporate card import'){if(typeof toast==='function')toast('Not available','Corporate card import has no live backend endpoint yet.');return}modal('Finance action',id||'Controlled update',`<div class="v34-grid equal">${panel('What will change','The selected record will be updated using effective-dated, auditable information.',`<div class="v34-list">${row('Source record',id||'Selected record',st('Selected'))}${row('Approval','Role-based maker-checker',st('Ready'))}${row('Evidence','Required where material',st('Ready'))}</div>`)}${panel('Confirmation','Review the impact before committing.',`<textarea style="width:100%;min-height:90px;border:1px solid #c9d6e4;border-radius:9px;padding:9px;font:650 8.4px inherit">Enter rationale or supporting note.</textarea>`)}</div>`,`${btn('No','close')}${btn('Yes, continue','close','primary')}`);return}
@@ -4161,6 +4168,26 @@ window.MatanhoAccountingV34={version:V,state:V34};
     if(a==='confirm-generic'){closeModal25();showToast25('Action recorded','The workflow state and audit trail were updated in this interactive prototype.');return}
   },true);
   document.addEventListener('click',e=>{if(!e.target.closest('.v25-more'))qa25('.v25-more.open').forEach(x=>x.classList.remove('open'))}, __ac52Sig);
+
+  /* Make otherwise-inert accounting register rows open a readable detail view.
+     Rows with an explicit versioned/data action retain their specialised
+     handler; controls inside a row never trigger the row detail fallback.
+     Rows inside a restored legacy React mount (.ac52-legacy-mount) are the component's own — the portalled
+     screen binds its row clicks to its real detail drawer (journal entry / trial balance account), so the
+     prototype fallback must never take those over. Same opt-out spirit as dataset.v25DetailBound. */
+  document.addEventListener('click',e=>{
+    const row=e.target.closest('#main table tbody tr');
+    if(!row||row.closest('.ac52-legacy-mount')||row.dataset.v25DetailBound==='1'||row.dataset.v25||row.dataset.v34||row.dataset.v23||row.dataset.v17||row.dataset.action||row.dataset.al==='cash-detail'||row.hasAttribute('data-asset-row')||row.hasAttribute('data-cash-bank-row')||row.hasAttribute('data-cash-entry-row'))return;
+    if(e.target.closest('button,input,select,textarea,a,[data-action],[data-v25],[data-v34],[data-v23],[data-v17]'))return;
+    const table=row.closest('table'),headers=[...table.querySelectorAll('thead th')].map(x=>(x.textContent||'').replace(/\s+/g,' ').trim());
+    const details=[...row.querySelectorAll(':scope > td')].map((cell,index)=>({cell,header:headers[index]||''})).filter(({header,cell})=>!/^actions?$/i.test(header)&&!cell.classList.contains('al-actions')&&!cell.classList.contains('v23-action-cell')&&!cell.classList.contains('v25-row-actions'));
+    const values=details.map(({cell})=>{const c=cell.cloneNode(true);c.querySelectorAll('.v28-sub').forEach(s=>s.before(' - '));return (c.textContent||'').replace(/\s+/g,' ').trim()});
+    if(!values.length)return;
+    e.preventDefault();e.stopImmediatePropagation();
+    const title=(table.closest('.v25-panel,.v34-panel,.panel,.card')?.querySelector('h2,h3,strong')?.textContent||'Accounting record').trim();
+    const fields=values.map((value,i)=>[details[i].header,value]).filter(([h])=>h!=='').map(([h,value],i)=>`<div class="v25-list-item"><div><strong>${esc25(h||`Field ${i+1}`)}</strong><span>${esc25(value||'-')}</span></div></div>`).join('');
+    modal25('Record detail',`${title} - source row detail`, `<div class="v25-panel"><div class="v25-panel-head"><div><h3>${esc25(title)}</h3><p>Record-specific values from the selected accounting table row.</p></div></div><div class="v25-panel-body"><div class="v25-list">${fields}</div></div></div>`,btn25('Close','modal-close'),true);
+  },true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal25();qa25('.v25-more.open').forEach(x=>x.classList.remove('open'));if(RE25.max){RE25.max=false;window.render?.()}}}, __ac52Sig);
 
   function normalizeLegacyFilters25(root=document){
@@ -4196,9 +4223,9 @@ const actionText26=b=>(b.textContent||'').replace(/\s+/g,' ').trim();
 function actionKey26(b){const t=actionText26(b).toLowerCase();if(!t||b.classList.contains('v25-more-btn'))return'';if(/open.*bill|bill.*workspace/.test(t))return'open-bill';if(/hold/.test(t))return'hold';if(/edit.*coding/.test(t))return'edit-coding';if(/credit note/.test(t))return'credit-note';if(/schedule.*payment/.test(t))return'schedule-payment';if(/compare|three-way|match/.test(t))return'compare-match';if(/open.*customer|customer.*account/.test(t))return'open-customer';if(/statement/.test(t))return'statement';if(/collection note|promise to pay/.test(t))return'collection-note';if(/open.*item|item.*detail/.test(t))return'open-item';if(/stock issue|issue stock/.test(t))return'stock-issue';if(/transfer/.test(t)&&/stock|inventory/.test(t))return'stock-transfer';if(/adjust/.test(t)&&/stock|quantity|cost/.test(t))return'stock-adjust';if(/open.*asset|asset.*detail/.test(t))return'open-asset';if(/custod|location/.test(t))return'asset-custody';if(/impair|revalu|valuation/.test(t))return'asset-valuation';if(/open.*instrument|instrument.*detail/.test(t))return'open-investment';if(/yield|rate/.test(t))return'investment-yield';if(/top.?up|withdraw|cash movement/.test(t))return'investment-flow';if(/accrual/.test(t))return'investment-accrual';return t}
 const actionRank26=b=>b.dataset.v26?4:b.dataset.v25?3:b.dataset.v24?2:b.dataset.action?1:0;
 function closeActionMenu26(){menuPop26?.remove();menuPop26=null;menuSources26=[];qa26('.v26-kebab[aria-expanded="true"]').forEach(x=>x.setAttribute('aria-expanded','false'))}
-function normalizeActionCell26(cell){if(!cell||cell.dataset.v26Normalizing==='1')return;cell.dataset.v26Normalizing='1';try{const candidates=[];qa26(':scope > .v23-menu button, :scope > .v25-more .v25-more-menu button, :scope > button:not(.v23-kebab):not(.v26-kebab)',cell).forEach(b=>{if(!b.disabled&&!b.hidden&&!b.classList.contains('v25-more-btn'))candidates.push(b)});const map=new Map();candidates.forEach(b=>{const k=actionKey26(b);if(!k)return;const old=map.get(k);if(!old||actionRank26(b)>actionRank26(old))map.set(k,b)});const actions=[...map.values()];qa26(':scope > .v23-menu,:scope > .v23-kebab,:scope > .v26-kebab,:scope > .v25-more,:scope > button.v26-single-action',cell).forEach(n=>n.remove());if(!actions.length)return;if(actions.length===1){const b=actions[0];b.classList.add('v26-single-action');cell.appendChild(b);return}const k=document.createElement('button');k.type='button';k.className='v26-kebab';k.setAttribute('aria-label','More actions');k.setAttribute('aria-haspopup','menu');k.setAttribute('aria-expanded','false');k.textContent='⋯';const m=document.createElement('div');m.className='v23-menu v26-row-menu';actions.forEach(b=>m.appendChild(b));cell.append(k,m)}finally{delete cell.dataset.v26Normalizing}}
+function normalizeActionCell26(cell){if(!cell||cell.dataset.v26Normalizing==='1')return;cell.dataset.v26Normalizing='1';try{const candidates=[];qa26(':scope > .v23-menu button, :scope > .v25-more .v25-more-menu button, :scope > button:not(.v23-kebab):not(.v26-kebab)',cell).forEach(b=>{if(!b.disabled&&!b.hidden&&!b.classList.contains('v25-more-btn'))candidates.push(b)});const map=new Map();candidates.forEach(b=>{const k=actionKey26(b);if(!k)return;const old=map.get(k);if(!old||actionRank26(b)>actionRank26(old))map.set(k,b)});const actions=[...map.values()];qa26(':scope > .v23-menu,:scope > .v23-kebab,:scope > .v26-kebab,:scope > .v25-more,:scope > button.v26-single-action',cell).forEach(n=>n.remove());if(!actions.length)return;if(actions.length===1){const b=actions[0];b.classList.add('v26-single-action');cell.appendChild(b);return}const k=document.createElement('button');k.type='button';k.className='v26-kebab';k.setAttribute('aria-label','More actions');k.setAttribute('aria-haspopup','menu');k.setAttribute('aria-expanded','false');k.textContent='...';const m=document.createElement('div');m.className='v23-menu v26-row-menu';actions.forEach(b=>m.appendChild(b));cell.append(k,m)}finally{delete cell.dataset.v26Normalizing}}
 function normalizeActions26(){qa26('.v23-action-cell').forEach(normalizeActionCell26)}
-function openActionMenu26(k){closeActionMenu26();const cell=k.closest('.v23-action-cell');normalizeActionCell26(cell);const menu=cell?.querySelector(':scope > .v26-row-menu');if(!menu)return;menuSources26=qa26(':scope > button',menu).filter(b=>!b.disabled&&!b.hidden);if(menuSources26.length<2)return;const d=document.createElement('div');d.className='v26-action-popover';d.setAttribute('role','menu');d.innerHTML=menuSources26.map((b,i)=>`<button type="button" role="menuitem" data-v26-menu-index="${i}" class="${/delete|void|reject|return|hold/i.test(actionText26(b))?'danger':''}"><span>${esc26(actionText26(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(d);menuPop26=d;k.setAttribute('aria-expanded','true');const r=k.getBoundingClientRect(),pr=d.getBoundingClientRect();let left=Math.max(10,Math.min(r.right-pr.width,innerWidth-pr.width-10)),top=r.bottom+6;if(top+pr.height>innerHeight-10)top=Math.max(10,r.top-pr.height-6);d.style.left=left+'px';d.style.top=top+'px';d.querySelector('button')?.focus()}
+function openActionMenu26(k){closeActionMenu26();const cell=k.closest('.v23-action-cell');normalizeActionCell26(cell);const anchor=cell?.querySelector(':scope > .v26-kebab')||k;const menu=cell?.querySelector(':scope > .v26-row-menu');if(!menu)return;menuSources26=qa26(':scope > button',menu).filter(b=>!b.disabled&&!b.hidden);if(menuSources26.length<2)return;const d=document.createElement('div');d.className='v26-action-popover';d.setAttribute('role','menu');d.innerHTML=menuSources26.map((b,i)=>`<button type="button" role="menuitem" data-v26-menu-index="${i}" class="${/delete|void|reject|return|hold/i.test(actionText26(b))?'danger':''}"><span>${esc26(actionText26(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(d);menuPop26=d;anchor.setAttribute('aria-expanded','true');const r=anchor.getBoundingClientRect(),pr={width:d.offsetWidth,height:d.offsetHeight};let left=Math.max(10,Math.min(r.right-pr.width,innerWidth-pr.width-10)),top=r.bottom+6;if(top+pr.height>innerHeight-10)top=Math.max(10,r.top-pr.height-6);d.style.left=left+'px';d.style.top=top+'px';d.querySelector('button')?.focus({ preventScroll: true })}
 document.addEventListener('click',e=>{const k=e.target.closest('.v26-kebab');if(k){e.preventDefault();e.stopPropagation();openActionMenu26(k);return}const b=e.target.closest('[data-v26-menu-index]');if(b){e.preventDefault();e.stopPropagation();const src=menuSources26[Number(b.dataset.v26MenuIndex)];closeActionMenu26();if(src)requestAnimationFrame(()=>src.click());return}if(menuPop26&&!e.target.closest('.v26-action-popover'))closeActionMenu26()},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeActionMenu26()}, __ac52Sig);window.addEventListener('resize',closeActionMenu26);window.addEventListener('scroll',e=>{if(menuPop26&&!e.target.closest?.('.v26-action-popover'))closeActionMenu26()},true);
 /* ---------- record, update and adjust commands ---------- */
@@ -4237,7 +4264,7 @@ function enterpriseSettings26(){const root=q26('#main')||document;if(!/Accountin
  const cur26=new Set(bk26.map(b=>b.currency).filter(Boolean)).size;
  const per26=Array.isArray(window.__ac52CloseTasksV11)&&window.__ac52CloseTasksV11.length?'1':'—';
  wrap.innerHTML=`<div class="v26-settings-strip"><div class="v26-settings-stat"><span>Configuration health</span><strong>—</strong><small>Not measured</small></div><div class="v26-settings-stat"><span>Legal entities</span><strong>${ent26==null?'—':ent26}</strong><small>${cur26||'—'} ${cur26===1?'currency':'currencies'}</small></div><div class="v26-settings-stat"><span>Bank accounts</span><strong>${bk26.length}</strong><small>Mapped to control accounts</small></div><div class="v26-settings-stat"><span>Open periods</span><strong>${per26}</strong><small>Current fiscal period</small></div><div class="v26-settings-stat"><span>Access requests</span><strong>—</strong><small>Not tracked</small></div><div class="v26-settings-stat"><span>Integrations</span><strong>—</strong><small>Not tracked</small></div></div><div class="v26-change-banner"><div><strong>Configuration change control</strong><span>Material changes are versioned, impact-checked and independently approved before becoming effective.</span></div><b>${config26.pending}</b></div><div class="v26-config-card"><div class="v26-config-head"><div><strong>Enterprise control plane</strong><span>Govern the accounting architecture independently from day-to-day transaction processing.</span></div><div class="v26-settings-actions"><button data-v26="settings-new-change">New change request</button><button data-v26="settings-review">Review pending changes</button><button class="primary" data-v26="settings-save">Save configuration</button></div></div><div class="v26-config-body"><div class="v26-config-table-wrap"><table class="v26-config-table"><thead><tr><th>Configuration domain</th><th>Owner</th><th>Last change</th><th>Approval policy</th><th>Environment</th><th>Status</th></tr></thead><tbody>${['Ledger & posting','Banks & currency','Document controls','Identity & access','Integrations'].map(d=>`<tr data-v26="settings-domain" data-id="${d}"><td class="link">${d}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`).join('')}</tbody></table></div></div></div>`;first.insertAdjacentElement('afterend',wrap)}
-function openV25More26(trigger){closeActionMenu26();const wrap=trigger.closest('.v25-more'),menu=wrap?.querySelector('.v25-more-menu');if(!menu)return;menuSources26=qa26(':scope > button',menu).filter(b=>!b.disabled&&!b.hidden);if(menuSources26.length<2){if(menuSources26[0])menuSources26[0].click();return}const d=document.createElement('div');d.className='v26-action-popover';d.setAttribute('role','menu');d.innerHTML=menuSources26.map((b,i)=>`<button type="button" role="menuitem" data-v26-menu-index="${i}" class="${/delete|void|reject|return|hold/i.test(actionText26(b))?'danger':''}"><span>${esc26(actionText26(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(d);menuPop26=d;const r=trigger.getBoundingClientRect(),pr=d.getBoundingClientRect();let left=Math.max(10,Math.min(r.right-pr.width,innerWidth-pr.width-10)),top=r.bottom+6;if(top+pr.height>innerHeight-10)top=Math.max(10,r.top-pr.height-6);d.style.left=left+'px';d.style.top=top+'px';d.querySelector('button')?.focus()}
+function openV25More26(trigger){closeActionMenu26();const wrap=trigger.closest('.v25-more'),menu=wrap?.querySelector('.v25-more-menu');if(!menu)return;menuSources26=qa26(':scope > button',menu).filter(b=>!b.disabled&&!b.hidden);if(menuSources26.length<2){if(menuSources26[0])menuSources26[0].click();return}const d=document.createElement('div');d.className='v26-action-popover';d.setAttribute('role','menu');d.innerHTML=menuSources26.map((b,i)=>`<button type="button" role="menuitem" data-v26-menu-index="${i}" class="${/delete|void|reject|return|hold/i.test(actionText26(b))?'danger':''}"><span>${esc26(actionText26(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(d);menuPop26=d;const r=trigger.getBoundingClientRect(),pr=d.getBoundingClientRect();let left=Math.max(10,Math.min(r.right-pr.width,innerWidth-pr.width-10)),top=r.bottom+6;if(top+pr.height>innerHeight-10)top=Math.max(10,r.top-pr.height-6);d.style.left=left+'px';d.style.top=top+'px';d.querySelector('button')?.focus({ preventScroll: true })}
 document.addEventListener('click',e=>{const t=e.target.closest('.v25-more-btn');if(t){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openV25More26(t)}},true);
 function configDomain26(name){modal26(name+' configuration','Edit governed configuration values. Changes remain pending until the required approval path is complete.',`<div class="v26-form-grid">${select26('Environment','v26CdEnv',['Production','UAT','Sandbox'],'Production')}${select26('Effective date','v26CdEff',['Immediate after approval','Next accounting period','Specified date'],'Next accounting period')}${select26('Change classification','v26CdClass',['Standard','Material accounting policy','Security sensitive','Integration change'],'Standard')}${field26('Change request','v26CdRef','CFG-'+config26.changeId)}${text26('Proposed change','v26CdChange')}${text26('Impact assessment','v26CdImpact')}</div>`,'Submit change request','settings-change-submit',name)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-v26]');if(!t)return;const a=t.dataset.v26,id=t.dataset.id||'';
@@ -4282,7 +4309,7 @@ const today27='2026-08-11';
 /* ---------- repair every contextual ellipsis menu ---------- */
 let pop27=null,sources27=[];
 function closeMenu27(){pop27?.remove();pop27=null;sources27=[];qa27('[aria-expanded="true"].v27-menu-trigger,[aria-expanded="true"].v26-kebab,[aria-expanded="true"].v25-more-btn,[aria-expanded="true"].v23-kebab').forEach(b=>b.setAttribute('aria-expanded','false'))}
-function buttonLabel27(b){return (b.getAttribute('aria-label')||b.textContent||'Action').replace(/[⋮⋯…]/g,'').replace(/\s+/g,' ').trim()||'Action'}
+function buttonLabel27(b){return (b.getAttribute('aria-label')||b.textContent||'Action').replace(/\.{3}/g,'').replace(/\s+/g,' ').trim()||'Action'}
 function findActions27(trigger){
  const groups=[];
  const wrap=trigger.closest('.v25-more');if(wrap)groups.push(...qa27(':scope > .v25-more-menu > button',wrap));
@@ -4291,12 +4318,12 @@ function findActions27(trigger){
  const own=trigger.dataset.v27Menu;if(own){const m=q27(own);if(m)groups.push(...qa27('button',m))}
  const uniq=[];const seen=new Set();groups.forEach(b=>{if(!b||b.disabled||b.hidden||b===trigger)return;const key=(b.dataset.v26||b.dataset.v25||b.dataset.v24||b.dataset.v23||b.dataset.action||'')+'|'+buttonLabel27(b);if(!seen.has(key)){seen.add(key);uniq.push(b)}});return uniq
 }
-function positionMenu27(trigger,menu){const r=trigger.getBoundingClientRect(),m=menu.getBoundingClientRect();let left=Math.min(innerWidth-m.width-10,Math.max(10,r.right-m.width));let top=r.bottom+6;if(top+m.height>innerHeight-10)top=Math.max(10,r.top-m.height-6);menu.style.left=left+'px';menu.style.top=top+'px'}
+function positionMenu27(trigger,menu){const r=trigger.getBoundingClientRect(),m=menu.getBoundingClientRect();let left=r.right+6;if(left+m.width>innerWidth-10)left=Math.max(10,r.left-m.width-6);let top=r.bottom+6;if(top+m.height>innerHeight-10)top=Math.max(10,r.top-m.height-6);menu.style.left=left+'px';menu.style.top=top+'px'}
 function openMenu27(trigger,actions=findActions27(trigger)){
  closeMenu27();if(actions.length<2){if(actions.length===1){actions[0].click()}return false}
- sources27=actions;const menu=document.createElement('div');menu.className='v27-action-popover';menu.setAttribute('role','menu');menu.innerHTML=actions.map((b,i)=>`<button type="button" role="menuitem" data-v27-source="${i}" class="${/delete|void|reject|return|hold|cancel/i.test(buttonLabel27(b))?'danger':''}"><span>${esc27(buttonLabel27(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(menu);pop27=menu;trigger.setAttribute('aria-expanded','true');positionMenu27(trigger,menu);menu.querySelector('button')?.focus();return true
+ sources27=actions;const menu=document.createElement('div');menu.className='v27-action-popover';menu.setAttribute('role','menu');menu.innerHTML=actions.map((b,i)=>`<button type="button" role="menuitem" data-v27-source="${i}" class="${/delete|void|reject|return|hold|cancel/i.test(buttonLabel27(b))?'danger':''}"><span>${esc27(buttonLabel27(b))}</span><small>${i===0?'Open':'Action'}</small></button>`).join('');document.body.appendChild(menu);pop27=menu;trigger.setAttribute('aria-expanded','true');positionMenu27(trigger,menu);menu.querySelector('button')?.focus({ preventScroll: true });return true
 }
-function isDotTrigger27(b){if(!b||b.tagName!=='BUTTON')return false;const txt=(b.textContent||'').trim();return b.classList.contains('v26-kebab')||b.classList.contains('v25-more-btn')||b.classList.contains('v23-kebab')||b.classList.contains('v27-menu-trigger')||/^(⋮|⋯|…|\.\.\.)$/.test(txt)||/more actions/i.test(b.getAttribute('aria-label')||'')}
+function isDotTrigger27(b){if(!b||b.tagName!=='BUTTON')return false;const txt=(b.textContent||'').trim();return b.classList.contains('v26-kebab')||b.classList.contains('v25-more-btn')||b.classList.contains('v23-kebab')||b.classList.contains('v27-menu-trigger')||/^\.{3}$/.test(txt)||/more actions/i.test(b.getAttribute('aria-label')||'')}
 function attachDot27(b){if(!isDotTrigger27(b)||b.dataset.v27Bound)return;b.dataset.v27Bound='1';const acts=findActions27(b);if(acts.length===0){b.hidden=true;return}if(acts.length===1){const a=acts[0];const direct=document.createElement('button');direct.type='button';direct.className=b.className.replace(/v26-kebab|v25-more-btn|v23-kebab|v27-menu-trigger/g,'').trim()||'btn soft small';direct.textContent=buttonLabel27(a);direct.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();a.click()});b.replaceWith(direct);return}/* Remove legacy trigger classes so older capture-phase handlers cannot intercept the click. */b.classList.remove('v26-kebab','v25-more-btn','v23-kebab');b.classList.add('v27-menu-trigger');b.removeAttribute('data-v25');b.removeAttribute('data-v23');b.setAttribute('aria-haspopup','menu');b.setAttribute('aria-expanded','false');b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();openMenu27(b,findActions27(b))},true)}
 function repairMenus27(){qa27('button').filter(isDotTrigger27).forEach(attachDot27)}
 document.addEventListener('click',e=>{const x=e.target.closest('[data-v27-source]');if(x){e.preventDefault();e.stopPropagation();const src=sources27[Number(x.dataset.v27Source)];closeMenu27();if(src)requestAnimationFrame(()=>src.click());return}if(pop27&&!e.target.closest('.v27-action-popover'))closeMenu27()},true);
@@ -4317,8 +4344,8 @@ function addMonths27(date,n){const d=new Date(date+'T12:00:00');d.setMonth(d.get
 function nextDate27(date,freq){if(freq==='Weekly'){const d=new Date(date+'T12:00:00');d.setDate(d.getDate()+7);return d.toISOString().slice(0,10)}if(freq==='Quarterly')return addMonths27(date,3);if(freq==='Annual')return addMonths27(date,12);return addMonths27(date,1)}
 function occurrences27(s,count=8){let date=s.nextRun;const out=[];for(let i=0;i<count;i++){out.push({id:`${s.id}-RUN-${String(i+1).padStart(3,'0')}`,date,amount:s.amount,status:i===0?'Next':'Forecast',approval:s.approval,document:i===0?(s.type.includes('Invoice')?'Invoice draft':s.type.includes('bill')||s.type.includes('Bill')?'AP bill draft':'Journal draft'):'Not generated'});date=nextDate27(date,s.frequency)}return out}
 function activeSchedules27(){const f=ST27.filter;return ac52LiveSchedules27().filter(s=>(!f.search||`${s.id} ${s.description} ${s.counterparty}`.toLowerCase().includes(f.search.toLowerCase()))&&(f.type==='All'||s.type===f.type)&&(f.status==='All'||s.status===f.status)&&(f.entity==='All'||s.entity===f.entity)&&(!f.from||s.nextRun>=f.from)&&(!f.to||s.nextRun<=f.to))}
-function scheduleMenu27(s){return `<div style="display:inline-flex;position:relative"><button class="v27-menu-trigger" data-v27-menu-trigger="${s.id}" aria-label="More actions">⋮</button><div class="v27-hidden-menu" id="v27menu-${s.id}"><button data-v27="schedule-open" data-id="${s.id}">Open schedule</button><button data-v27="schedule-run" data-id="${s.id}">Run now</button><button data-v27="schedule-edit" data-id="${s.id}">Edit schedule</button><button data-v27="schedule-${s.status==='Paused'?'resume':'pause'}" data-id="${s.id}">${s.status==='Paused'?'Resume':'Pause'} schedule</button><button data-v27="schedule-skip" data-id="${s.id}">Skip next occurrence</button><button data-v27="schedule-copy" data-id="${s.id}">Duplicate schedule</button><button data-v27="schedule-audit" data-id="${s.id}">View audit trail</button></div></div>`}
-function head27(){return `<div class="v27-page-head"><div><div class="eyebrow">Accounting automation</div><h1>Recurring Schedules & Automation</h1><p>Enterprise scheduler for recurring supplier bills, invoices, expenses, accruals, cash transfers and controlled journals. Every occurrence is independently validated, approved, posted and auditable.</p></div><div class="v27-head-actions"><button class="v27-btn" data-v27="schedule-filter">Filters</button><button class="v27-btn" data-v27="schedule-simulate">Simulate 90 days</button><div style="position:relative"><button class="v27-menu-trigger" data-v27-menu-trigger="header" aria-label="More actions">⋮</button><div class="v27-hidden-menu" id="v27menu-header"><button data-v27="schedule-run-due">Run due schedules</button><button data-v27="schedule-bulk-review">Bulk review queue</button><button data-v27="schedule-import">Import schedule register</button><button data-v27="schedule-export">Export schedule register</button></div></div><button class="v27-btn primary" data-v27="schedule-new">New schedule</button></div></div>`}
+function scheduleMenu27(s){return `<div style="display:inline-flex;position:relative"><button class="v27-menu-trigger" data-v27-menu-trigger="${s.id}" aria-label="More actions">...</button><div class="v27-hidden-menu" id="v27menu-${s.id}"><button data-v27="schedule-open" data-id="${s.id}">Open schedule</button><button data-v27="schedule-run" data-id="${s.id}">Run now</button><button data-v27="schedule-edit" data-id="${s.id}">Edit schedule</button><button data-v27="schedule-${s.status==='Paused'?'resume':'pause'}" data-id="${s.id}">${s.status==='Paused'?'Resume':'Pause'} schedule</button><button data-v27="schedule-skip" data-id="${s.id}">Skip next occurrence</button><button data-v27="schedule-copy" data-id="${s.id}">Duplicate schedule</button><button data-v27="schedule-audit" data-id="${s.id}">View audit trail</button></div></div>`}
+function head27(){return `<div class="v27-page-head"><div><div class="eyebrow">Accounting automation</div><h1>Recurring Schedules & Automation</h1><p>Enterprise scheduler for recurring supplier bills, invoices, expenses, accruals, cash transfers and controlled journals. Every occurrence is independently validated, approved, posted and auditable.</p></div><div class="v27-head-actions"><button class="v27-btn" data-v27="schedule-filter">Filters</button><button class="v27-btn" data-v27="schedule-simulate">Simulate 90 days</button><div style="position:relative"><button class="v27-menu-trigger" data-v27-menu-trigger="header" aria-label="More actions">...</button><div class="v27-hidden-menu" id="v27menu-header"><button data-v27="schedule-run-due">Run due schedules</button><button data-v27="schedule-bulk-review">Bulk review queue</button><button data-v27="schedule-import">Import schedule register</button><button data-v27="schedule-export">Export schedule register</button></div></div><button class="v27-btn primary" data-v27="schedule-new">New schedule</button></div></div>`}
 function kpis27(){const sched=ac52LiveSchedules27();const act=sched.filter(x=>x.status==='Active'),cutoff27=new Date(Date.now()+7*86400000).toISOString().slice(0,10),due=act.filter(x=>x.nextRun<=cutoff27),forecast=sched.reduce((sum,s)=>sum+s.amount*3,0),auto=sched.filter(x=>x.posting==='Auto-post after approval'||x.autoPost).length,ex=sched.filter(x=>x.exception).length,withResult27=sched.filter(x=>x.lastResult&&x.lastResult!=='—'),health27=withResult27.length?Math.round(withResult27.filter(x=>x.lastResult==='Successful').length/withResult27.length*100):null;return `<div class="v27-kpis"><div class="v27-kpi"><span>Active schedules</span><strong>${act.length}</strong><small>${sched.length-act.length} paused or in review</small></div><div class="v27-kpi"><span>Due next 7 days</span><strong>${due.length}</strong><small>${due.length?'Operational queue requires review':'No immediate due runs'}</small></div><div class="v27-kpi"><span>90-day forecast</span><strong>${fmt27(forecast)}</strong><small>Gross scheduled business value</small></div><div class="v27-kpi"><span>Open exceptions</span><strong>${ex}</strong><small>Validation, evidence and expiry controls</small></div><div class="v27-kpi"><span>Auto-post eligible</span><strong>${auto}</strong><small>After maker-checker validation</small></div><div class="v27-kpi"><span>Automation health</span><strong>${health27==null?'—':health27+'%'}</strong><small>${health27==null?'No runs recorded yet':'Successful occurrence generation'}</small></div></div>`}
 function filters27(){const f=ST27.filter,types=['All',...new Set(ST27.schedules.map(x=>x.type))],entities=['All',...new Set(ST27.schedules.map(x=>x.entity))];const opts=(a,v)=>a.map(x=>`<option ${x===v?'selected':''}>${esc27(x)}</option>`).join('');return `<div class="v27-filter-panel ${ST27.filtersOpen?'open':''}" id="v27ScheduleFilters"><div class="v27-field"><label>From date</label><input type="date" data-v27-filter="from" value="${f.from}"></div><div class="v27-field"><label>Up to date</label><input type="date" data-v27-filter="to" value="${f.to}"></div><div class="v27-field"><label>Schedule type</label><select data-v27-filter="type">${opts(types,f.type)}</select></div><div class="v27-field"><label>Status</label><select data-v27-filter="status">${opts(['All','Active','Paused','Review'],f.status)}</select></div><div class="v27-field"><label>Entity / fund</label><select data-v27-filter="entity">${opts(entities,f.entity)}</select></div><div class="v27-field"><label>Search</label><input type="search" data-v27-filter="search" value="${esc27(f.search)}" placeholder="Schedule, counterparty or narration"></div></div>`}
 function scheduleRegister27(){const rows=activeSchedules27().map(s=>`<tr data-v27="schedule-open" data-id="${s.id}"><td class="link">${s.id}</td><td>${esc27(s.type)}</td><td><strong>${esc27(s.description)}</strong><div style="font-size:10px;color:#7a8ca0;margin-top:2px">${esc27(s.counterparty)}</div></td><td>${esc27(s.entity)}</td><td>${esc27(s.frequency)}</td><td>${d27(s.nextRun)}</td><td class="num">${fmt27(s.amount,s.currency)}</td><td>${esc27(s.amountMode)}</td><td>${esc27(s.approval)}</td><td>${status27(s.status)}</td><td onclick="event.stopPropagation()">${scheduleMenu27(s)}</td></tr>`).join('')||`<tr><td colspan="11">No schedules match the selected filters.</td></tr>`;return `<section class="v27-panel"><div class="v27-panel-head"><div><h3>Recurring schedule register</h3><p>Reusable business rules with occurrence generation, accounting mappings, approvals, evidence and exception management.</p></div><div style="font-size:10px;color:#75899f">${activeSchedules27().length} visible</div></div><div class="v27-table-wrap"><table class="v27-table"><thead><tr><th>Schedule</th><th>Type</th><th>Description / counterparty</th><th>Entity</th><th>Frequency</th><th>Next run</th><th class="num">Amount</th><th>Amount rule</th><th>Approval</th><th>Status</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
@@ -4475,7 +4502,7 @@ function spark(vals,color='#0878f6',label='Trend'){
   </svg>
  </div>`
 }
-function more(items,trigger){if(items.length<2)return items.length===1?`<button class="v28-btn small" data-v28="${items[0].action}" data-id="${e(items[0].id||'')}">${e(items[0].label)}</button>`:'';return `<button class="v28-btn icon" aria-label="More actions" data-v28="more" data-menu="${e(trigger)}">⋯</button><template id="${e(trigger)}">${items.map(x=>`<button data-v28="${x.action}" data-id="${e(x.id||'')}">${e(x.label)}</button>`).join('')}</template>`}
+function more(items,trigger){if(items.length<2)return items.length===1?`<button class="v28-btn small" data-v28="${items[0].action}" data-id="${e(items[0].id||'')}">${e(items[0].label)}</button>`:'';return `<button class="v28-btn icon" aria-label="More actions" data-v28="more" data-menu="${e(trigger)}">...</button><template id="${e(trigger)}">${items.map(x=>`<button data-v28="${x.action}" data-id="${e(x.id||'')}">${e(x.label)}</button>`).join('')}</template>`}
 function go(page,detail){V28.stack.push({page:state.page,detail:V28.detail,arTab:V28.arTab,apTab:V28.apTab,reconTab:V28.reconTab,assetTab:V28.assetTab});V28.detail=detail||null;goPage(page)}
 function back(){const p=V28.stack.pop();if(p){V28.detail=p.detail;V28.arTab=p.arTab;V28.apTab=p.apTab;V28.reconTab=p.reconTab;V28.assetTab=p.assetTab;goPage(p.page)}else history.back()}
 function docLine(label,sub,stateText){return `<div class="v28-list-item"><div><strong>${label}</strong><span>${sub}</span></div>${status(stateText)}</div>`}
@@ -4732,6 +4759,7 @@ function ac52LiveApClick(a, id) {
   if (a === 'aplive-go') return void window.open(AC52_PROC_PATHS[id] || '/procurement', '_blank', 'noopener,noreferrer');
 }
 /* END_AC52_PAYABLES_LIVE */
+
 function apPage(){if(window.__AC52_LIVE__)return ac52LiveApPage();const t=V28.apTab,total=apBills.reduce((s,x)=>s+x.open,0);const apNow=new Date();const apAge={cur:0,b30:0,b60:0,b90:0,b90p:0};apBills.forEach(x=>{if(!(x.open>0))return;const d=new Date(x.due),days=isNaN(d.getTime())?0:Math.floor((apNow-d)/86400000);if(days<=0)apAge.cur+=x.open;else if(days<=30)apAge.b30+=x.open;else if(days<=60)apAge.b60+=x.open;else if(days<=90)apAge.b90+=x.open;else apAge.b90p+=x.open});const apCum30=apAge.cur+apAge.b30,apCum60=apCum30+apAge.b60,apCum90=apCum60+apAge.b90+apAge.b90p,apLiqMax=Math.max(apCum90,1);const apDueSoon=apBills.filter(x=>{const d=new Date(x.due),days=isNaN(d.getTime())?999:Math.floor((d-apNow)/86400000);return x.open>0&&days>=0&&days<=7}).reduce((s,x)=>s+x.open,0);const apReadyToPay=apBills.filter(x=>x.open>0&&(x.status==='Due'||x.status==='Approved')).reduce((s,x)=>s+x.open,0);const apMatchExceptions=apBills.filter(x=>x.match&&x.match!=='—'&&/Exception|Mismatch/i.test(x.match)).length;const apCommitments=apPOs.reduce((s,x)=>s+Math.max(0,Number(x.commitment||0)-Number(x.invoiced||0)),0);const apSourcing=rfqs.reduce((s,x)=>s+(Number(x.value)||0),0);window.__ac52HealthMetrics=Object.assign(window.__ac52HealthMetrics||{},{ap:{paymentReadiness:total>0?Math.round(apReadyToPay/total*100):0,vendorControls:apVendors.length?Math.round(apVendors.filter(x=>x.kyc==='Current').length/apVendors.length*100):100}});let body='';
  if(t==='command')body=`<div class="v28-grid two"><div>${panel('Payment obligations','Cash requirements generated from approved and due supplier liabilities.',`<div class="v28-age"><div><strong>${money(apReadyToPay)}</strong><span>Ready to pay</span></div><div><strong>${money(apDueSoon)}</strong><span>Due in 7 days</span></div><div><strong>${money(apCommitments)}</strong><span>Uninvoiced PO commitments</span></div></div><div style="padding:10px 2px 0;color:#8a8fa3;font-size:10px">30-day cash-requirement trend is not yet tracked — no historical AP snapshot exists to chart.</div>`)}</div><aside class="v28-list">${[['Due next 7 days',money(apDueSoon),apDueSoon?'Review':'Ready'],['Three-way match exceptions',`${apMatchExceptions} bill${apMatchExceptions===1?'':'s'}`,apMatchExceptions?'Exception':'Ready'],['Uninvoiced PO commitments',money(apCommitments),apCommitments?'Review':'Ready'],['Sourcing pipeline',money(apSourcing),apSourcing?'Review':'Ready']].map(x=>`<div class="v28-list-item"><div><strong>${x[0]}</strong><span>${x[1]}</span></div>${status(x[2])}</div>`).join('')}</aside></div><div class="v28-grid equal" style="margin-top:12px">${panel('Creditors ageing','Open obligations by due status.',`<div class="v28-age"><div><strong>${money(apAge.cur)}</strong><span>Current</span></div><div><strong>${money(apAge.b30)}</strong><span>1–30</span></div><div><strong>${money(apAge.b60)}</strong><span>31–60</span></div><div><strong>${money(apAge.b90)}</strong><span>61–90</span></div><div><strong>${money(apAge.b90p)}</strong><span>90+</span></div></div>`)}${panel('Procure-to-pay control','Document completeness and commitment coverage.',`${docLine('PO coverage','96% of supplier spend has an approved PO','Ready')}${docLine('Goods receipt evidence','3 receipts pending service confirmation','Review')}${docLine('Tax invoice quality','1 invoice requires correction','Review')}${docLine('Beneficiary validation','All payment-ready vendors independently verified','Ready')}`)}</div>`;
  else if(t==='bills')body=panel('Supplier bill register','Supplier documents, three-way match, coding, tax and payment readiness.',table(['Bill','Vendor','Invoice','Date','Due','PO / GRN','Project','Gross','Outstanding','Match','Status',''],apBills.map(x=>`<tr data-v28="ap-bill" data-id="${x.id}"><td class="v28-link">${x.id}<span class="v28-sub">${x.journal}</span></td><td>${x.vendor}</td><td>${x.invoice}</td><td>${x.date}</td><td>${x.due}</td><td>${x.po}<span class="v28-sub">${x.grn}</span></td><td>${x.project}</td><td class="num">${money(x.gross)}</td><td class="num">${money(x.open)}</td><td>${status(x.match)}</td><td>${status(x.status)}</td><td onclick="event.stopPropagation()">${more([{label:'Open bill workspace',action:'ap-bill',id:x.id},{label:'Open source documents',action:'doc-preview',id:x.id},{label:'Schedule payment',action:'ap-schedule',id:x.id},{label:'Place / release hold',action:'ap-hold',id:x.id}],`v28b-${x.id}`)}</td></tr>`).join(''),'1320px'));
@@ -5109,7 +5137,7 @@ function reportCurrencyPanel(){if(!/Financial Reports & Statement Builder/i.test
 function applyReportTranslation(){const root=q('#main');if(!root||!/Financial Reports & Statement Builder/i.test(pageTitle()))return;const sheet=q('.v17-sheet,.v19-sheet,.v17-report-preview article',root);if(!sheet)return;const rate=approvedRate(V44.currency);sheet.dataset.v44Currency=V44.currency;const p=q('.v17-report-title p',sheet);if(p){const base=p.dataset.v44Base||p.textContent;p.dataset.v44Base=base;p.textContent=base.replace(/·\s*USD\s*$/i,`· ${V44.currency}${rate&&V44.currency!=='USD'?` · rate ${rate.rate.toFixed(6)}`:''}`)}
   qa('td,.v19-report-totals strong',sheet).forEach(el=>{const base=el.dataset.v44BaseText||el.textContent;if(!el.dataset.v44BaseText)el.dataset.v44BaseText=base;if(V44.currency==='USD'){el.textContent=base;return}if(!rate)return;const converted=moneyConvertText(base,V44.currency,rate.rate);el.textContent=V44.display==='dual'&&converted!==base?`${base} · ${converted}`:converted});
 }
-function settingsCustomRates(){if(!/Accounting Settings/i.test(pageTitle()))return;const root=q('#main');if(!root||q('.v44-custom-rates',root))return;const rates=state8().fxRates||[];const section=document.createElement('section');section.className='v44-custom-rates';section.innerHTML=`<div class="v44-custom-rates-head"><div><h3>Custom exchange rates & reporting overrides</h3><p>Create effective-dated rates for presentation reporting, transactions and controlled month-end revaluation. Existing posted journals are never rewritten.</p></div><button class="v44-btn primary" data-action="v8-add-rate">Add custom exchange rate</button></div><div class="v44-rate-grid">${rates.map(x=>`<article class="v44-rate-card"><span>${esc(x.pair)} · ${esc(x.status||'Review')}</span><strong>${Number(x.rate).toFixed(6)}</strong><small>${esc(x.date)} · ${esc(x.source)}</small></article>`).join('')||'<div class="v44-rate-card"><span>No rates</span><strong>—</strong><small>Add the first effective-dated rate.</small></div>'}</div>`;
+function settingsCustomRates(){if(!/Accounting Settings/i.test(pageTitle()))return;const root=q('#main');if(!root||q('.v44-custom-rates',root))return;const rates=state8().fxRates||[];const section=document.createElement('section');section.className='v44-custom-rates';section.innerHTML=`<div class="v44-custom-rates-head"><div><h3>Custom exchange rates & reporting overrides</h3><p>Create effective-dated rates for presentation reporting, transactions and controlled month-end revaluation. Existing posted journals are never rewritten.</p></div><button class="v44-btn primary" data-action="v8-add-rate">Add custom exchange rate</button></div><div class="v44-rate-grid">${rates.map(x=>`<article class="v44-rate-card"><span>${esc(x.pair)} - ${esc(x.status||'Review')}</span><strong>${Number(x.rate).toFixed(6)}</strong><small>${esc(x.date)} - ${esc(x.source)}</small></article>`).join('')||'<div class="v44-rate-card"><span>No rates</span><strong>Not available</strong><small>Add the first effective-dated rate.</small></div>'}</div>`;
   const tabs=q('.v8-tabs,.v17-tabs',root);(tabs?.parentElement||root).appendChild(section);
 }
 function evidenceLabel(entry){return `${entry.claim} · ${entry.name} · ${(entry.size/1024).toFixed(0)} KB`}
@@ -5453,7 +5481,7 @@ document.title='Matanho Accounting';
     if ((Array.isArray(source.apPOs) || Array.isArray(source.apRfqs)) && typeof rootEl.__ac52HydrateApSourcing === 'function') {
       rootEl.__ac52HydrateApSourcing(source.apPOs, source.apRfqs);
     }
-    // Expenses & Claims' visible page (v34 layer) reads its own claims array, separate from S.
+    // Expenses' visible page (v34 layer) reads its own claims array, separate from S.
     if (Array.isArray(source.claims) && typeof rootEl.__ac52HydrateClaims === 'function') {
       rootEl.__ac52HydrateClaims(source.claims);
     }
@@ -5546,7 +5574,21 @@ AL.del = async (p) => AL.unwrap(await AL.http().del(p));
 AL.me = () => (window.__AC52_ME__ ? window.__AC52_ME__() : { id: null, name: '' });
 AL.toast = (title, message, kind) => { try { notify8(title, message || '', kind || ''); } catch (_) { /* no runtime toast */ } };
 
-AL.money = (v, cur) => { if (v == null || v === '' || !Number.isFinite(Number(v))) return '—'; const n = Number(v); return `${n < 0 ? '-' : ''}${cur ? `${cur} ` : '$'}${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`; };
+AL.currencyCode = (cur) => {
+  if (typeof cur === 'string' || typeof cur === 'number') return String(cur).trim();
+  if (!cur || typeof cur !== 'object') return '';
+  const code = cur.code || cur.currencyCode || cur.isoCode || cur.symbol || (cur.currency && (cur.currency.code || cur.currency.currencyCode || cur.currency.symbol));
+  return typeof code === 'string' || typeof code === 'number' ? String(code).trim() : '';
+};
+// amounts with no currency of their own are in the entity's base currency (loaded with the currency lists), never a hard-coded '$'
+AL.baseCode = () => { for (const k of ['rep-cur', 'set-cur', 'je-lookups']) { const d = AL.cache && AL.cache[k] && AL.cache[k].data; const list = Array.isArray(d) ? d : d && d.currencies; const b = Array.isArray(list) && list.find((c) => c && c.isDefault); if (b) return AL.currencyCode(b); } if (!AL.baseCodeValue && !AL.baseCodeAsked && typeof AL.get === 'function') { AL.baseCodeAsked = true; Promise.resolve(AL.get('/accounting/currencies')).then((d) => { const list = Array.isArray(d) ? d : d && (d.currencies || d.data); const b = Array.isArray(list) && list.find((c) => c && c.isDefault); if (b) { AL.baseCodeValue = AL.currencyCode(b); if (typeof AL.redraw === 'function') AL.redraw(); } }).catch(() => {}); } return AL.baseCodeValue || ''; };
+AL.money = (v, cur) => {
+  if (v && typeof v === 'object') v = v.amount ?? v.value ?? v.decimal ?? (typeof v.toString === 'function' ? v.toString() : v);
+  const n = v == null || v === '' ? NaN : Number(v);
+  if (!Number.isFinite(n)) return '—';
+  const code = String(AL.currencyCode(cur) || AL.baseCode() || '').replace(/^ZIG$/, 'ZiG');
+  return `${n < 0 ? '-' : ''}${code ? `${code} ` : '$'}${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 AL.num = (v, d = 0) => (v == null || v === '' || !Number.isFinite(Number(v)) ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 AL.date = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }); };
 AL.dateTime = (v) => { if (!v) return '—'; const d = new Date(v); return Number.isNaN(d.getTime()) ? '—' : d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
@@ -5579,7 +5621,7 @@ AL.run = (key) => {
     .finally(() => AL.redraw()));
 };
 AL.invalidate = (...keys) => keys.forEach((k) => { delete AL.cache[k]; });
-AL.redraw = () => { if (AL.pages[state.page] && typeof render === 'function') render(); };
+AL.redraw = () => { if (AL.pages[state.page] && typeof render === 'function') { AL.redrawing = true; try { render(); } finally { AL.redrawing = false; } } };
 AL.gate = (entry, opts = {}) => {
   if (!entry || entry.state === 'loading') return `<div class="al-state" role="status">${ae(opts.loading || 'Loading…')}</div>`;
   if (entry.state === 'error' && /not include|forbidden|insufficient|not authori|access denied|403/i.test(entry.error || '')) return `<div class="al-state al-denied" role="alert"><strong>You do not have access to this</strong><p>Your role does not include it. Ask an administrator if you need it.</p></div>`;
@@ -5590,6 +5632,9 @@ AL.actions.retry = (el) => AL.run(el.dataset.key);
 /** The signed-in user's Accounting permissions (GET /accounting/me): screens offer only what the server will accept. */
 AL.meLoad = () => AL.res('me', () => AL.get('/accounting/me'));
 AL.can = (...keys) => { const e = AL.meLoad(); const held = (e.state === 'ok' && e.data && e.data.keys) || []; return keys.some((k) => held.includes(k)); };
+/** The signed-in user's role is exactly CEO (GET /accounting/me roleCode). The CEO route remains role-gated even
+ *  though its sidebar entry is intentionally hidden for every role. */
+AL.isCeo = () => { const e = AL.meLoad(); return !!(e.state === 'ok' && e.data && String(e.data.roleCode || '').toUpperCase() === 'CEO'); };
 
 /** Real per-page view access (design-refs/accounting-sweep/RBAC.md), replacing the vendored runtime's own nav
  *  permission check: it filtered by a demo "role simulator" (`state.role`, read from localStorage, defaulting to a
@@ -5601,15 +5646,59 @@ AL.can = (...keys) => { const e = AL.meLoad(); const held = (e.state === 'ok' &&
 AL.READ_ANY = ['view_accounting', 'manage_accounting', 'view_ledger', 'manage_ledger', 'view_financial_reports'];
 AL.PAGE_VIEW_KEYS = {
   timesheets: ['accounting.timesheets.view', 'accounting.timesheets.manage', 'manage_accounting'],
+  // mirror the API rules in accountingAccess.ts so a page the server would refuse is hidden, not offered
+  // (the Audit Trail is decided by role, not keys: see AL.canViewAuditTrail)
+  investments: ['accounting.treasury.view', 'accounting.treasury.create', 'accounting.treasury.manage', 'accounting.treasury.approve'],
+  close: ['accounting.period_lock.view', 'accounting.period_lock.manage', 'accounting.period_lock.audit_view'],
 };
+/** May this user approve or post anything in Accounting? Server-derived (GET /accounting/me `canApprove`: manage_ledger,
+ *  treasury approve, vendor approval, accounting.access.manage, line-manager claims, or an assigned approval request).
+ *  A preparer such as a Finance Assistant only creates and waits, so has no Approval Queue. Unknown (still loading or the
+ *  request failed) is treated as "yes" by callers that gate navigation; the server still refuses the queue itself. */
+AL.canApprove = () => { const e = AL.meLoad(); return !(e.state === 'ok' && e.data && e.data.canApprove === false); };
+window.__AC52_CAN_APPROVE__ = () => { const e = AL.meLoad(); return e.state === 'ok' && e.data ? e.data.canApprove !== false : null; };
+/** Finance Manager or CFO: the only roles that approve anything in Accounting (GET /accounting/me `isApprover`). Unknown
+ *  is "no": an approval control is never offered on a guess; the server refuses everyone else regardless. */
+AL.isApprover = () => { const e = AL.meLoad(); return !!(e.state === 'ok' && e.data && e.data.isApprover === true); };
+/** The Audit Trail is for the CEO and system administrators only (GET /accounting/me `canViewAuditTrail`) — Finance
+ *  Manager and CFO included in the refusal. Unknown (still loading, or the request failed) is "no", so the item never
+ *  flashes into the sidebar for someone who may not open it. */
+AL.canViewAuditTrail = () => { const e = AL.meLoad(); return !!(e.state === 'ok' && e.data && e.data.canViewAuditTrail === true); };
+window.__AC52_CAN_VIEW_AUDIT__ = () => { const e = AL.meLoad(); return e.state === 'ok' && e.data ? e.data.canViewAuditTrail === true : null; };
 AL.pageAllowed = (id) => {
+  if (id === 'approvals' && !AL.canApprove()) return false;
+  if (id === 'audit') return AL.canViewAuditTrail();
   if (id === 'claims') return true; // every staff member's own claims; no accounting key needed (route is exempt from the guard)
+  if (id === 'ceo') return AL.isCeo(); // CEO View: restricted to the CEO role only, not the general accounting read grant
+  // A failed or pending access request is not a denial. Keep the requested route while the API
+  // is unavailable; its own data load can show the network error and the server still guards writes.
+  const access = AL.meLoad();
+  if (access.state !== 'ok') return true;
   return AL.can(...(AL.PAGE_VIEW_KEYS[id] || AL.READ_ANY));
 };
 (() => {
+  // Remove CEO View from the Accounting sidebar for every role, including CEO. The route itself remains available
+  // to CEO through its existing guard; navGroups also feeds the command menu, so the hidden item is not suggested there.
+  try { for (const group of navGroups) group[1] = group[1].filter(([id]) => id !== 'ceo'); } catch (_) { /* runtime nav not ready */ }
+  // Keep the role check in place for direct CEO links. The early wrapper prevents any pre-hydration permission flash.
+  try { if (typeof permittedPage === 'function') { const prev = permittedPage; permittedPage = (id) => (id === 'ceo' ? AL.isCeo() : prev(id)); } } catch (_) { /* runtime not ready yet */ }
   const e = AL.meLoad(); // kick off now, not on first page render, so the sidebar is right before anyone clicks anything
-  const fix = () => { try { if (typeof permittedPage === 'function') permittedPage = (id) => AL.pageAllowed(id); if (typeof render === 'function') render(); } catch (_) { /* runtime not ready yet */ } };
+  const fix = () => { try { if (typeof permittedPage === 'function') permittedPage = (id) => AL.pageAllowed(id); if (typeof state !== 'undefined' && ((state.page === 'approvals' && !AL.canApprove()) || (state.page === 'audit' && !AL.canViewAuditTrail()))) AL.go('overview'); else if (typeof render === 'function') render(); } catch (_) { /* runtime not ready yet */ } };
   if (e.state === 'ok' || e.state === 'error') fix(); else if (e.pending) e.pending.then(fix);
+})();
+
+// A live page that redraws itself outside the runtime's render() (for example after approving every interest journal)
+// leaves its row actions as the old always-open menu, which then sits over dialogs and neighbouring buttons. Re-run the
+// runtime's own action-menu normaliser whenever such a menu appears.
+(() => {
+  try {
+    const root = document.body; let t = null;
+    const mo = new MutationObserver(() => {
+      if (t || !document.querySelector('.v23-kebab')) return;
+      t = setTimeout(() => { t = null; try { window.MatanhoAccountingV26 && window.MatanhoAccountingV26.normalizeActions(); } catch (_) { /* not ready */ } }, 40);
+    });
+    mo.observe(root, { childList: true, subtree: true });
+  } catch (_) { /* observer unavailable */ }
 })();
 
 // ------------------------------------------------------------------------------------------------ markup (v28 look)
@@ -5619,8 +5708,41 @@ AL.panel = (title, sub, body, actions = '') => `<section class="v28-panel"><head
 AL.kpi = (label, value, sub, accent = '#0878f6') => `<div class="v28-kpi" style="--accent:${accent}"><span>${ae(label)}</span><strong>${ae(value)}</strong><small>${ae(sub || '')}</small></div>`;
 AL.kpis = (list) => `<div class="v28-kpis">${list.map((k) => AL.kpi(k[0], k[1], k[2], k[3])).join('')}</div>`;
 AL.status = (s, tone) => { const t = tone || (/fail|error|overdue|exception|void|blocked|rejected|off/i.test(s) ? 'bad' : /running|pending|draft|due|warn|review|paused|never/i.test(s) ? 'warn' : /succeed|ok|posted|active|approved|complete|on|recorded|settled/i.test(s) ? 'ok' : 'info'); return `<span class="v28-status ${t}"><i class="v28-dot"></i>${ae(s)}</span>`; };
-AL.table = (headers, rows, min = '900px') => `<div class="v28-tablewrap"><table class="v28-table" style="min-width:${min}"><thead><tr>${headers.map((h) => `<th${/amount|value|total|rate|balance|principal|interest/i.test(h) ? ' class="num"' : ''}>${ae(h)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${headers.length}" class="al-empty-cell">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+AL.statusRows = (rows) => `<div class="al-status-rows">${(rows || []).map((r) => `<div class="al-status-row"><span>${ae(r[0])}</span><strong>${typeof r[1] === 'string' && r[1].includes('<') ? r[1] : ae(r[1] == null ? '—' : r[1])}</strong><small>${ae(r[2] == null ? '' : r[2])}</small></div>`).join('')}</div>`;
+/** Header alignment follows the data cells: a numeric column (`<td class="num">`) right-aligns its header too, so the
+ *  header stays inline with its values instead of being guessed from the header text (which missed labels like
+ *  "Revenue", "Net income", "Margin", "Assets", "Equity"). When the first data row's cell count matches the headers we
+ *  read per-column alignment from it; otherwise we fall back to the old keyword guess. */
+AL.table = (headers, rows, min = '900px') => {
+  const firstRow = /<tr[\s\S]*?<\/tr>/i.exec(rows || '');
+  const cells = firstRow ? [...firstRow[0].matchAll(/<td([^>]*)>/gi)] : [];
+  const numCols = cells.length === headers.length ? cells.map((m) => /\bnum\b/i.test(m[1])) : null;
+  const isNum = (i) => (numCols ? numCols[i] : /amount|value|total|rate|balance|principal|interest/i.test(headers[i]));
+  return `<div class="v28-tablewrap"><table class="v28-table" style="min-width:${min}"><thead><tr>${headers.map((h, i) => `<th${isNum(i) ? ' class="num"' : ''}>${ae(h)}</th>`).join('')}</tr></thead><tbody>${rows || `<tr><td colspan="${headers.length}" class="al-empty-cell">Nothing here yet.</td></tr>`}</tbody></table></div>`;
+};
 AL.empty = (msg) => `<div class="al-empty">${ae(msg)}</div>`;
+
+// ------------------------------------------------------------------------------------------------ export (PDF / Excel / CSV)
+/** Lucide outline glyphs for the export buttons (FileText, FileSpreadsheet, Download), inlined so the layer needs no icon
+ *  font or bundle: a page header shows the same three controls everywhere. */
+AL.EXPORT_ICONS = {
+  pdf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
+  excel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></svg>',
+  csv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+};
+AL.EXPORT_FORMATS = [['pdf', 'PDF', 'a printable PDF'], ['excel', 'Excel', 'an Excel workbook'], ['csv', 'CSV', 'a CSV file']];
+/** The three export controls as one group for a page header's top-right corner. Each button runs `act` with the format in
+ *  data-fmt, so a page defines one handler and says what it exports. */
+AL.exportBtns = (act) => `<div class="al-export al-export-labeled" role="group" aria-label="Export this page">${AL.EXPORT_FORMATS.map(([fmt, label, what]) => `<button type="button" class="v28-btn al-export-btn" data-al="${ae(act)}" data-fmt="${fmt}" title="Export as ${label}" aria-label="Export as ${label} — ${what}">${AL.EXPORT_ICONS[fmt]}<span>${label}</span></button>`).join('')}</div>`;
+/** Hand the page's export spec to the host (lib/accounting-v52/export.ts), which writes the file and brands the PDF for
+ *  the deployment it runs in. Returns the saved file's name. */
+AL.exportFile = (kind, spec) => {
+  const fn = window.__AC52_EXPORT__;
+  if (typeof fn !== 'function') throw new Error('Export is not ready on this page yet — reload and try again.');
+  return fn(kind, spec);
+};
+/** Run one export button: busy while the file is written, then say what was saved (and how many rows of what). */
+AL.exportRun = (el, spec, what) => AL.busy(el, () => AL.exportFile(el.dataset.fmt, spec), ['Exported', (name) => `${spec.rows.length} ${spec.rows.length === 1 ? what.replace(/s$/, '') : what} saved as ${name}.`]);
 
 // ------------------------------------------------------------------------------------------------ forms and dialogs
 /** AL.form({ title, sub, fields:[{k,label,type,options,required,hint,min,max,step}], submitLabel, initial, onSubmit(values) }) */
@@ -5628,22 +5750,74 @@ AL.field = (f, v) => {
   const val = v == null ? '' : v;
   const req = f.required ? ' required' : '';
   let ctl;
-  if (f.type === 'select') ctl = `<select class="v28-select" name="${ae(f.k)}"${req}>${f.blank !== false ? `<option value="">${ae(f.blankLabel || (f.required ? 'Choose…' : '— none —'))}</option>` : ''}${(f.options || []).map((o) => { const ov = typeof o === 'object' ? o.value : o, ol = typeof o === 'object' ? o.label : o; return `<option value="${ae(ov)}"${String(ov) === String(val) ? ' selected' : ''}>${ae(ol)}</option>`; }).join('')}</select>`;
-  else if (f.type === 'textarea') ctl = `<textarea class="v28-input" name="${ae(f.k)}" rows="${f.rows || 3}"${req}>${ae(val)}</textarea>`;
+  if (f.type === 'select') {
+    const opt = (o) => { const ov = typeof o === 'object' ? o.value : o, ol = typeof o === 'object' ? o.label : o; return `<option value="${ae(ov)}"${String(ov) === String(val) ? ' selected' : ''}>${ae(ol)}</option>`; };
+    // `groups` is [{label, options}] rendered as <optgroup>s — for a list too long to scan flat. It takes precedence
+    // over `options`, so a control can be filled in place once its data lands.
+    const inner = f.groups ? f.groups.map((g) => `<optgroup label="${ae(g.label)}">${(g.options || []).map(opt).join('')}</optgroup>`).join('') : (f.options || []).map(opt).join('');
+    ctl = `<select class="v28-select" name="${ae(f.k)}"${req}>${f.blank !== false ? `<option value="">${ae(f.blankLabel || (f.required ? 'Choose…' : '— none —'))}</option>` : ''}${inner}</select>`;
+  } else if (f.type === 'textarea') ctl = `<textarea class="v28-input" name="${ae(f.k)}" rows="${f.rows || 3}"${req}>${ae(val)}</textarea>`;
   else if (f.type === 'checkbox') return `<label class="v28-field al-check"><input type="checkbox" name="${ae(f.k)}"${val ? ' checked' : ''}> ${ae(f.label)}</label>`;
   else ctl = `<input class="v28-input" name="${ae(f.k)}" type="${ae(f.type || 'text')}" value="${ae(val)}"${req}${f.min != null ? ` min="${f.min}"` : ''}${f.max != null ? ` max="${f.max}"` : ''}${f.step != null ? ` step="${f.step}"` : ''}${f.placeholder ? ` placeholder="${ae(f.placeholder)}"` : ''}>`;
-  return `<label class="v28-field${f.wide ? ' al-wide' : ''}"><span>${ae(f.label)}${f.required ? ' *' : ''}</span>${ctl}${f.hint ? `<small class="v28-sub">${ae(f.hint)}</small>` : ''}</label>`;
+  // `cols` spans a field over N of the form's grid columns. The vendored form grid is 3 columns and `al-wide` means
+  // "take the whole row", so a field that only needs two of them used to strand its neighbour in an empty third.
+  return `<label class="v28-field${f.wide ? ' al-wide' : ''}"${f.cols ? ` style="grid-column:span ${Number(f.cols) || 1}"` : ''}><span>${ae(f.label)}${f.required ? ' *' : ''}</span>${ctl}${f.hint ? `<small class="v28-sub">${ae(f.hint)}</small>` : ''}</label>`;
 };
-AL.close = () => { document.querySelectorAll('#alOverlay').forEach((n) => n.remove()); };
+AL.close = () => {
+  const returnDetailId = AL.coaReturnDetailId;
+  AL.coaReturnDetailId = null;
+  document.querySelectorAll('#alOverlay').forEach((n) => n.remove());
+  if (returnDetailId && AL.actions['coa-detail']) AL.actions['coa-detail']({ dataset: { id: returnDetailId } });
+};
+/** Deep links: a page opened as /accounting/<page>?<param>=<id> (the Approval Queue's "Open …" links, in a new tab) runs
+ *  `run(id)` once, after the page has drawn, so the new tab lands on the record itself. */
+AL.deepLinkOnce = (param, run) => {
+  let id = '';
+  try { id = new URLSearchParams(window.location.search).get(param) || ''; } catch (_) { /* no location */ }
+  if (!id) return;
+  AL.deepLinked = AL.deepLinked || {};
+  const key = `${param}:${id}`;
+  if (AL.deepLinked[key]) return;
+  AL.deepLinked[key] = 1;
+  setTimeout(() => { Promise.resolve().then(() => run(id)).catch((e) => AL.toast('Record could not be opened', AL.msg(e), 'bad')); }, 200);
+};
 AL.form = (o) => {
   AL.close();
   const init = o.initial || {};
-  const body = `<form id="alForm" class="v28-form-grid" novalidate>${(o.fields || []).map((f) => AL.field(f, init[f.k])).join('')}${o.extra || ''}</form><div id="alFormError" class="al-form-error" role="alert" hidden></div>`;
+  const body = `<form id="alForm" class="v28-form-grid" novalidate>${o.before || ''}${(o.fields || []).map((f) => AL.field(f, init[f.k])).join('')}${o.extra || ''}</form><div id="alFormWarn" class="al-form-warn" role="status" hidden></div><div id="alFormError" class="al-form-error" role="alert" hidden></div>`;
   const root = document.querySelector('.accounting-v52-root') || document.body;
-  root.insertAdjacentHTML('beforeend', `<div class="v28-modal-backdrop" id="alOverlay"><section class="v28-modal${o.wide ? ' al-modal-wide' : ''}" role="dialog" aria-modal="true"><header><div><h2>${ae(o.title)}</h2>${o.sub ? `<p>${ae(o.sub)}</p>` : ''}</div><button class="v28-btn icon" data-al="close" aria-label="Close">×</button></header><div class="v28-modal-body">${body}</div><footer class="v28-modal-foot">${o.viewOnly ? '' : '<button class="v28-btn" data-al="close">Cancel</button>'}<button class="v28-btn ${o.danger ? 'danger' : 'primary'}" data-al="form-submit">${ae(o.submitLabel || 'Save')}</button></footer></section></div>`);
+  root.insertAdjacentHTML('beforeend', `<div class="v28-modal-backdrop" id="alOverlay"><section class="v28-modal${o.wide ? ' al-modal-wide' : ''}" role="dialog" aria-modal="true"><header><div><h2>${ae(o.title)}</h2>${o.sub ? `<p>${o.sub}</p>` : ''}</div><button class="v28-btn icon" data-al="close" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></header><div class="v28-modal-body">${body}</div><footer class="v28-modal-foot">${o.viewOnly ? '' : '<button class="v28-btn" data-al="close">Cancel</button>'}<button class="v28-btn ${o.danger ? 'danger' : 'primary'}" data-al="form-submit">${ae(o.submitLabel || 'Save')}</button></footer></section></div>`);
   AL.formSpec = o;
+  // o.onInput(values, form) runs on every edit: used for non-blocking notes such as an overdraft warning (AL.formWarn)
+  if (o.onInput) { const fm = root.querySelector('#alForm'); const run = () => { try { o.onInput(AL.values(fm, o.fields || []), fm); } catch (_) { /* a note never blocks the form */ } }; fm.addEventListener('input', run); fm.addEventListener('change', run); run(); }
   const first = root.querySelector('#alForm input, #alForm select, #alForm textarea'); if (first) first.focus();
 };
+/** A non-blocking warning shown above the form buttons; '' hides it. */
+AL.formWarn = (m) => { const el = document.getElementById('alFormWarn'); if (!el) return; el.hidden = !m; el.textContent = m || ''; };
+/** "This will overdraw <bank> by X" when paying `amount` out of a bank whose cashbook balance (Cashbook position) is too small. */
+AL.overdraftNote = (bankId, amount) => {
+  const amt = Number(amount); if (!bankId || !(amt > 0)) return '';
+  const p = (((AL.cache['cash-pos'] && AL.cache['cash-pos'].data) || []).find((x) => x.bank && x.bank.id === bankId));
+  if (!p || p.cashbookBalance == null) return '';
+  const after = Math.round((Number(p.cashbookBalance) - amt) * 100) / 100;
+  return after < 0 ? `This will overdraw ${p.bank.name} by ${AL.money(-after, AL.currencyCode(p.bank.currency))}. The payment is still allowed.` : '';
+};
+/** Server warnings on a write (e.g. OVERDRAFT) as one sentence, '' when none. */
+AL.warningText = (r) => ((r && Array.isArray(r.warnings) ? r.warnings : []).map((w) => w && w.message).filter(Boolean).join('. '));
+/** VAT rate (percent) per currency code from Settings > VAT rates; 15 when a currency has none. */
+AL.vatRates = () => AL.res('vat-by-cur', () => AL.get('/accounting/vat-rates/by-currency').catch(() => []));
+/** Loads the per-currency VAT rates (await before opening a form that defaults VAT). */
+AL.vatRatesReady = async () => { const e = AL.vatRates(); if (e.pending) await Promise.resolve(e.pending).catch(() => undefined); return e.data || []; };
+/** The document's VAT rate field: follows the currency's rate until the user types their own rate. */
+AL.vatRateField = (extra) => ({ k: 'vatRatePercent', label: 'VAT rate (%)', type: 'number', min: 0, max: 100, step: '0.01', ...(extra || {}) });
+AL.vatDefault = (fm, currencyId) => {
+  const el = fm && fm.elements && fm.elements.vatRatePercent; if (!el || el.dataset.cur === String(currencyId || '')) return;
+  if (el.value === '' || el.value === el.dataset.def) { const r = String(AL.vatPercentFor(currencyId)); el.value = r; el.dataset.def = r; }
+  el.dataset.cur = String(currencyId || '');
+};
+/** Percent typed on the form -> decimal for the API (undefined when blank). */
+AL.vatRateBody = (v) => { const n = Number(v.vatRatePercent); const out = { ...v }; delete out.vatRatePercent; if (v.vatRatePercent !== '' && v.vatRatePercent != null && Number.isFinite(n)) out.vatRate = Math.round(n * 1e4) / 1e6; return out; };
+AL.vatPercentFor = (code) => { const rows = (AL.cache['vat-by-cur'] && AL.cache['vat-by-cur'].data) || []; const r = rows.find((x) => x.code === code || x.currencyId === code); return r ? Number(r.ratePercent) : 15; };
 AL.values = (form, fields) => {
   const out = {};
   for (const f of fields) { const el = form.elements[f.k]; if (!el) continue; out[f.k] = f.type === 'checkbox' ? el.checked : (typeof el.value === 'string' ? el.value.trim() : el.value); }
@@ -5682,14 +5856,18 @@ AL.busy = async (el, fn, ok) => {
 };
 
 // ------------------------------------------------------------------------------------------------ events
-window.addEventListener('click', (ev) => {
+// the layer is inlined again each time the runtime mounts; drop the previous listener so one click runs an action once
+if (window.__alClickHandler) window.removeEventListener('click', window.__alClickHandler, true);
+window.__alClickHandler = (ev) => {
   const t = ev.target && ev.target.closest && ev.target.closest('[data-al]');
   if (!t || !t.closest('.accounting-v52-root')) return;
+  if (ev.__alHandled) return; ev.__alHandled = true; // another copy of this layer may also be listening
   const fn = AL.actions[t.dataset.al];
   if (!fn) return;
   ev.preventDefault(); ev.stopPropagation();
   Promise.resolve(fn(t, ev)).catch((e) => AL.toast('Something went wrong', AL.msg(e), 'bad'));
-}, true);
+};
+window.addEventListener('click', window.__alClickHandler, true);
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.getElementById('alOverlay')) AL.close(); }, true);
 
 // ------------------------------------------------------------------------------------------------ pages
@@ -5698,6 +5876,9 @@ AL.page = (id, fn) => {
   AL.pages[id] = fn;
   const draw = () => {
     let html;
+    // a visit starts from fresh data when the page asks for it: records created on other screens (a bill that adds a fixed asset) are not in a copy loaded earlier in the session
+    if (!AL.redrawing && (AL.drawnPage !== id || Date.now() - (AL.drawnAt || 0) > 1500)) { try { if (AL.onEnter && AL.onEnter[id]) AL.onEnter[id](); } catch (_) { /* keep the cached copy */ } }
+    AL.drawnPage = id; AL.drawnAt = Date.now();
     try { html = fn(); } catch (e) { html = `<div class="v28-page"><div class="al-state al-error"><strong>This page could not be drawn</strong><p>${ae(AL.msg(e))}</p></div></div>`; if (window.console) console.error('[acc-live]', id, e); }
     // after the runtime has inserted the markup (a timer, not an animation frame: frames never fire in a hidden tab)
     if (AL.wire[id]) setTimeout(() => { try { AL.wire[id](); } catch (e) { if (window.console) console.error('[acc-live wire]', id, e); } }, 0);
@@ -5721,6 +5902,7 @@ try {
   navCount = (id) => {
     const c = AL.navCounts;
     if (c && Object.prototype.hasOwnProperty.call(c, id)) { const v = c[id]; return typeof v === 'number' && v > 0 ? String(v) : ''; }
+    if (AL.suppressFallbackNavCount && AL.suppressFallbackNavCount.has(id)) return '';
     return baseNavCount(id);
   };
   setTimeout(AL.loadNavCounts, 1200);
@@ -5741,10 +5923,12 @@ try {
  * payables (their control accounts and the documents behind them), revenue and net income for the year against last
  * year, results by month, what is waiting and where, the month being closed, the last integrity check and the latest
  * postings. Data: /accounting/overview. */
+AL.onEnter = AL.onEnter || {};
+AL.onEnter.overview = () => { delete AL.cache.ov; };
 AL.page('overview', () => {
   AL.meLoad();
   const e = AL.res('ov', () => AL.get('/accounting/overview'));
-  const head = AL.head('Control centre', 'Command Centre', '', [AL.btn('New journal', 'ov-go', '', 'data-page="journals"'), AL.btn('Cash book', 'ov-go', '', 'data-page="cash"'), AL.btn('Financial statements', 'ov-go', 'primary', 'data-page="reports"')].join(''));
+  const head = AL.head('Control centre', 'Command Centre', '', [AL.exportBtns('ov-export'), AL.btn('New journal', 'ov-go', '', 'data-page="journals"'), AL.btn('Cash book', 'ov-go', '', 'data-page="cash"'), AL.btn('Financial statements', 'ov-go', 'primary', 'data-page="reports"')].join(''));
   const g = AL.gate(e, { key: 'ov', errorTitle: 'The overview could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const d = e.data, c = d.baseCurrency;
@@ -5761,9 +5945,12 @@ AL.page('overview', () => {
     ['Net income, year to date', AL.money(ytd.netIncome, c), pct(ytd.netIncome, ly.netIncome), ytd.netIncome < 0 ? '#d92d20' : '#12b76a'],
   ]);
   const w = d.waiting;
+  const approver = AL.canApprove(); // preparers (e.g. Finance Assistant) have no Approval Queue to open
   const waitRows = [
-    ['Journals waiting to be posted', w.draftJournals, 'approvals'],
-    ['Approval requests (payments, placements, account changes)', w.approvalRequests, 'approvals'],
+    ...(approver ? [
+      ['Journals waiting to be posted', w.draftJournals, 'approvals'],
+      ['Approval requests (payments, placements, account changes)', w.approvalRequests, 'approvals'],
+    ] : []),
     ['Bank lines not reconciled', w.unreconciledBankLines, 'reconciliation'],
     ['Invoices overdue', w.overdueInvoices, 'receivables'],
     ['Supplier bills due within 7 days', w.billsDue, 'payables'],
@@ -5784,6 +5971,26 @@ AL.page('overview', () => {
   </div>`;
 });
 AL.actions['ov-go'] = (el) => AL.go(el.dataset.page);
+AL.overviewExportSpec = () => {
+  const e = AL.cache.ov, d = e && e.data;
+  if (!d) return { title: 'Accounting Command Centre', subtitle: 'Current financial position', filename: 'accounting-command-centre', landscape: true, columns: ['Section', 'Item', 'Date', 'Currency', 'Amount', 'Details'], rows: [] };
+  const rows = [], c = d.baseCurrency || {}, currency = c.code || '';
+  const add = (section, item, date, cur, amount, details) => rows.push([section, item, date || '', cur || '', amount == null ? '' : amount, details || '']);
+  const ar = d.receivables?.control || null, ytd = d.results.ytd || {}, ly = d.results.lastYear || {}, w = d.waiting || {};
+  add('Position', 'Cash and bank', '', '', '', Object.entries(d.cash?.byCurrency || {}).map(([code, value]) => AL.money(value, code)).join('; ') || 'No bank balances');
+  add('Position', 'Receivables', '', currency, ar?.debitBalance, `${d.receivables?.openInvoices || 0} open invoices; ${d.receivables?.overdue || 0} overdue`);
+  add('Position', 'Payables', '', currency, d.payables?.control ? -d.payables.control.debitBalance : 0, `${d.payables?.openBills || 0} approved unpaid bills; ${d.payables?.dueWithin7Days || 0} due within 7 days`);
+  add('Results', 'Revenue year to date', '', currency, ytd.revenue, `Last year: ${ly.revenue ?? 0}`);
+  add('Results', 'Net income year to date', '', currency, ytd.netIncome, `Last year: ${ly.netIncome ?? 0}`);
+  [...(AL.canApprove() ? [['Journals waiting to be posted', w.draftJournals, 'Approvals'], ['Approval requests', w.approvalRequests, 'Approvals']] : []), ['Bank lines not reconciled', w.unreconciledBankLines, 'Reconciliation'], ['Invoices overdue', w.overdueInvoices, 'Receivables'], ['Supplier bills due within 7 days', w.billsDue, 'Payables']].forEach(([name, count, area]) => add('Waiting', name, '', '', count, area));
+  (d.results?.months || []).forEach((m) => add('Monthly results', m.month, m.month, currency, m.netIncome, `Revenue ${AL.money(m.revenue, currency)}; expenses ${AL.money(m.expenses, currency)}`));
+  (d.cash?.banks || []).forEach((b) => add('Cash by bank', b.bank, '', b.currency, b.balance, `${b.unreconciled || 0} unreconciled lines`));
+  (d.recent || []).forEach((j) => add('Latest postings', j.reference, AL.date(j.date), j.currency, j.amount, `${j.description || ''}${j.by ? `; recorded by ${j.by}` : ''}`));
+  if (d.close) add('Close and control', 'Month being closed', '', '', '', `${d.close.period}; ${d.close.locked ? 'locked' : 'open'}; ${d.close.complete || 0} of ${d.close.tasks || 0} tasks done`);
+  if (d.integrity) add('Close and control', 'Ledger integrity', AL.dateTime(d.integrity.at), '', '', d.integrity.status);
+  return { title: 'Accounting Command Centre', subtitle: 'Current financial position and activity', filename: 'accounting-command-centre', landscape: true, meta: [['As of', AL.date(AL.stiToday())], ['Organization', AL.brand?.name || '']], columns: ['Section', 'Item', 'Date', 'Currency', 'Amount', 'Details'], rows };
+};
+AL.actions['ov-export'] = (el) => { const spec = AL.overviewExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There is no Command Centre data to export.', 'bad'); return AL.exportRun(el, spec, 'Command Centre records'); };
 
 } catch (e) { if (window.console) console.error("[acc-live] 02-overview.js failed to load", e); }
 /* ---- accounting-live/03-ceo.js ---- */
@@ -5794,7 +6001,11 @@ try {
  * figure opens the page that holds it. Data: /accounting/overview, /accounting/consolidation/summary,
  * /accounting/short-term-investments/dashboard. */
 AL.page('ceo', () => {
-  AL.meLoad();
+  const me = AL.meLoad();
+  // The nav and goPage/setPage gate on AL.pageAllowed('ceo'), but a direct deep-link can render this page before the
+  // role has loaded (the vendored permissive check runs first). Re-check here so a non-CEO never sees the figures.
+  if (me.state === 'loading') return `<div class="v28-page">${AL.head('Control centre', 'CEO View', '')}<div class="al-state" role="status">Loading…</div></div>`;
+  if (!AL.isCeo()) return `<div class="v28-page">${AL.head('Control centre', 'CEO View', '')}<div class="al-state al-denied" role="alert"><strong>You do not have access to this</strong><p>CEO View is limited to the CEO role. Ask an administrator if you need it.</p></div></div>`;
   const ov = AL.res('ov', () => AL.get('/accounting/overview'));
   const sti = AL.res('ceo-sti', () => AL.get(`/accounting/short-term-investments/dashboard?asOfIso=${AL.stiToday()}`).catch(() => null));
   const today = AL.stiToday();
@@ -5829,64 +6040,559 @@ AL.page('ceo', () => {
 });
 
 } catch (e) { if (window.console) console.error("[acc-live] 03-ceo.js failed to load", e); }
+/* ---- accounting-live/03z-ceo-executive.js ---- */
+try {
+/* Executive CEO dashboard: live values from the ledger overview, consolidation summary and STI register. */
+AL.page('ceo', () => {
+  const me = AL.meLoad();
+  if (me.state === 'loading') return '<div class="v28-page ceo-dashboard">' + AL.head('Executive control centre', 'CEO View', '') + '<div class="al-state" role="status">Loading executive dashboard...</div></div>';
+  if (!AL.isCeo()) return '<div class="v28-page ceo-dashboard">' + AL.head('Executive control centre', 'CEO View', '') + '<div class="al-state al-denied" role="alert"><strong>You do not have access to this</strong><p>CEO View is limited to the CEO role. Ask an administrator if you need it.</p></div></div>';
+
+  const overview = AL.res('ov', () => AL.get('/accounting/overview'));
+  const today = AL.stiToday();
+  const investmentsEntry = AL.res('ceo-sti', () => AL.get('/accounting/short-term-investments/dashboard?asOfIso=' + encodeURIComponent(today)));
+  const consolidation = AL.res('ceo-cons', () => AL.get('/accounting/consolidation/summary?asOfDate=' + encodeURIComponent(today) + '&periodStart=' + encodeURIComponent(today.slice(0, 4) + '-01-01') + '&periodEnd=' + encodeURIComponent(today)));
+  const overviewGate = AL.gate(overview, { key: 'ov', errorTitle: 'Executive financial data could not be loaded' });
+  const header = AL.head('Executive control centre', 'CEO View', 'Financial position and performance from Accounting records. Review date: ' + AL.date(today) + '.', AL.exportBtns('ceo-export') + AL.btn('Financial statements', 'ceo-go', 'primary', 'data-page="reports"'));
+  if (overviewGate) return '<div class="v28-page ceo-dashboard">' + header + overviewGate + '</div>';
+
+  const d = overview.data || {};
+  const currency = typeof d.baseCurrency === 'string' ? d.baseCurrency : AL.currencyCode(d.baseCurrency) || 'USD';
+  const cash = d.cash || {};
+  const cashByCurrency = cash.byCurrency || {};
+  const cashBanks = Array.isArray(cash.banks) ? cash.banks : [];
+  const ytd = d.results && d.results.ytd || {};
+  const lastYear = d.results && d.results.lastYear || {};
+  const receivables = d.receivables || {};
+  const payables = d.payables || {};
+  const waiting = d.waiting || {};
+  const asNumber = (value) => { const n = Number(value); return value == null || value === '' || !Number.isFinite(n) ? null : n; };
+  const amount = (value, code) => value == null ? '—' : AL.money(value, code || currency);
+  const baseCash = asNumber(cashByCurrency[currency]);
+  const invLoaded = investmentsEntry.state === 'ok' && investmentsEntry.data && typeof investmentsEntry.data === 'object';
+  const invData = invLoaded ? investmentsEntry.data : null;
+  const portfolio = invData && invData.portfolio && typeof invData.portfolio === 'object' ? invData.portfolio : null;
+  const instruments = invData && Array.isArray(invData.instruments) ? invData.instruments : null;
+  const principalTotal = portfolio ? asNumber(portfolio.principalTotal) : null;
+  const interestTotal = portfolio ? asNumber(portfolio.accruedInterestTotal) : null;
+  let carryingTotal = portfolio ? asNumber(portfolio.carryingTotal) : null;
+  if (carryingTotal == null && principalTotal != null && interestTotal != null) carryingTotal = principalTotal + interestTotal;
+  if (carryingTotal == null && instruments && instruments.length === 0 && portfolio) carryingTotal = 0;
+  const liquidity = invLoaded && baseCash != null && carryingTotal != null ? baseCash + carryingTotal : null;
+  const netIncome = asNumber(ytd.netIncome);
+  const revenue = asNumber(ytd.revenue);
+  const expenses = asNumber(ytd.expenses);
+  const controlAccount = (record, field) => record && asNumber(record[field]);
+  const arBalance = controlAccount(receivables.control, 'debitBalance');
+  const apDebit = controlAccount(payables.control, 'debitBalance');
+  const apBalance = apDebit == null ? null : -apDebit;
+  const ytdPeriod = AL.date(ytd.from) + ' to ' + AL.date(ytd.to || d.asOf || today);
+  const priorPeriod = AL.date(lastYear.from) + ' to ' + AL.date(lastYear.to);
+  const pctChange = (current, prior) => {
+    if (current == null || prior == null) return '—';
+    if (prior === 0) return current === 0 ? '0.0%' : 'New';
+    const delta = ((current - prior) / Math.abs(prior)) * 100;
+    return (delta > 0 ? '+' : '') + delta.toFixed(1) + '%';
+  };
+  const summaryRows = [
+    ['Revenue', amount(revenue), amount(asNumber(lastYear.revenue)), pctChange(revenue, asNumber(lastYear.revenue))],
+    ['Expenses', amount(expenses), amount(asNumber(lastYear.expenses)), pctChange(expenses, asNumber(lastYear.expenses))],
+    ['Net income (loss)', amount(netIncome), amount(asNumber(lastYear.netIncome)), pctChange(netIncome, asNumber(lastYear.netIncome))],
+  ].map((row) => '<tr><td>' + ae(row[0]) + '</td><td class="num">' + ae(row[1]) + '</td><td class="num">' + ae(row[2]) + '</td><td class="num">' + ae(row[3]) + '</td></tr>').join('');
+  const kpis = AL.kpis([
+    ['Liquidity', amount(liquidity), liquidity == null ? 'Investment balance unavailable; see data status below' : 'Cash ' + amount(baseCash) + ' plus investments ' + amount(carryingTotal), liquidity == null ? '#f79009' : liquidity < 0 ? '#d92d20' : '#12b76a'],
+    ['Cash at bank', amount(baseCash), cashBanks.length + ' active bank accounts in the ledger', baseCash != null && baseCash < 0 ? '#d92d20' : undefined],
+    ['Short-term investments', amount(carryingTotal), invLoaded ? (instruments ? instruments.length + ' active instruments' : 'Portfolio total from investments dashboard') : 'Investment data not available', invLoaded ? undefined : '#f79009'],
+    ['Revenue, year to date', amount(revenue), ytdPeriod, revenue != null && revenue < 0 ? '#d92d20' : undefined],
+    ['Expenses, year to date', amount(expenses), ytdPeriod, undefined],
+    ['Net income (loss), year to date', amount(netIncome), ytdPeriod, netIncome != null && netIncome < 0 ? '#d92d20' : '#12b76a'],
+    ['Receivables', amount(arBalance), (receivables.openInvoices || 0) + ' open invoices; ' + (receivables.overdue || 0) + ' overdue', receivables.overdue ? '#f79009' : undefined],
+    ['Payables', amount(apBalance), (payables.openBills || 0) + ' approved bills unpaid; ' + (payables.dueWithin7Days || 0) + ' due within 7 days', payables.dueWithin7Days ? '#f79009' : undefined],
+  ]).replace('class="v28-kpis"', 'class="ceo-dashboard-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;width:100%;margin-bottom:12px"');
+
+  const months = d.results && Array.isArray(d.results.months) ? d.results.months : [];
+  const monthRows = months.map((m) => {
+    const label = m.month ? new Date(m.month + '-01T00:00:00Z').toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' }) : '—';
+    return '<tr><td>' + ae(label) + '</td><td class="num">' + ae(amount(asNumber(m.revenue))) + '</td><td class="num">' + ae(amount(asNumber(m.expenses))) + '</td><td class="num"><strong>' + ae(amount(asNumber(m.netIncome))) + '</strong></td></tr>';
+  }).join('');
+
+  const entityData = consolidation.state === 'ok' && consolidation.data ? consolidation.data.entities || [] : [];
+  const entityStatus = (entity) => {
+    const b = entity.balanceSheet || {};
+    const assets = asNumber(b.totalAssets), liabilities = asNumber(b.totalLiabilities), equity = asNumber(b.totalEquity);
+    const difference = assets == null || liabilities == null || equity == null ? null : assets - liabilities - equity;
+    const balanced = b.isBalanced === false || entity.isBalanced === false ? false : (b.isBalanced === true || entity.isBalanced === true ? true : difference == null || Math.abs(difference) < 0.01);
+    return { assets, liabilities, equity, difference, balanced };
+  };
+  const unbalancedEntities = entityData.map((entity) => ({ entity, check: entityStatus(entity) })).filter((row) => !row.check.balanced);
+  const balanceAlert = unbalancedEntities.length ? '<div class="ceo-balance-alert" role="alert"><strong>Balance sheet check needs attention</strong><span>' + unbalancedEntities.map((row) => ae(row.entity.entityName || 'Entity') + ': out of balance by ' + ae(amount(Math.abs(row.check.difference || 0))) + '.').join(' ') + ' The source consolidation API reports this discrepancy; no balance adjustment has been made.</span></div>' : '';
+  const entityRows = entityData.map((entity) => {
+    const income = entity.incomeStatement || {};
+    const check = entityStatus(entity);
+    return '<tr><td><strong>' + ae(entity.entityName || 'Entity') + '</strong></td><td class="num">' + ae(amount(asNumber(income.revenue))) + '</td><td class="num">' + ae(amount(asNumber(income.netIncome))) + '</td><td class="num">' + ae(amount(check.assets)) + '</td><td class="num">' + ae(amount(check.liabilities)) + '</td><td class="num">' + ae(amount(check.equity)) + '</td><td>' + AL.status(check.balanced ? 'Balanced' : 'Out of balance', check.balanced ? 'ok' : 'bad') + '</td></tr>';
+  }).join('');
+
+  const bankRows = cashBanks.map((bank) => '<tr><td>' + ae(bank.bank || 'Bank account') + '</td><td>' + ae(bank.currency || '—') + '</td><td class="num">' + ae(amount(asNumber(bank.balance), bank.currency)) + '</td><td>' + (Number(bank.unreconciled || 0) ? AL.status(bank.unreconciled + ' unreconciled', 'warn') : AL.status('Reconciled', 'ok')) + '</td></tr>').join('');
+  const invRows = instruments ? instruments.map((instrument) => {
+    const code = instrument.currency || currency;
+    const principal = asNumber(instrument.principal);
+    const accrued = asNumber(instrument.accruedInterest != null ? instrument.accruedInterest : instrument.accruedToDate);
+    const carrying = principal == null || accrued == null ? null : principal + accrued;
+    return '<tr><td><strong>' + ae(instrument.name || instrument.reference || 'Investment') + '</strong></td><td>' + ae(instrument.category || instrument.instrumentType || '—') + '</td><td>' + ae(instrument.broker || instrument.issuer || '—') + '</td><td class="num">' + ae(amount(principal, code)) + '</td><td class="num">' + ae(amount(accrued, code)) + '</td><td class="num">' + ae(amount(carrying, code)) + '</td><td>' + ae(AL.date(instrument.maturityDate)) + '</td></tr>';
+  }).join('') : '';
+  const stiBody = !invLoaded ? AL.gate(investmentsEntry, { key: 'ceo-sti', errorTitle: 'Investment totals could not be verified' }) : (!portfolio ? '<div class="al-state al-error" role="alert">The investment dashboard did not return a portfolio total. Liquidity is not calculated without it.</div>' : (instruments && instruments.length ? AL.table(['Investment', 'Type', 'Institution', 'Principal', 'Accrued interest', 'Carrying value', 'Maturity'], invRows, '980px') : (carryingTotal != null && Math.abs(carryingTotal) > 0.005 ? '<div class="ceo-data-alert" role="status">The portfolio reports ' + ae(amount(carryingTotal)) + ' but returned no instrument details. The total is shown; instrument detail is unavailable.</div>' : AL.empty('No active short-term investments as of ' + AL.date(today) + '.'))));
+  const stiPanel = AL.panel('Short-term investments', invLoaded && portfolio ? 'Portfolio value: principal plus accrued interest. As of ' + AL.date(today) + '.' : 'Portfolio valuation is shown only after the investment dashboard responds.', stiBody, AL.btn('Open investments', 'ceo-go', 'small', 'data-page="investments"'));
+
+  const decisionRows = [
+    ['Draft journals', Number(waiting.draftJournals || 0), 'ledger'],
+    ['Approval requests', Number(waiting.approvalRequests || 0), 'approvals'],
+    ['Unreconciled bank lines', Number(waiting.unreconciledBankLines || 0), 'reconciliation'],
+    ['Overdue invoices', Number(waiting.overdueInvoices || 0), 'receivables'],
+    ['Supplier bills due within 7 days', Number(waiting.billsDue || 0), 'payables'],
+  ].map((row) => '<tr><td>' + ae(row[0]) + '</td><td class="num">' + ae(String(row[1])) + '</td><td>' + (row[1] ? AL.btn('Review', 'ceo-go', 'small', 'data-page="' + ae(row[2]) + '"') : '—') + '</td></tr>').join('');
+  const arApRows = [
+    ['Accounts receivable control', amount(arBalance), (receivables.openInvoices || 0) + ' open; ' + (receivables.overdue || 0) + ' overdue'],
+    ['Accounts payable control', amount(apBalance), (payables.openBills || 0) + ' approved unpaid; ' + (payables.dueWithin7Days || 0) + ' due within 7 days'],
+  ].map((row) => '<tr><td>' + ae(row[0]) + '</td><td class="num">' + ae(row[1]) + '</td><td>' + ae(row[2]) + '</td></tr>').join('');
+  const recentRows = (Array.isArray(d.recent) ? d.recent : []).map((entry) => '<tr><td><strong>' + ae(entry.reference || '—') + '</strong></td><td>' + ae(AL.date(entry.date)) + '</td><td>' + ae(entry.description || '—') + '</td><td class="num">' + ae(amount(asNumber(entry.amount), entry.currency)) + '</td><td>' + ae(entry.by || '—') + '</td></tr>').join('');
+  const consolidationGate = AL.gate(consolidation, { key: 'ceo-cons', errorTitle: 'Entity results could not be verified' });
+  const entityBody = consolidationGate || (entityRows ? AL.table(['Entity', 'Revenue YTD', 'Net income YTD', 'Assets', 'Liabilities', 'Equity', 'Balance check'], entityRows, '1080px') : AL.empty('No entities were returned for this reporting period.'));
+
+  return '<div class="v28-page ceo-dashboard">' + header + kpis + balanceAlert +
+    AL.panel('Year-to-date performance', currency + ' | Current: ' + ytdPeriod + ' | Prior: ' + priorPeriod + ', posted income-statement journals', AL.table(['Measure', 'Current period', 'Prior period', 'Change'], summaryRows, '760px')) +
+    AL.panel('Entity performance and balance checks', 'Entity income statement and balance sheet totals from consolidation reporting.', entityBody) +
+    '<div class="al-split">' + AL.panel('Monthly results', currency + ' | Posted journals', monthRows ? AL.table(['Month', 'Revenue', 'Expenses', 'Net income'], monthRows, '720px') : AL.empty('No posted monthly results were returned.')) + stiPanel + '</div>' +
+    '<div class="al-split">' + AL.panel('Cash by bank account', 'Ledger balance per active bank account. Currency balances are not translated.', bankRows ? AL.table(['Bank account', 'Currency', 'Balance', 'Reconciliation'], bankRows, '680px') : AL.empty('No active bank accounts were returned.')) + AL.panel('Receivables and payables', 'Control-account balances and open-document counts.', AL.table(['Control account', 'Balance', 'Open items'], arApRows, '620px')) + '</div>' +
+    '<div class="al-split">' + AL.panel('Control centre', 'Items that need executive awareness or action.', AL.table(['Control', 'Count', ''], decisionRows, '560px')) + AL.panel('Latest posted journals', 'Recent posted ledger activity with the recorded preparer.', recentRows ? AL.table(['Reference', 'Date', 'Description', 'Amount', 'Recorded by'], recentRows, '900px') : AL.empty('No posted journals were returned.')) + '</div>' +
+    '</div>';
+});
+
+AL.actions['ceo-go'] = (el) => AL.go(el.dataset.page);
+AL.ceoExportSpec = () => {
+  const entry = AL.cache.ov;
+  const d = entry && entry.data;
+  const investments = AL.cache['ceo-sti'];
+  const cons = AL.cache['ceo-cons'];
+  if (!d) return { title: 'CEO Financial Dashboard', subtitle: 'Executive financial position and activity', filename: 'ceo-financial-dashboard', landscape: true, columns: ['Section', 'Measure', 'Period', 'Currency', 'Amount', 'Details'], rows: [] };
+  const currency = typeof d.baseCurrency === 'string' ? d.baseCurrency : AL.currencyCode(d.baseCurrency) || 'USD';
+  const rows = [];
+  const add = (section, measure, period, code, value, details) => rows.push([section, measure, period || '', code || '', value == null ? '' : value, details || '']);
+  const ytd = d.results && d.results.ytd || {}, last = d.results && d.results.lastYear || {};
+  const portfolio = investments && investments.state === 'ok' && investments.data ? investments.data.portfolio || {} : null;
+  add('Report', 'Reporting date', '', '', '', AL.date(d.asOf));
+  add('Report', 'Reporting currency', '', currency, '', 'Amounts are from the Accounting overview API and posted ledger records.');
+  add('Liquidity', 'Cash and bank', '', '', '', Object.entries(d.cash && d.cash.byCurrency || {}).map((pair) => AL.money(pair[1], pair[0])).join('; ') || 'No bank balances');
+  add('Liquidity', 'Short-term investments', '', currency, portfolio ? (portfolio.carryingTotal == null ? null : Number(portfolio.carryingTotal)) : null, portfolio ? 'Principal ' + AL.money(portfolio.principalTotal, currency) + '; accrued interest ' + AL.money(portfolio.accruedInterestTotal, currency) : 'Investment totals unavailable');
+  add('Liquidity', 'Total liquidity', '', currency, portfolio && d.cash && d.cash.byCurrency && d.cash.byCurrency[currency] != null && portfolio.carryingTotal != null ? Number(d.cash.byCurrency[currency]) + Number(portfolio.carryingTotal) : null, portfolio ? 'Cash plus investment carrying value' : 'Not calculated because investment data is unavailable');
+  add('Performance', 'Revenue', (ytd.from || '') + ' to ' + (ytd.to || ''), currency, ytd.revenue, 'Prior year same period: ' + (last.revenue == null ? '—' : AL.money(last.revenue, currency)));
+  add('Performance', 'Expenses', (ytd.from || '') + ' to ' + (ytd.to || ''), currency, ytd.expenses, 'Prior year same period: ' + (last.expenses == null ? '—' : AL.money(last.expenses, currency)));
+  add('Performance', 'Net income (loss)', (ytd.from || '') + ' to ' + (ytd.to || ''), currency, ytd.netIncome, 'Prior year same period: ' + (last.netIncome == null ? '—' : AL.money(last.netIncome, currency)));
+  add('Working capital', 'Accounts receivable', '', currency, d.receivables && d.receivables.control ? d.receivables.control.debitBalance : null, (d.receivables && d.receivables.openInvoices || 0) + ' open invoices; ' + (d.receivables && d.receivables.overdue || 0) + ' overdue');
+  add('Working capital', 'Accounts payable', '', currency, d.payables && d.payables.control ? -Number(d.payables.control.debitBalance || 0) : null, (d.payables && d.payables.openBills || 0) + ' approved unpaid bills; ' + (d.payables && d.payables.dueWithin7Days || 0) + ' due within 7 days');
+  (d.results && d.results.months || []).forEach((m) => add('Monthly results', m.month, m.month, currency, m.netIncome, 'Revenue ' + AL.money(m.revenue, currency) + '; expenses ' + AL.money(m.expenses, currency)));
+  (d.cash && d.cash.banks || []).forEach((bank) => add('Cash by bank', bank.bank, '', bank.currency, bank.balance, (bank.unreconciled || 0) + ' unreconciled bank lines'));
+  const items = investments && investments.state === 'ok' && investments.data && Array.isArray(investments.data.instruments) ? investments.data.instruments : [];
+  items.forEach((item) => add('Short-term investment', item.name || item.reference || 'Investment', AL.date(item.maturityDate), item.currency || currency, item.principal, 'Accrued interest ' + AL.money(item.accruedInterest == null ? item.accruedToDate : item.accruedInterest, item.currency || currency)));
+  const entities = cons && cons.state === 'ok' && cons.data ? cons.data.entities || [] : [];
+  entities.forEach((entity) => {
+    const bs = entity.balanceSheet || {}, income = entity.incomeStatement || {};
+    add('Entity', entity.entityName || 'Entity', '', currency, income.netIncome, 'Revenue ' + AL.money(income.revenue, currency) + '; assets ' + AL.money(bs.totalAssets, currency) + '; liabilities ' + AL.money(bs.totalLiabilities, currency) + '; equity ' + AL.money(bs.totalEquity, currency) + '; balance check ' + (bs.isBalanced === false || entity.isBalanced === false ? 'Out of balance' : 'Balanced'));
+  });
+  const w = d.waiting || {};
+  [['Draft journals', w.draftJournals, 'Journals'], ['Approval requests', w.approvalRequests, 'Approvals'], ['Unreconciled bank lines', w.unreconciledBankLines, 'Bank reconciliation'], ['Overdue invoices', w.overdueInvoices, 'Receivables'], ['Supplier bills due within 7 days', w.billsDue, 'Payables']].forEach((row) => add('Control centre', row[0], '', '', row[1] || 0, row[2]));
+  (d.recent || []).forEach((journal) => add('Latest posted journals', journal.reference, AL.date(journal.date), journal.currency, journal.amount, (journal.description || '') + (journal.by ? '; recorded by ' + journal.by : '')));
+  return { title: 'CEO Financial Dashboard', subtitle: 'Executive financial position and activity', filename: 'ceo-financial-dashboard', landscape: true, meta: [['As of', AL.date(d.asOf)], ['Organization', AL.brand && AL.brand.name || ''], ['Reporting currency', currency]], columns: ['Section', 'Measure', 'Period', 'Currency', 'Amount', 'Details'], rows };
+};
+AL.actions['ceo-export'] = (el) => {
+  const spec = AL.ceoExportSpec();
+  if (!spec.rows.length) return AL.toast('Nothing to export', 'CEO dashboard data is still loading.', 'warn');
+  return AL.exportRun(el, spec, 'CEO dashboard records');
+};
+
+} catch (e) { if (window.console) console.error("[acc-live] 03z-ceo-executive.js failed to load", e); }
 /* ---- accounting-live/05-approvals.js ---- */
 try {
 /* Approval Queue: /accounting/approvals — everything waiting on the signed-in user: approval requests assigned to them
  * and, for someone who may post, journals prepared by others (labelled with what they were raised for). Accounting items
  * are approved or rejected here; a procurement approval opens in Procurement (new tab); an invoice or credit note is
- * posted by sending it on Receivables. Data: /accounting/me/queue, /approvals/:id/approve|reject,
- * /accounting/journal-entries/:id/post|void. */
-AL.ui.apq = AL.ui.apq || { filter: 'ALL' };
+ * posted by sending it on Receivables. Every item opens a rich detail dialog (full record, lines, linked journal, links that
+ * open the record itself in a new tab). Data: /accounting/me/queue, /accounting/me/queue/:kind/:id/detail,
+ * /approvals/:id/approve|reject, /accounting/journal-entries/:id/post|void. */
+AL.ui.apq = AL.ui.apq || { filter: 'ALL', page: 1 };
+if (!Number.isFinite(AL.ui.apq.page)) AL.ui.apq.page = 1;
 AL.apqLoad = () => AL.res('apq', () => AL.get('/accounting/me/queue'));
-AL.apqReload = () => { delete AL.cache.apq; AL.redraw(); };
+// Reload re-reads the queue and repaints. It first closes the record-detail modal, because acting on a record (approve /
+// post / reject) removes it from the queue — leaving the modal open would show a record that is already gone.
+AL.apqReload = () => { AL.close(); delete AL.cache.apq; AL.redraw(); };
+// Days waiting (shared by the queue rows and the detail modal). AL.apqAgeText renders that count as the sub-line.
+AL.apqAge = (today, d) => Math.max(0, Math.round((Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 86400000));
+AL.apqAgeText = (a) => (a === 0 ? 'Today' : `${a} day${a === 1 ? '' : 's'}`);
+// The actions for one queue item, as buttons: the decisions that are made here (Approve / Reject, Post / Reject). Opening the
+// record itself is a link inside the detail dialog (new tab), so a row needs no 'Open' button of its own. Kept in one place
+// and reused by the detail dialog, so the two never drift apart.
+AL.apqActionsMarkup = (x) => {
+  // approved where it was raised: a vendor or customer on its own page, a procurement document in Procurement, an invoice by sending it
+  if (x.kind === 'vendor' || x.kind === 'customer') {
+    if (!AL.canApprove()) return '';
+    const who = x.kind === 'vendor' ? 'vendor' : 'customer';
+    return `${AL.field({ k: 'note', label: `Rejection reason (required to reject)`, type: 'textarea', wide: true }, '')}<div class="apq-detail-actions">${AL.btn('Approve', 'apq-party-approve', 'primary', `data-id="${ae(x.id)}"`)}${AL.btn('Reject', 'apq-party-reject', 'danger', `data-id="${ae(x.id)}"`)}</div>`;
+  }
+  // a customer invoice or credit note awaiting approval has no journal yet: it is approved by submitting / posting it on
+  // Receivables (opened from the dialog's link); here an approver can send it back to its requester with a reason
+  if (x.kind === 'invoice' || x.kind === 'credit_note') {
+    if (!AL.canApprove()) return '';
+    return `${AL.field({ k: 'note', label: 'Reason for returning it (required)', type: 'textarea', wide: true }, '')}<div class="apq-detail-actions">${AL.btn('Return to requester', 'apq-return', 'danger', `data-id="${ae(x.id)}"`)}</div>`;
+  }
+  // a supplier credit note a Finance Assistant raised has NO journal yet: approving posts it (Dr Accounts Payable / Cr expense / Cr VAT input)
+  if (x.kind === 'supplier_credit_note') {
+    if (!AL.canApprove()) return '';
+    return `${AL.field({ k: 'note', label: 'Reason for returning it (required to return)', type: 'textarea', wide: true }, '')}<div class="apq-detail-actions">${AL.btn('Approve and post', 'apq-scn-approve', 'primary', `data-id="${ae(x.id)}"`)}${AL.btn('Return to requester', 'apq-scn-return', 'ghost', `data-id="${ae(x.id)}"`)}</div>`;
+  }
+  // a cashbook entry, batch or transfer a Finance Assistant prepared has NO journal yet: approving builds and posts it
+  if (x.kind === 'cashbook_entry' || x.kind === 'cashbook_batch' || x.kind === 'cashbook_transfer') {
+    if (!AL.canApprove()) return '';
+    return `${AL.field({ k: 'note', label: 'Reason (required to return or reject)', type: 'textarea', wide: true }, '')}<div class="apq-detail-actions">${AL.btn('Approve and post', 'apq-cb-approve', 'primary', `data-id="${ae(x.id)}"`)}${AL.btn('Return to requester', 'apq-cb-return', 'ghost', `data-id="${ae(x.id)}"`)}${AL.btn('Reject', 'apq-cb-reject', 'danger', `data-id="${ae(x.id)}"`)}</div>`;
+  }
+  if (x.where === 'procurement' || x.where === 'receivables' || x.kind === 'claim') return '';
+  if (x.kind === 'approval') return [AL.btn('Approve', 'apq-approve', 'primary', `data-id="${ae(x.id)}"`), AL.btn('Reject', 'apq-reject', 'danger', `data-id="${ae(x.id)}"`)].join('');
+  if (x.kind === 'journal' || x.where === 'accounting') return [AL.btn('Post', 'apq-post', 'primary', `data-id="${ae(x.id)}"`), AL.btn('Reject', 'apq-jreject', 'danger', `data-id="${ae(x.id)}"`)].join('');
+  return '';
+};
+// ---- Rich detail: GET /accounting/me/queue/:kind/:id/detail returns { title, sections, tables, links, flags } for any item, and
+// one renderer draws it, so every queue type shows the full context of what is being approved.
+AL.apqHuman = (s) => { const t = String(s || '').replace(/_/g, ' ').toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+AL.apqFmt = (type, v, cur) => {
+  if (v == null || v === '') return ae('—');
+  switch (type) {
+    case 'money': return ae(AL.money(v, cur || ''));
+    case 'number': return ae(AL.num(v, Number.isInteger(Number(v)) ? 0 : 2));
+    case 'percent': return ae(`${Number(v).toFixed(2)}%`);
+    case 'date': return ae(AL.date(v));
+    case 'datetime': return ae(AL.dateTime(v));
+    case 'boolean': return v ? 'Yes' : 'No';
+    case 'status': return AL.status(AL.apqHuman(v));
+    default: return ae(String(v));
+  }
+};
+AL.apqTable = (t) => {
+  const cols = t.columns || [];
+  const right = (c) => c.align === 'right' || c.type === 'money' || c.type === 'number' || c.type === 'percent';
+  const cell = (c, row, bold) => {
+    const v = row[c.key];
+    const zeroBlank = c.type === 'money' && (c.key === 'debit' || c.key === 'credit') && Number(v) === 0;
+    const html = zeroBlank ? ae('—') : AL.apqFmt(c.type, v, (c.currencyKey && row[c.currencyKey]) || t.currency || '');
+    return `<td${right(c) ? ' class="num"' : ''}>${bold ? `<strong>${html}</strong>` : html}</td>`;
+  };
+  const body = (t.rows || []).map((row) => `<tr>${cols.map((c) => cell(c, row, false)).join('')}</tr>`).join('') + (t.footer ? `<tr class="apq-foot">${cols.map((c) => cell(c, t.footer, true)).join('')}</tr>` : '');
+  return `<section class="apq-sec"><h3>${ae(t.title)}</h3><div class="apq-tbl">${AL.table(cols.map((c) => c.label), body, '520px')}</div></section>`;
+};
+AL.apqRich = (d) => {
+  const flags = (d.flags || []).map((f) => `<span class="apq-flag ${ae(f.tone || 'info')}">${ae(f.text)}</span>`).join('');
+  const links = (d.links || []).map((l) => `<a class="v28-btn small" href="${ae(l.href)}" target="_blank" rel="noopener">${ae(l.label)}</a>`).join('');
+  const sections = (d.sections || []).filter((s) => (s.fields || []).length).map((s) => `<section class="apq-sec"><h3>${ae(s.label)}</h3><div class="apq-fields">${s.fields.map((f) => `<div class="apq-f${f.type === 'longtext' ? ' wide' : ''}"><span>${ae(f.label)}</span><div>${AL.apqFmt(f.type, f.value, f.currency)}</div></div>`).join('')}</div></section>`).join('');
+  const tables = (d.tables || []).filter((t) => (t.rows || []).length).map(AL.apqTable).join('');
+  return `${links || flags ? `<div class="apq-topbar">${flags ? `<div class="apq-flags">${flags}</div>` : ''}${links ? `<div class="apq-links">${links}</div>` : ''}</div>` : ''}${sections}${tables}`;
+};
+// What the queue row itself carries: the fallback when the detail cannot be loaded.
+AL.apqSummary = (x) => {
+  const a = AL.apqAge(AL.stiToday(), x.requestedAt);
+  const facts = [
+    ['What', x.label], ['Detail', x.title || '—'], ['Amount', x.amount != null ? AL.money(x.amount, x.currency || '') : '—'],
+    ['Requested by', x.requestedBy || '—'], ['Waiting', `${AL.date(x.requestedAt)} · ${AL.apqAgeText(a)}`],
+  ].map((f) => `<div class="v28-list-item"><div><strong>${ae(f[0])}</strong><span>${ae(String(f[1]))}</span></div></div>`).join('');
+  return `<div class="v28-grid equal apq-detail-facts">${facts}</div>`;
+};
+AL.apqDetailKey = (x) => ({ approval: x.id, journal: x.id, invoice: x.id, credit_note: x.id, supplier_credit_note: x.id, vendor: x.vendorId, customer: x.customerId, claim: x.claimId, payment_request: x.paymentRequestId, cashbook_entry: x.id, cashbook_batch: x.id, cashbook_transfer: x.id })[x.kind];
+AL.apqFetch = (x) => AL.get(`/accounting/me/queue/${encodeURIComponent(x.kind)}/${encodeURIComponent(AL.apqDetailKey(x))}/detail`);
+// The record-detail dialog: opens at once with what the row carries, then fills in the whole record. The decisions (Approve /
+// Reject, Post / Reject) stay at the foot, and every "Open …" link opens the record itself in a new tab.
+AL.apqDetail = async (id) => {
+  const x = AL.apqItem(id);
+  if (!x) return;
+  const actions = AL.apqActionsMarkup(x);
+  const foot = actions ? (x.kind === 'vendor' || x.kind === 'customer' || x.kind === 'invoice' || x.kind === 'credit_note' || x.kind === 'supplier_credit_note' || x.kind === 'cashbook_entry' || x.kind === 'cashbook_batch' || x.kind === 'cashbook_transfer' ? actions : `<div class="apq-detail-actions">${actions}</div>`) : '';
+  AL.form({ title: x.label || 'Record', sub: x.step ? ae(x.step) : '', wide: true, viewOnly: true, submitLabel: 'Close', fields: [],
+    extra: `<div class="al-wide apq-rich"><div class="apq-loading" aria-busy="true">Loading the full record…</div></div><div class="al-wide">${foot}</div>`,
+    onSubmit: async () => false });
+  const overlay = document.getElementById('alOverlay');
+  const target = () => (document.getElementById('alOverlay') === overlay ? overlay.querySelector('.apq-rich') : null);
+  let html;
+  try {
+    const d = await AL.apqFetch(x);
+    html = AL.apqRich(d);
+    const head = overlay && overlay.querySelector('header p');
+    if (head && d.title) head.textContent = d.title;
+  } catch (e) { html = `${AL.apqSummary(x)}<p class="v28-sub al-bad">${ae(`The full record could not be loaded: ${AL.msg(e)}`)}</p>`; }
+  const t = target();
+  if (t) t.innerHTML = html;
+};
+/** A shimmer placeholder that mirrors the real layout (4 KPI cards + the queue panel with filter chips and rows) so the
+ *  page reads as "loading" instead of a bare "Loading…" line while /accounting/me/queue is in flight. */
+AL.apqSkeleton = () => {
+  const sk = (w, h = '14px', r = '6px') => `<span class="al-skel" style="width:${w};height:${h};border-radius:${r}"></span>`;
+  const kpi = `<div class="v28-kpi al-skel-card">${sk('45%', '10px')}<div style="height:9px"></div>${sk('62%', '22px', '8px')}<div style="height:9px"></div>${sk('80%', '10px')}</div>`;
+  const kpis = `<div class="v28-kpis">${kpi.repeat(4)}</div>`;
+  const chips = `<div class="v28-tabbar al-skel-chips">${sk('92px', '32px', '999px')}${sk('128px', '32px', '999px')}${sk('112px', '32px', '999px')}${sk('158px', '32px', '999px')}</div>`;
+  const widths = ['26px', '96px', '240px', '92px', '96px', '84px'];
+  const row = `<tr>${widths.map((w) => `<td>${sk(w)}</td>`).join('')}</tr>`;
+  const table = `<div class="v28-tablewrap"><table class="v28-table" style="min-width:1080px"><tbody>${row.repeat(6)}</tbody></table></div>`;
+  return `${kpis}${AL.panel('Waiting on you', '', `${chips}${table}`)}`;
+};
 
 AL.page('approvals', () => {
   AL.meLoad();
   const e = AL.apqLoad();
-  const head = AL.head('Control centre', 'Approval Queue', 'What is waiting on you. Nobody approves or posts their own work.');
+  // The three export controls (PDF / Excel / CSV) sit in the header's top-right corner, beside nothing else on this page;
+  // they only appear once there is a queue to export, so a loading or failing page never offers a file it cannot write.
+  const canExport = e.state === 'ok' && (e.data || []).length > 0;
+  const head = AL.head('Control centre', 'Approval Queue', 'What is waiting on you. Nobody approves or posts their own work.', canExport ? AL.exportBtns('apq-export') : '');
+  if (e.state === 'loading') return `<div class="v28-page">${head}${AL.apqSkeleton()}</div>`;
   const g = AL.gate(e, { key: 'apq', errorTitle: 'The queue could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const items = e.data || [];
   const today = AL.stiToday();
-  const age = (d) => Math.max(0, Math.round((Date.parse(today) - Date.parse(String(d).slice(0, 10))) / 86400000));
+  const age = (d) => AL.apqAge(today, d);
   const groups = {};
   items.forEach((x) => { groups[x.label] = (groups[x.label] || 0) + 1; });
   const kpis = AL.kpis([
     ['Waiting on you', String(items.length), items.length ? `Oldest ${Math.max(...items.map((x) => age(x.requestedAt)))} days` : 'Nothing waiting', items.length ? '#f79009' : '#12b76a'],
-    ['Approval requests', String(items.filter((x) => x.kind === 'approval').length), 'Payments, placements, changes'],
+    ['Approval requests', String(items.filter((x) => x.kind === 'approval' || x.kind === 'payment_request').length), 'Payments, placements, changes'],
     ['Journals to post', String(items.filter((x) => x.kind === 'journal').length), 'Prepared by others'],
     ['Over 7 days', String(items.filter((x) => age(x.requestedAt) > 7).length), 'Waiting more than a week', items.some((x) => age(x.requestedAt) > 7) ? '#d92d20' : '#12b76a'],
   ]);
+  // a filter whose last item was just decided no longer exists: fall back to All instead of an empty page
+  if (AL.ui.apq.filter !== 'ALL' && !groups[AL.ui.apq.filter]) AL.ui.apq.filter = 'ALL';
   const f = AL.ui.apq.filter;
-  const chips = `<div class="v28-tabbar">${[['ALL', `All (${items.length})`], ...Object.entries(groups).map(([k, n]) => [k, `${k} (${n})`])].map(([id, label]) => `<button class="v28-tab ${f === id ? 'active' : ''}" data-al="apq-filter" data-f="${ae(id)}">${ae(label)}</button>`).join('')}</div>`;
+  // Plain tabs (spans, like the Financial Reports tabs): the Accounting stylesheet restyles every <button> as a coloured pill.
+  const chips = `<div class="al-apq-tabs" role="tablist">${[['ALL', `All (${items.length})`], ...Object.entries(groups).map(([k, n]) => [k, `${k} (${n})`])].map(([id, label]) => `<span role="tab" tabindex="0" aria-selected="${f === id}" class="al-apq-tab ${f === id ? 'active' : ''}" data-al="apq-filter" data-f="${ae(id)}">${ae(label)}</span>`).join('')}</div>`;
   const shown = items.filter((x) => f === 'ALL' || x.label === f);
-  const rows = shown.map((x) => {
-    const acts = [];
-    if (x.where === 'procurement') acts.push(AL.btn('Open in Procurement', 'apq-proc', 'small', `data-type="${ae(x.stageType)}"`));
-    else if (x.where === 'receivables') acts.push(AL.btn('Open in Receivables', 'apq-ar', 'small'));
-    else if (x.kind === 'approval') acts.push(AL.btn('Approve', 'apq-approve', 'small primary', `data-id="${ae(x.id)}"`), AL.btn('Reject', 'apq-reject', 'small danger', `data-id="${ae(x.id)}"`));
-    else acts.push(AL.btn('Open', 'apq-open', 'small', `data-id="${ae(x.id)}"`), AL.btn('Post', 'apq-post', 'small primary', `data-id="${ae(x.id)}"`), AL.btn('Reject', 'apq-jreject', 'small danger', `data-id="${ae(x.id)}"`));
+  // Paginate the filtered queue (same convention as the Fixed Assets register): clamp the page into range every render so
+  // a filter that shrinks the list cannot leave the pager on an empty page, then slice just that page's rows.
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+  AL.ui.apq.page = Math.min(Math.max(1, AL.ui.apq.page), totalPages);
+  const start = (AL.ui.apq.page - 1) * pageSize;
+  const pageItems = shown.slice(start, start + pageSize);
+  const rows = pageItems.map((x) => {
     const a = age(x.requestedAt);
-    return `<tr>
-      <td>${AL.status(x.label, x.kind === 'approval' ? 'info' : 'warn')}${x.step ? `<span class="v28-sub">${ae(x.step)}</span>` : ''}</td>
-      <td class="al-wrap"><strong>${ae(x.title || '')}</strong><span class="v28-sub">${ae(x.reference || '')}</span></td>
+    // One 'View' button opens the record-detail modal (where the actions live); a single button is never collapsed into
+    // a kebab, so the row stays clean and the whole row is clickable too (see AL.wire.approvals below).
+    return `<tr data-apq-row data-id="${ae(x.id)}" tabindex="0" role="button" aria-label="View ${ae(x.title || x.label || 'record')} details">
+      <td class="al-actions">${AL.btn('View', 'apq-view', 'small', `data-id="${ae(x.id)}"`)}</td>
+      <td>${AL.status(x.label, x.kind === 'approval' || x.kind === 'payment_request' ? 'info' : 'warn')}${x.step ? `<span class="v28-sub">${ae(x.step)}</span>` : ''}</td>
+      <td class="al-wrap"><strong>${ae(x.title || '')}</strong></td>
       <td>${x.amount != null ? ae(AL.money(x.amount, x.currency || '')) : '—'}</td>
       <td>${ae(x.requestedBy || '—')}</td>
-      <td>${ae(AL.date(x.requestedAt))}<span class="v28-sub${a > 7 ? ' al-bad' : ''}">${a === 0 ? 'Today' : `${a} day${a === 1 ? '' : 's'}`}</span></td>
-      <td class="al-actions">${acts.join('')}</td>
+      <td>${ae(AL.date(x.requestedAt))}<span class="v28-sub${a > 7 ? ' al-bad' : ''}">${ae(AL.apqAgeText(a))}</span></td>
     </tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Waiting on you', '', `${chips}${rows ? AL.table(['What', 'Detail', 'Amount', 'From', 'Waiting', ''], rows, '1080px') : AL.empty('Nothing is waiting on you.')}`)}</div>`;
+  // The pager bar only appears once there is more than one page — a short queue stays clean.
+  const pager = totalPages > 1 ? `<div class="apq-pagination"><span>Showing ${start + 1}\u2013${Math.min(start + pageSize, shown.length)} of ${shown.length} waiting</span><div>${AL.btn('Previous', 'apq-page', 'small', `data-dir="-1"${AL.ui.apq.page <= 1 ? ' disabled' : ''}`)}<span>Page ${AL.ui.apq.page} of ${totalPages}</span>${AL.btn('Next', 'apq-page', 'small', `data-dir="1"${AL.ui.apq.page >= totalPages ? ' disabled' : ''}`)}</div></div>` : '';
+  const queueTable = rows
+    ? `<div class="apq-table">${AL.table(['', 'What', 'Detail', 'Amount', 'From', 'Waiting'], rows, '1080px')}</div>${pager}`
+    : AL.empty('Nothing is waiting on you.');
+  return `<div class="v28-page">${head}${kpis}${AL.panel('Waiting on you', '', `${chips}${queueTable}`)}</div>`;
 });
-AL.actions['apq-filter'] = (el) => { AL.ui.apq.filter = el.dataset.f; AL.redraw(); };
+AL.actions['apq-filter'] = (el) => { AL.ui.apq.filter = el.dataset.f; AL.ui.apq.page = 1; AL.redraw(); };
+AL.actions['apq-page'] = (el) => { AL.ui.apq.page = Math.max(1, AL.ui.apq.page + Number(el.dataset.dir || 0)); AL.redraw(); };
 AL.apqItem = (id) => ((AL.cache.apq && AL.cache.apq.data) || []).find((x) => x.id === id);
+/** What the queue's export carries: every item the current filter holds (not just the page on show), the four summary
+ *  figures, and how long each has waited — the same values the rows and KPI cards read. */
+AL.apqExportSpec = () => {
+  const f = AL.ui.apq.filter;
+  const items = ((AL.cache.apq && AL.cache.apq.data) || []).filter((x) => f === 'ALL' || x.label === f);
+  const today = AL.stiToday();
+  const age = (d) => AL.apqAge(today, d);
+  return {
+    title: 'Approval Queue',
+    subtitle: 'What is waiting on you. Nobody approves or posts their own work.',
+    meta: [
+      ['Waiting on you', String(items.length)],
+      ['Approval requests', String(items.filter((x) => x.kind === 'approval' || x.kind === 'payment_request').length)],
+      ['Journals to post', String(items.filter((x) => x.kind === 'journal').length)],
+      ['Over 7 days', String(items.filter((x) => age(x.requestedAt) > 7).length)],
+    ],
+    columns: ['What', 'Step', 'Detail', 'Amount', 'From', 'Requested', 'Waiting'],
+    align: ['left', 'left', 'left', 'right', 'left', 'left', 'right'],
+    rows: items.map((x) => [
+      x.label || '',
+      x.step || '',
+      x.title || '',
+      x.amount != null ? AL.money(x.amount, x.currency || '') : '—',
+      x.requestedBy || '—',
+      AL.date(x.requestedAt),
+      AL.apqAgeText(age(x.requestedAt)),
+    ]),
+    note: f === 'ALL' ? '' : `Filtered to ${f}; the whole queue exports when no filter is applied.`,
+    filename: 'approval-queue',
+  };
+};
+AL.actions['apq-export'] = (el) => {
+  const spec = AL.apqExportSpec();
+  if (!spec.rows.length) return AL.toast('Nothing to export', 'No waiting item matches this filter.', 'bad');
+  return AL.exportRun(el, spec, 'queue items');
+};
+// A row's only inline button opens the detail modal; the row itself is also clickable (AL.wire.approvals). Every type opens
+// the same rich dialog, except a supplier payment, which adds its Approve / Reject controls to it.
+AL.actions['apq-view'] = (el) => {
+  const item = AL.apqItem(el.dataset.id);
+  if (item && item.kind === 'payment_request') { AL.actions['apq-pay-review'](el); return; }
+  AL.apqDetail(el.dataset.id);
+};
+// Supplier payment request: the full request (invoice, amounts, bank, requester) in a review dialog with Approve and
+// Reject. Approving posts the payment (cashbook + journal) server-side; rejecting needs a note. Both refresh the queue.
+AL.apqPayName = (v) => (v && typeof v === 'object' ? (v.name || v.email || '') : (v || ''));
+AL.actions['apq-pay-review'] = async (el) => {
+  const item = AL.apqItem(el.dataset.id);
+  if (!item || !item.paymentRequestId) return;
+  const rid = item.paymentRequestId;
+  let r, rich = '';
+  try {
+    const [req, detail] = await Promise.all([AL.get(`/accounting/payment-requests/${encodeURIComponent(rid)}`), AL.apqFetch(item).catch(() => null)]);
+    r = req;
+    if (detail) rich = AL.apqRich(detail);
+  }
+  catch (e) { AL.toast('Payment request not loaded', AL.msg(e), 'bad'); return; }
+  if (!r) { AL.toast('Payment request not loaded', 'The request could not be found. It may already have been decided.', 'bad'); return; }
+  const inv = r.invoice || {};
+  const cur = (r.currency && r.currency.code) || item.currency || '';
+  const method = r.method === 'CASH' ? 'Cash' : 'Bank transfer';
+  const bank = r.bank ? `${r.bank.name}${r.bank.accountNumber ? ` · ${r.bank.accountNumber}` : ''}` : (r.method === 'CASH' ? 'Cash on hand' : '—');
+  const facts = [
+    ['Invoice', `${inv.invoiceNumber || '—'}${inv.vendorInvoiceReference ? ` (${inv.vendorInvoiceReference})` : ''}`],
+    ['Vendor', (inv.vendor && inv.vendor.name) || item.vendorName || '—'],
+    ['Invoice total', AL.money(inv.totalAmount, cur)],
+    ['Already paid', AL.money(inv.paidAmount, cur)],
+    ['This payment', AL.money(r.amount, cur)],
+    ['Remaining after', AL.money(r.remainingBalanceAfter, cur)],
+    ['Method', method],
+    ['Bank account', bank],
+    ['Payment date', AL.date(r.paymentDate)],
+    ['Reference', r.reference || '—'],
+    ['Notes', r.notes || '—'],
+    ['Requested by', AL.apqPayName(r.requestedBy) || '—'],
+    ['Requested', AL.dateTime(r.requestedAt)],
+  ].map((f) => `<div class="v28-list-item"><div><strong>${ae(f[0])}</strong><span>${ae(String(f[1]))}</span></div></div>`).join('');
+  const pending = r.status === 'PENDING';
+  const approveBtn = pending && r.canApprove ? AL.btn('Approve and post', 'apq-pay-approve', 'primary', `data-rid="${ae(rid)}"`) : '';
+  const rejectBtn = pending && r.canReject ? AL.btn('Reject', 'apq-pay-reject', 'danger', `data-rid="${ae(rid)}"`) : '';
+  const own = pending && !r.canApprove ? '<p class="v28-sub">You raised this request, so someone else must approve it.</p>' : '';
+  const decided = !pending ? `<p class="v28-sub">This request is ${ae(String(r.status || '').toLowerCase())}${r.decisionNote ? `: ${ae(r.decisionNote)}` : ''}.</p>` : '';
+  AL.form({ title: 'Supplier payment request', sub: ae(item.step || ''), wide: true, viewOnly: true, submitLabel: 'Close',
+    fields: [],
+    extra: `<div class="al-wide apq-rich">${rich || `<div class="v28-grid equal apq-detail-facts">${facts}</div>`}</div><div class="al-wide">${own}${decided}${pending && r.canReject ? AL.field({ k: 'note', label: 'Rejection reason (required to reject)', type: 'textarea', wide: true }, '') : ''}${approveBtn || rejectBtn ? `<div class="apq-detail-actions">${approveBtn}${rejectBtn}</div>` : ''}</div>`,
+    onSubmit: async () => false });
+};
+// Customer / vendor approvals are decided in the dialog: customers POST /accounting/customers/:id/approve|reject {reason}; vendors
+// POST /accounting/vendors/:id/status (APPROVED, or back to DRAFT with a reason). The server enforces manage_ledger / vendor-approve
+// rights and that nobody approves their own entry.
+AL.actions['apq-party-approve'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const cust = x.kind === 'customer';
+  return AL.busy(el, async () => {
+    if (cust) await AL.post(`/accounting/customers/${encodeURIComponent(x.customerId)}/approve`, {});
+    else await AL.post(`/accounting/vendors/${encodeURIComponent(x.vendorId)}/status`, { status: 'APPROVED' });
+    AL.apqReload();
+  }, [cust ? 'Customer approved' : 'Vendor approved', cust ? 'It can now be used on invoices.' : 'The supplier is active.']);
+};
+AL.actions['apq-party-reject'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const cust = x.kind === 'customer';
+  const form = document.getElementById('alForm');
+  const note = form && form.elements.note ? String(form.elements.note.value || '').trim() : '';
+  if (!note) { AL.formError(`Enter a reason for rejecting this ${cust ? 'customer' : 'vendor'}.`); try { form.elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => {
+    if (cust) await AL.post(`/accounting/customers/${encodeURIComponent(x.customerId)}/reject`, { reason: note });
+    else await AL.post(`/accounting/vendors/${encodeURIComponent(x.vendorId)}/status`, { status: 'DRAFT', reason: note });
+    AL.apqReload();
+  }, ['Rejected', cust ? 'The customer was sent back.' : 'The vendor was sent back to draft.']);
+};
+AL.actions['apq-scn-approve'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  return AL.busy(el, async () => { await AL.post(`/accounting/supplier-credit-notes/${encodeURIComponent(x.supplierCreditNoteId)}/post`, {}); AL.apqReload(); }, ['Supplier credit note posted', 'The journal is in the ledger and the credit is applied to the bill.']);
+};
+AL.actions['apq-scn-return'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const form = document.getElementById('alForm');
+  const note = form && form.elements.note ? String(form.elements.note.value || '').trim() : '';
+  if (!note) { AL.formError('Enter the reason for returning this supplier credit note.'); try { form.elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => { await AL.post(`/accounting/supplier-credit-notes/${encodeURIComponent(x.supplierCreditNoteId)}/return-to-requester`, { note }); AL.apqReload(); }, ['Returned to requester', 'It is editable again and the requester has been told why.']);
+};
+AL.actions['apq-return'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const inv = x.kind === 'invoice';
+  const form = document.getElementById('alForm');
+  const note = form && form.elements.note ? String(form.elements.note.value || '').trim() : '';
+  if (!note) { AL.formError(`Enter the reason for returning this ${inv ? 'invoice' : 'credit note'}.`); try { form.elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => {
+    await AL.post(`/accounting/${inv ? 'invoices' : 'credit-notes'}/${encodeURIComponent(inv ? x.invoiceId : x.creditNoteId)}/return-to-requester`, { note });
+    AL.apqReload();
+  }, ['Returned to requester', `It is editable again and the requester has been told why.`]);
+};
+// Cashbook requests: POST /cashbook/approvals/{entries|batches|transfers}/:id/{approve|return|reject}. The server enforces manage_ledger
+// and that nobody decides their own request; the journal is built when it is approved.
+AL.apqCashbookCall = (x, verb, body) => {
+  const seg = x.kind === 'cashbook_batch' ? 'batches' : x.kind === 'cashbook_transfer' ? 'transfers' : 'entries';
+  const rid = x.cashbookEntryId || x.cashbookBatchId || x.cashbookTransferId;
+  return AL.post(`/cashbook/approvals/${seg}/${encodeURIComponent(rid)}/${verb}`, body);
+};
+AL.apqCashbookNote = () => {
+  const form = document.getElementById('alForm');
+  return form && form.elements.note ? String(form.elements.note.value || '').trim() : '';
+};
+AL.actions['apq-cb-approve'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  return AL.busy(el, async () => { await AL.apqCashbookCall(x, 'approve', {}); AL.apqReload(); }, ['Approved and posted', 'The journal is in the ledger.']);
+};
+AL.actions['apq-cb-return'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const note = AL.apqCashbookNote();
+  if (!note) { AL.formError('Enter the reason for returning this request.'); try { document.getElementById('alForm').elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => { await AL.apqCashbookCall(x, 'return', { note }); AL.apqReload(); }, ['Returned to requester', 'It can be corrected and submitted again; the requester has been told why.']);
+};
+AL.actions['apq-cb-reject'] = (el) => {
+  const x = AL.apqItem(el.dataset.id); if (!x) return;
+  const note = AL.apqCashbookNote();
+  if (!note) { AL.formError('Enter the reason for rejecting this request.'); try { document.getElementById('alForm').elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => { await AL.apqCashbookCall(x, 'reject', { reason: note }); AL.apqReload(); }, ['Rejected', 'Nothing was posted; the requester has been told why.']);
+};
+AL.actions['apq-pay-approve'] = (el) => AL.busy(el, async () => {
+  await AL.post(`/accounting/payment-requests/${encodeURIComponent(el.dataset.rid)}/approve`, {});
+  AL.apqReload();
+}, ['Payment approved and posted', 'The payment is in the cashbook and ledger.']);
+AL.actions['apq-pay-reject'] = (el) => {
+  const form = document.getElementById('alForm');
+  const note = form && form.elements.note ? String(form.elements.note.value || '').trim() : '';
+  if (!note) { AL.formError('Enter a reason for rejecting this payment request.'); try { form.elements.note.focus(); } catch (_) { /* n/a */ } return; }
+  return AL.busy(el, async () => {
+    await AL.post(`/accounting/payment-requests/${encodeURIComponent(el.dataset.rid)}/reject`, { note });
+    AL.apqReload();
+  }, ['Payment request rejected', 'The requester has been told why.']);
+};
+// Bind the whole row to the same detail modal, and suppress the runtime's generic read-only 'Record detail' drawer for
+// these rows via the dataset.v25DetailBound opt-out (runtime row handler) so the two never both open. Clicks on a button
+// (the View button, or the pager which can share the table region) are left to their own [data-al] handlers.
+AL.wire.approvals = () => {
+  document.querySelectorAll('.al-apq-tab').forEach((el) => { if (el.dataset.kbd) return; el.dataset.kbd = '1'; el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); } }); });
+  document.querySelectorAll('.apq-table tbody tr[data-apq-row]').forEach((row) => {
+    row.dataset.v25DetailBound = '1';
+    if (row.dataset.apqRowWired) return;
+    row.dataset.apqRowWired = '1';
+    row.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a, input, select, textarea, [data-al]')) return;
+      AL.actions['apq-view'](row);
+    });
+    row.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      AL.actions['apq-view'](row);
+    });
+  });
+};
 AL.actions['apq-approve'] = (el) => { const x = AL.apqItem(el.dataset.id); if (!x) return; AL.confirm({ title: `Approve: ${x.label}`, confirmLabel: 'Approve', doneTitle: 'Approved', reason: 'Comment', reasonRequired: false, body: `${x.title}${x.amount != null ? ` · ${AL.money(x.amount, x.currency || '')}` : ''} — requested by ${x.requestedBy || 'someone'}.`, onConfirm: async (v) => { await AL.post(`/approvals/${encodeURIComponent(x.id)}/approve`, { comments: v.reason || 'Approved' }); return ''; }, after: () => AL.apqReload() }); };
 AL.actions['apq-reject'] = (el) => { const x = AL.apqItem(el.dataset.id); if (!x) return; AL.confirm({ title: `Reject: ${x.label}`, danger: true, confirmLabel: 'Reject', doneTitle: 'Rejected', reason: 'Why it is rejected', body: x.title, onConfirm: async (v) => { await AL.post(`/approvals/${encodeURIComponent(x.id)}/reject`, { comments: v.reason }); return ''; }, after: () => AL.apqReload() }); };
-AL.actions['apq-post'] = (el) => AL.busy(el, async () => { await AL.patch(`/accounting/journal-entries/${encodeURIComponent(el.dataset.id)}/post`, {}); AL.apqReload(); }, ['Posted', 'It is in the ledger.']);
+AL.actions['apq-post'] = (el) => { AL.busy(el, async () => { await AL.patch(`/accounting/journal-entries/${encodeURIComponent(el.dataset.id)}/post`, {}); AL.apqReload(); }, ['Posted', 'It is in the ledger.']); };
 AL.actions['apq-jreject'] = (el) => { const x = AL.apqItem(el.dataset.id); if (!x) return; AL.confirm({ title: `Reject ${x.reference || 'journal'}`, danger: true, confirmLabel: 'Reject', doneTitle: 'Rejected', reason: 'Why it is rejected', body: `${x.label}: ${x.title}. It is withdrawn and never reaches the ledger.`, onConfirm: async (v) => { await AL.patch(`/accounting/journal-entries/${encodeURIComponent(x.id)}/void`, { reason: v.reason }); return ''; }, after: () => AL.apqReload() }); };
-AL.actions['apq-open'] = (el) => AL.actions['je-open'](el);
-AL.actions['apq-ar'] = () => AL.go('receivables');
-AL.actions['apq-proc'] = (el) => { const path = { PURCHASE_REQUISITION: '/procurement/requisitions', PURCHASE_ORDER: '/procurement/purchase-orders', INVOICE: '/procurement/invoices', GRN: '/procurement/receiving', AWARD_RECOMMENDATION: '/procurement/evaluation' }[el.dataset.type] || '/procurement'; window.open(path, '_blank', 'noopener,noreferrer'); };
 
 } catch (e) { if (window.console) console.error("[acc-live] 05-approvals.js failed to load", e); }
 /* ---- accounting-live/10-close.js ---- */
@@ -5897,7 +6603,8 @@ try {
  * Data: /accounting/fiscal-calendar, /accounting/close-tasks/*. */
 AL.CLOSE_MODULES = ['GL', 'AR', 'AP', 'BANK'];
 AL.MODULE_NAMES = { GL: 'General ledger', AR: 'Receivables', AP: 'Payables', BANK: 'Bank', IC: 'Inventory', OE: 'Orders', PO: 'Purchase orders' };
-AL.ui.close = AL.ui.close || { period: '' };
+AL.ui.close = AL.ui.close || { period: '', filter: 'ALL', page: 1 };
+if (!Number.isFinite(AL.ui.close.page)) AL.ui.close.page = 1;
 AL.calLoad = () => AL.res('calendar', () => AL.get('/accounting/fiscal-calendar'));
 AL.closePeriods = (cal) => {
   const out = [];
@@ -5917,117 +6624,401 @@ AL.closeLoad = (pid) => AL.res(`close:${pid}`, async () => {
   const [tasks, ready, audit] = await Promise.all([
     AL.get(`/accounting/close-tasks/periods/${encodeURIComponent(pid)}/tasks`),
     AL.get(`/accounting/close-tasks/periods/${encodeURIComponent(pid)}/readiness`),
-    AL.get('/accounting/fiscal-calendar/period-lock/audit').catch(() => []),
+    AL.get(`/accounting/fiscal-calendar/period-lock/audit?fiscalPeriodId=${encodeURIComponent(pid)}&take=12`).catch(() => []),
   ]);
   return { tasks: tasks || [], ready: ready || {}, audit: (audit || []).filter((a) => a.fiscalPeriodId === pid).slice(0, 12) };
 });
 AL.closeReload = () => { Object.keys(AL.cache).filter((k) => k === 'calendar' || k.startsWith('close:')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
 AL.taskStatus = { OPEN: ['Open', 'warn'], IN_PROGRESS: ['In progress', 'info'], COMPLETE: ['Complete', 'ok'] };
-
-AL.page('close', () => {
-  AL.meLoad();
-  const canManage = AL.can('accounting.period_lock.manage');
-  const cal = AL.calLoad();
-  const g0 = AL.gate(cal, { key: 'calendar', errorTitle: 'The fiscal calendar could not be loaded' });
-  if (g0) return `<div class="v28-page">${AL.head('Control centre', 'Period Close', '')}${g0}</div>`;
-  const periods = AL.closePeriods(cal.data);
-  if (!AL.ui.close.period || !periods.some((p) => p.id === AL.ui.close.period)) AL.ui.close.period = AL.closeDefault(periods);
-  const period = periods.find((p) => p.id === AL.ui.close.period);
-  if (!period) return `<div class="v28-page">${AL.head('Control centre', 'Period Close', '')}${AL.empty('No fiscal periods are set up.')}</div>`;
-  const today = AL.stiToday();
-  const nearby = periods.filter((p) => String(p.startDate).slice(0, 10) <= today).slice(-15).concat(periods.filter((p) => String(p.startDate).slice(0, 10) > today).slice(0, 1));
-  const picker = `<label class="v28-field al-inline"><span>Month</span><select class="v28-select" data-close-period>${nearby.map((p) => `<option value="${ae(p.id)}"${p.id === period.id ? ' selected' : ''}>${ae(p.name)}${AL.glLock(p) !== 'OPEN' ? ' (locked)' : ''}</option>`).join('')}</select></label>`;
-  const locked = AL.glLock(period) !== 'OPEN';
-  const e = AL.closeLoad(period.id);
-  const g = AL.gate(e, { key: `close:${period.id}`, errorTitle: 'The close for this month could not be loaded' });
-  const actions = [picker];
-  if (canManage && !g) {
-    if (!e.data.tasks.length) actions.push(AL.btn('Add standard checklist', 'close-standard'));
-    actions.push(AL.btn('Add task', 'close-add'));
-    actions.push(locked ? AL.btn('Reopen month', 'close-unlock', 'danger') : AL.btn('Lock month', 'close-lock', 'primary'));
-  }
-  const head = AL.head('Control centre', 'Period Close', `${period.name}: ${locked ? 'locked; nothing can be posted into it' : 'open for posting'}.`, actions.join(''));
-  if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const { tasks, ready, audit } = e.data;
+/** The finance pool is hundreds of seeded load-test accounts that share display names — 109 distinct users are all
+ *  called "Audit Tester" — so the email is the only thing that makes a person unique. Every owner option is therefore
+ *  labelled "name · email": one dropdown, and the label itself disambiguates. */
+AL.ownerLabel = (u) => (u && u.email ? `${AL.jeWho(u)} · ${u.email}` : AL.jeWho(u));
+/** Spelled out rather than AL.plural(...,'person'), which yields "persons". */
+AL.ownerPoolNote = (pool) => `${pool.length === 1 ? '1 person' : `${pool.length} people`} in finance can own a close task — start typing a name to jump to them.`;
+/** Cached as a promise, not an array: every owner picker in the module shares one fetch of the staff list, so the
+ *  second dialog opening in the same session is instant. A failure clears the cache so a later try can succeed. */
+AL.finpoolP = null;
+AL.ownerPool = () => {
+  if (!AL.finpoolP) AL.finpoolP = AL.get('/users?limit=500')
+    .then((users) => ((Array.isArray(users) ? users : (users && (users.users || users.items)) || [])
+      .filter((u) => (u.status || 'ACTIVE') === 'ACTIVE' && (u.userDepartment === 'Finance' || /^(CFO|FIN_|ACCOUNTANT|PAYROLL|INT_AUDIT)/.test(u.roleCode || '')))
+      .sort((a, b) => AL.ownerLabel(a).localeCompare(AL.ownerLabel(b)))))
+    .catch((e) => { AL.finpoolP = null; throw e; });
+  return AL.finpoolP;
+};
+/** Alphabet sections, so a 400-name list is scannable inside the dropdown itself instead of needing a search box
+ *  beside it. The pool arrives sorted, so one pass over consecutive initials is enough; a person whose name does not
+ *  start with a letter lands in "#" rather than being dropped. */
+AL.ownerGroups = (pool) => {
+  const groups = [];
+  pool.forEach((u) => {
+    const who = AL.jeWho(u);
+    const g = /^[a-z]/i.test(who) ? who[0].toUpperCase() : '#';
+    const last = groups[groups.length - 1];
+    if (last && last.label === g) last.options.push({ value: u.id, label: AL.ownerLabel(u) });
+    else groups.push({ label: g, options: [{ value: u.id, label: AL.ownerLabel(u) }] });
+  });
+  return groups;
+};
+/** The people list lands after the dialog has opened (it is a 2,000-row fetch), so it fills the dropdown in place and
+ *  keeps the choice already made — up to then the only option is the person currently assigned. */
+AL.fillOwners = (form, pool, current) => {
+  const sel = form.elements.ownerId;
+  if (!sel) return;
+  // a current owner outside the active finance pool (moved department, deactivated) is still offered, re-sorted in so
+  // the alphabet sections stay in order rather than growing a stray group at the top
+  const list = current && current.id && !pool.some((u) => u.id === current.id)
+    ? [current, ...pool].sort((a, b) => AL.ownerLabel(a).localeCompare(AL.ownerLabel(b)))
+    : pool.slice();
+  const keep = sel.value || (current && current.id) || '';
+  sel.innerHTML = `<option value=""${keep ? '' : ' selected'}>Unassigned</option>${AL.ownerGroups(list).map((g) => `<optgroup label="${ae(g.label)}">${g.options.map((o) => `<option value="${ae(o.value)}"${String(o.value) === String(keep) ? ' selected' : ''}>${ae(o.label)}</option>`).join('')}</optgroup>`).join('')}`;
+  const note = sel.closest('.v28-field').querySelector('small');
+  if (note) note.textContent = AL.ownerPoolNote(pool);
+};
+/** A due date is stored at UTC midnight, so it must be read back as that UTC day and never through the viewer's local
+ *  date (which would show the day before to anyone west of Greenwich). Noon UTC keeps the same calendar day for every
+ *  offset the business runs in. */
+AL.closeDay = (v) => AL.date(`${String(v).slice(0, 10)}T12:00:00Z`);
+/** The due date as a person would say it: the day, and whether it is met, due today, coming up or how late it is. */
+AL.closeDue = (dueAt, status, today) => {
+  if (!dueAt) return null;
+  const day = String(dueAt).slice(0, 10);
+  const n = Math.round((Date.parse(`${day}T12:00:00Z`) - Date.parse(`${String(today).slice(0, 10)}T12:00:00Z`)) / 86400000);
+  const text = AL.closeDay(dueAt);
+  if (status === 'COMPLETE') return { text, sub: 'Met', bad: false };
+  if (n < 0) { const late = Math.abs(n); return { text, sub: `Overdue by ${late} ${late === 1 ? 'day' : 'days'}`, bad: true }; }
+  if (n === 0) return { text, sub: 'Due today', bad: false };
+  return { text, sub: `Due in ${n} ${n === 1 ? 'day' : 'days'}`, bad: false };
+};
+AL.closeOverdue = (k, today) => k.status !== 'COMPLETE' && !!k.dueAt && String(k.dueAt).slice(0, 10) < String(today).slice(0, 10);
+/** The checklist rows a filter selects. The page and its export read the same list, so a file always holds exactly what
+ *  is on screen. */
+AL.closeFiltered = (tasks, me, today) => tasks.filter((k) => (AL.ui.close.filter === 'ALL' ? true
+  : AL.ui.close.filter === 'OPEN' ? k.status !== 'COMPLETE'
+  : AL.ui.close.filter === 'OVERDUE' ? AL.closeOverdue(k, today)
+  : k.ownerId === me));
+/** A lock state as a person reads it (also used by the lock history and its export). */
+AL.closeLockWord = (s) => (s === 'CLOSED' ? 'Closed' : s === 'LOCKED' ? 'Locked' : s === 'OPEN' ? 'Open' : s || '');
+/** The month's six headline figures. The KPI row and the export's summary come from this one list, so the document can
+ *  never state a figure the page does not. */
+AL.closeKpis = (ready, locked) => {
   const t = ready.tasks || { total: 0, complete: 0 };
   const pct = t.total ? Math.round((t.complete / t.total) * 100) : 0;
   const inv = ready.investments || {}, dep = ready.depreciation || {};
-  const kpis = AL.kpis([
+  return [
     ['Checklist', t.total ? `${t.complete} of ${t.total}` : 'None', t.total ? `${pct}% complete` : 'No tasks yet', t.total && t.complete === t.total ? '#12b76a' : '#f79009'],
     ['Draft journals', String(ready.draftJournals ?? '—'), 'Dated in the month, not posted', ready.draftJournals ? '#f79009' : '#12b76a'],
     ['Bank lines not reconciled', ready.unreconciledBankLines == null ? '—' : String(ready.unreconciledBankLines), 'Cashbook lines in the month', ready.unreconciledBankLines ? '#f79009' : '#12b76a'],
     ['Investment interest', inv.active ? (inv.notAccruedThrough ? `${inv.notAccruedThrough} behind` : 'Up to date') : 'No investments', inv.active ? `Accrued through ${AL.date(inv.dueThrough)}` : '', inv.notAccruedThrough ? '#f79009' : '#12b76a'],
     ['Depreciation', dep.posted ? `${AL.plural(dep.posted, 'asset')} posted` : dep.pending ? `${dep.pending} not posted` : dep.lastRun && dep.lastRun.status === 'succeeded' ? 'Nothing to depreciate' : 'Not run', dep.lastRun ? `Run ${AL.dateTime(dep.lastRun.finishedAt)}` : 'For this month', (dep.posted && !dep.pending) || (dep.lastRun && dep.lastRun.status === 'succeeded' && !dep.pending) ? '#12b76a' : '#f79009'],
     ['Ledger', locked ? 'Locked' : 'Open', locked ? 'Posting into the month is refused' : 'Posting allowed', locked ? '#0878f6' : '#12b76a'],
-  ]);
+  ];
+};
+AL.closeActionButton = (label, action, iconContent) => `<button type="button" class="v28-btn primary small al-close-action" data-al="${ae(action)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconContent}</svg><span>${ae(label)}</span></button>`;
+AL.CLOSE_ACTION_ICONS = {
+  lock: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/><path d="M12 14v3"/>',
+  checklist: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5m-4 7 1.5 1.5L7 11m-4 7 1.5 1.5L7 17"/>',
+  add: '<path d="M12 5v14M5 12h14"/>',
+};
+/** The checklist's filters, with how many tasks each one holds. */
+AL.CLOSE_FILTERS = [['ALL', 'All'], ['OPEN', 'Not done'], ['OVERDUE', 'Overdue'], ['MINE', 'Assigned to me']];
+AL.closeCount = (tasks, id, me, today) => (id === 'ALL' ? tasks.length
+  : id === 'OPEN' ? tasks.filter((k) => k.status !== 'COMPLETE').length
+  : id === 'OVERDUE' ? tasks.filter((k) => AL.closeOverdue(k, today)).length
+  : tasks.filter((k) => k.ownerId && k.ownerId === me).length);
+/** A shimmer that mirrors the real page (6 KPI cards, then the checklist panel with its filter chips and rows) so the
+ *  month's close reads as loading rather than as a bare line, and the layout does not jump when the answer lands. */
+AL.closeSkeleton = () => {
+  const sk = (w, h = '14px', r = '6px') => `<span class="al-skel" style="width:${w};height:${h};border-radius:${r}"></span>`;
+  const kpis = `<div class="v28-kpis">${`<div class="v28-kpi al-skel-card">${sk('45%', '10px')}<div style="height:9px"></div>${sk('62%', '22px', '8px')}<div style="height:9px"></div>${sk('80%', '10px')}</div>`.repeat(6)}</div>`;
+  const widths = ['240px', '96px', '92px', '74px', '110px', '58px'];
+  const row = `<tr>${widths.map((w) => `<td>${sk(w)}</td>`).join('')}</tr>`;
+  const table = `<div class="al-close-table"><div class="v28-tablewrap"><table class="v28-table" style="min-width:1000px"><tbody>${row.repeat(6)}</tbody></table></div></div>`;
+  const chips = `<div class="v28-tabbar al-skel-chips">${sk('64px', '32px', '999px')}${sk('96px', '32px', '999px')}${sk('88px', '32px', '999px')}${sk('144px', '32px', '999px')}</div>`;
+  return `${kpis}${AL.panel('Close checklist', '', `${chips}${table}`)}`;
+};
 
-  // the checklist, by workstream
+AL.page('close', () => {
+  AL.meLoad();
+  const canManage = AL.can('accounting.period_lock.manage');
+  // ACC-PER-07 refuses a lock while tasks are open, but a holder of the lock override may lock anyway and the server
+  // records it as an overridden lock with a warning — so the page must not promise a refusal that will not happen.
+  const canOverride = AL.can('accounting.period_lock.override');
+  const cal = AL.calLoad();
+  const g0 = AL.gate(cal, { key: 'calendar', errorTitle: 'The fiscal calendar could not be loaded' });
+  if (g0) return `<div class="v28-page al-period-close">${AL.head('Control centre', 'Period Close', '')}${g0}</div>`;
+  const periods = AL.closePeriods(cal.data);
+  if (!AL.ui.close.period || !periods.some((p) => p.id === AL.ui.close.period)) AL.ui.close.period = AL.closeDefault(periods);
+  const period = periods.find((p) => p.id === AL.ui.close.period);
+  if (!period) return `<div class="v28-page al-period-close">${AL.head('Control centre', 'Period Close', '', canManage ? AL.btn('Set up fiscal year', 'close-year-new', 'primary') : '')}${AL.empty('No fiscal periods are set up.')}</div>`;
+  const today = AL.stiToday();
+  const nearby = [...new Map([
+    ...periods.filter((p) => String(p.startDate).slice(0, 10) <= today).slice(-15),
+    ...periods.filter((p) => String(p.startDate).slice(0, 10) > today).slice(0, 1),
+    ...periods.filter((p) => /^UAT\s/i.test(p.name || '')),
+  ].map((p) => [p.id, p])).values()].sort((a, b) => String(a.startDate).localeCompare(String(b.startDate)));
+  const picker = `<label class="v28-field al-inline"><span>Month</span><select class="v28-select" data-close-period>${nearby.map((p) => `<option value="${ae(p.id)}"${p.id === period.id ? ' selected' : ''}>${ae(p.name)}${AL.glLock(p) !== 'OPEN' ? ' (locked)' : ''}</option>`).join('')}</select></label>`;
+  const locked = AL.glLock(period) !== 'OPEN';
+  const e = AL.closeLoad(period.id);
+  // The hero carries the month and the one decision that belongs to the month as a whole: lock it, or reopen it. The
+  // checklist's own controls sit on the checklist panel, beside the work they change.
+  const actions = [picker];
+  if (canManage) actions.push(AL.btn('Set up fiscal year', 'close-year-new'));
+  // Locking (closing) or reopening a month is an approval: Finance Manager / CFO only (the server refuses anyone else).
+  if (canManage && AL.isApprover() && e.state === 'ok') actions.push(locked ? AL.btn('Reopen month', 'close-unlock', 'danger') : AL.closeActionButton('Lock month', 'close-lock', AL.CLOSE_ACTION_ICONS.lock));
+  // The PDF / Excel / CSV controls close the header row, once the month's data is in — the same group the Approval Queue
+  // carries, so exports look and sit the same way on both pages.
+  if (e.state === 'ok') actions.push(AL.exportBtns('close-export'));
+  const head = AL.head('Control centre', 'Period Close', `${period.name} (${AL.date(period.startDate)} to ${AL.date(period.endDate)}): ${locked ? 'locked; nothing can be posted into it' : 'open for posting'}.`, actions.join(''));
+  if (e.state === 'loading') return `<div class="v28-page al-period-close">${head}${AL.closeSkeleton()}</div>`;
+  const g = AL.gate(e, { key: `close:${period.id}`, errorTitle: 'The close for this month could not be loaded' });
+  if (g) return `<div class="v28-page al-period-close">${head}${g}</div>`;
+  const { tasks, ready, audit } = e.data;
+  const t = ready.tasks || { total: 0, complete: 0 };
+  const pct = t.total ? Math.round((t.complete / t.total) * 100) : 0;
+  const kpis = AL.kpis(AL.closeKpis(ready, locked));
+
+  // the checklist, by workstream: filtered, then paged
   const me = AL.me().id;
-  const byWs = new Map();
-  tasks.forEach((k) => { if (!byWs.has(k.workstream)) byWs.set(k.workstream, []); byWs.get(k.workstream).push(k); });
+  const f = AL.ui.close.filter;
+  const counts = {};
+  AL.CLOSE_FILTERS.forEach(([id]) => { counts[id] = AL.closeCount(tasks, id, me, today); });
+  const shown = AL.closeFiltered(tasks, me, today);
+  // Paginate the filtered checklist (same convention as the Approval Queue and the Fixed Assets register): clamp the page
+  // into range every render so a filter that shrinks the list cannot leave the pager on an empty page, then slice just
+  // that page's tasks. The count is over tasks, not over the workstream headings sprinkled between them.
+  const pageSize = 10;
+  const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+  AL.ui.close.page = Math.min(Math.max(1, AL.ui.close.page), totalPages);
+  const start = (AL.ui.close.page - 1) * pageSize;
+  const pageTasks = shown.slice(start, start + pageSize);
   const rows = [];
-  byWs.forEach((list, ws) => {
-    rows.push(`<tr class="al-group"><td colspan="6"><strong>${ae(ws)}</strong> <span class="v28-sub" style="display:inline">${list.filter((k) => k.status === 'COMPLETE').length} of ${list.length} complete</span></td></tr>`);
-    list.forEach((k) => {
-      const st = AL.taskStatus[k.status] || [k.status, 'info'];
-      const mine = k.ownerId && k.ownerId === me;
-      const may = canManage || (mine && k.status !== 'COMPLETE');
-      const blocked = k.dependsOn && k.dependsOn.status !== 'COMPLETE';
-      const acts = [];
-      if (!locked && may && k.status === 'OPEN') acts.push(AL.btn('Start', 'close-task', 'small', `data-id="${ae(k.id)}" data-s="IN_PROGRESS"`));
-      if (!locked && may && k.status !== 'COMPLETE') acts.push(AL.btn('Complete', 'close-task', 'small primary', `data-id="${ae(k.id)}" data-s="COMPLETE"${blocked ? ' disabled title="Waiting on its dependency"' : ''}`));
-      if (!locked && canManage && k.status === 'COMPLETE') acts.push(AL.btn('Reopen', 'close-task', 'small', `data-id="${ae(k.id)}" data-s="OPEN"`));
-      const overdue = k.status !== 'COMPLETE' && k.dueAt && String(k.dueAt).slice(0, 10) < today;
-      rows.push(`<tr>
-        <td class="al-wrap"><strong>${ae(k.task)}</strong>${k.dependsOn ? `<span class="v28-sub">After: ${ae(k.dependsOn.task)}${blocked ? ' (not done yet)' : ''}</span>` : ''}</td>
-        <td>${ae(AL.jeWho(k.owner))}${mine ? '<span class="v28-sub">You</span>' : ''}</td>
-        <td>${k.dueAt ? `${ae(AL.date(k.dueAt))}${overdue ? '<span class="v28-sub al-bad">Overdue</span>' : ''}` : '—'}</td>
-        <td>${AL.status(st[0], st[1])}</td>
-        <td>${k.completedAt ? `${ae(AL.jeWho(k.completedBy))}<span class="v28-sub">${ae(AL.dateTime(k.completedAt))}</span>` : '—'}</td>
-        <td class="al-actions">${acts.join('')}</td>
-      </tr>`);
-    });
+  let lastWs = null;
+  pageTasks.forEach((k) => {
+    // A workstream's heading is repeated on every page one of its tasks falls on, so a group split across pages is
+    // never left headless; its count always describes the whole workstream, not the rows on show.
+    if (k.workstream !== lastWs) {
+      const list = tasks.filter((x) => x.workstream === k.workstream);
+      rows.push(`<tr class="al-group"><td colspan="6"><strong>${ae(k.workstream || '—')}</strong> <span class="v28-sub" style="display:inline">${list.filter((x) => x.status === 'COMPLETE').length} of ${list.length} complete</span></td></tr>`);
+      lastWs = k.workstream;
+    }
+    const st = AL.taskStatus[k.status] || [k.status, 'info'];
+    const mine = k.ownerId && k.ownerId === me;
+    const due = AL.closeDue(k.dueAt, k.status, today);
+    const blocked = k.dependsOn && k.dependsOn.status !== 'COMPLETE';
+    // One 'Open' affordance, as in the Approval Queue. Two or more inline buttons per row are folded into a ⋯ kebab by
+    // the runtime's shared action condenser, which hid Start / Complete / Reopen behind it; they now live on the task
+    // dialog, where they stay visible and describe the task they act on.
+    rows.push(`<tr data-al="close-task-detail" data-id="${ae(k.id)}" tabindex="0" role="button" aria-label="Open details for ${ae(k.task)}">
+      <td class="al-wrap"><strong>${ae(k.task)}</strong>${k.dependsOn ? `<span class="v28-sub">After ${ae(k.dependsOn.task)} · ${blocked ? 'not done yet' : 'done'}</span>` : ''}</td>
+      <td>${ae(k.owner ? AL.jeWho(k.owner) : 'Unassigned')}${mine ? '<span class="v28-sub">You</span>' : ''}</td>
+      <td>${due ? `${ae(due.text)}<span class="v28-sub${due.bad ? ' al-bad' : ''}">${ae(due.sub)}</span>` : '<span class="v28-sub">Not set</span>'}</td>
+      <td>${AL.status(st[0], st[1])}</td>
+      <td>${k.completedAt ? `${ae(AL.jeWho(k.completedBy))}<span class="v28-sub">${ae(AL.dateTime(k.completedAt))}</span>` : '—'}</td>
+      <td class="al-actions">${AL.btn('Open', 'close-task-detail', 'small', `data-id="${ae(k.id)}"`)}</td>
+    </tr>`);
   });
-  const checklist = AL.panel('Close checklist', locked ? 'The month is locked; reopen it to change the checklist.' : '', tasks.length ? AL.table(['Task', 'Owner', 'Due', 'Status', 'Completed', ''], rows.join(''), '980px') : AL.empty(canManage ? 'No checklist for this month yet.' : 'No checklist for this month yet; the period manager sets it up.'));
+  const pager = totalPages > 1 ? `<div class="apq-pagination"><span>Showing ${start + 1}\u2013${Math.min(start + pageSize, shown.length)} of ${shown.length} ${shown.length === 1 ? 'task' : 'tasks'}</span><div>${AL.btn('Previous', 'close-page', 'small', `data-dir="-1"${AL.ui.close.page <= 1 ? ' disabled' : ''}`)}<span>Page ${AL.ui.close.page} of ${totalPages}</span>${AL.btn('Next', 'close-page', 'small', `data-dir="1"${AL.ui.close.page >= totalPages ? ' disabled' : ''}`)}</div></div>` : '';
+  const chips = tasks.length ? `<div class="v28-tabbar">${AL.CLOSE_FILTERS.map(([id, label]) => `<button class="v28-tab ${f === id ? 'active' : ''}" data-al="close-filter" data-f="${ae(id)}">${ae(label)} (${counts[id]})</button>`).join('')}</div>` : '';
+  const checklistBody = tasks.length
+    ? `${chips}${shown.length ? `<div class="al-close-table">${AL.table(['Task', 'Owner', 'Due', 'Status', 'Completed', ''], rows.join(''), '1000px')}</div>${pager}` : AL.empty('No task in this month matches this filter.')}`
+    : AL.empty(locked
+      // the Add buttons are hidden while the month is locked, so the empty state must not point at controls that are absent
+      ? 'No checklist for this month yet. Reopen the month before tasks can be added to it.'
+      : canManage ? 'No checklist for this month yet. Add the standard month-end list, or a task of your own.' : 'No checklist for this month yet; the period manager sets it up.');
+  // Say what the month still needs before it can be locked, in the panel's own caption, rather than only refusing the
+  // Lock button once it has been clicked (ACC-PER-07).
+  const checklistSub = locked
+    ? 'The month is locked; reopen it to change the checklist.'
+    : [t.total ? `${t.complete} of ${t.total} complete (${pct}%)` : 'No tasks yet',
+      counts.OVERDUE ? `${AL.plural(counts.OVERDUE, 'task')} overdue` : '',
+      t.total && t.complete < t.total ? `${AL.plural(t.total - t.complete, 'task')} still open — ${canOverride ? 'you hold the override, so the month can still be locked and that is recorded' : 'the month cannot be locked until they are done'}` : ''].filter(Boolean).join(' · ');
+  const checklist = AL.panel('Close checklist', checklistSub, checklistBody,
+    canManage && !locked ? `${AL.closeActionButton('Add standard checklist', 'close-standard', AL.CLOSE_ACTION_ICONS.checklist)}${AL.closeActionButton('Add task', 'close-add', AL.CLOSE_ACTION_ICONS.add)}` : '');
 
-  // lock state by module, and what happened to it
-  const mods = Object.keys(AL.MODULE_NAMES).map((m) => { const l = (period.moduleLocks || []).find((x) => x.moduleCode === m); const s = l ? l.lockStatus : 'OPEN'; return `<div class="v28-list-item"><div><strong>${ae(AL.MODULE_NAMES[m])}</strong><span>${ae(l && l.reason ? l.reason : '')}</span></div>${AL.status(s === 'OPEN' ? 'Open' : s === 'CLOSED' ? 'Closed' : 'Locked', s === 'OPEN' ? 'ok' : 'info')}</div>`; }).join('');
-  const hist = audit.length ? AL.table(['When', 'What', 'By', 'Reason'], audit.map((a) => `<tr><td>${ae(AL.dateTime(a.createdAt))}</td><td>${ae(a.actionType === 'ATTEMPT_REJECTED' ? `Posting refused (${(a.newValue && a.newValue.action) || a.moduleCode})` : `${AL.MODULE_NAMES[a.moduleCode] || a.moduleCode}: ${(a.oldValue && a.oldValue.lockStatus) || 'Open'} → ${(a.newValue && a.newValue.lockStatus) || ''}`)}</td><td>${ae(AL.jeWho(a.performedBy))}</td><td class="al-wrap">${ae(a.reason || '')}</td></tr>`).join(''), '640px') : AL.empty('No lock changes for this month.');
-  const side = `<div class="v28-grid two"><div>${AL.panel('Locks for the month', '', `<div class="al-listcol">${mods}</div>`)}</div><div>${AL.panel('Lock history', '', hist)}</div></div>`;
-  return `<div class="v28-page">${head}${kpis}${checklist}${side}</div>`;
+  // lock state by module, and what happened to it. The close governs the four ledgers it actually locks; showing the
+  // other master-data modules here was three permanently-Open rows that had nothing to do with closing the month.
+  const mods = AL.CLOSE_MODULES.map((m) => { const l = (period.moduleLocks || []).find((x) => x.moduleCode === m); const s = l ? l.lockStatus : 'OPEN'; return `<div class="v28-list-item"><div><strong>${ae(AL.MODULE_NAMES[m] || m)}</strong><span>${ae((l && l.reason) || (s === 'OPEN' ? 'Posting into the month is allowed' : 'Posting into the month is refused'))}</span></div>${AL.status(s === 'OPEN' ? 'Open' : s === 'CLOSED' ? 'Closed' : 'Locked', s === 'OPEN' ? 'ok' : 'info')}</div>`; }).join('');
+  // Each change as one stacked record, not a table row: this column is 382px and the five-column table needed 760px, so
+  // it was clipped to "…S → OPEN" behind a horizontal scrollbar that cut words mid-token. The month is not repeated per
+  // row either — the panel's own caption names it and the audit is already filtered to it.
+  const lockWord = AL.closeLockWord;
+  const hist = audit.length ? `<div class="al-close-hist">${audit.map((a) => {
+    const what = a.actionType === 'ATTEMPT_REJECTED' ? `Posting refused (${(a.newValue && a.newValue.action) || a.moduleCode})` : `${AL.MODULE_NAMES[a.moduleCode] || a.moduleCode}: ${lockWord((a.oldValue && a.oldValue.lockStatus) || 'OPEN')} → ${lockWord(a.newValue && a.newValue.lockStatus)}`;
+    return `<div class="al-close-hist-row"><strong>${ae(what)}</strong><span>${ae(AL.dateTime(a.createdAt))} · ${ae(AL.jeWho(a.performedBy))}</span>${a.reason ? `<span class="al-hist-reason">${ae(a.reason)}</span>` : '<span class="al-hist-reason">No reason recorded</span>'}</div>`;
+  }).join('')}</div>` : AL.empty('No lock changes for this month.');
+  const side = `<div class="v28-grid two"><div>${AL.panel('Locks for the month', 'General ledger, receivables, payables and bank', `<div class="al-listcol al-close-locks">${mods}</div>`)}</div><div>${AL.panel('Lock history', `Changes for ${period.name}`, hist)}</div></div>`;
+  return `<div class="v28-page al-period-close">${head}${kpis}${checklist}${side}</div>`;
 });
 AL.wire.close = () => {
   const sel = document.querySelector('[data-close-period]');
-  if (sel && !sel.dataset.wired) { sel.dataset.wired = '1'; sel.addEventListener('change', () => { AL.ui.close.period = sel.value; AL.redraw(); }); }
+  if (sel && !sel.dataset.wired) { sel.dataset.wired = '1'; sel.addEventListener('change', () => { AL.ui.close.period = sel.value; AL.ui.close.page = 1; AL.redraw(); }); }
 };
 
-AL.actions['close-task'] = (el) => AL.busy(el, async () => {
+// The task's status is moved from the dialog it is opened in, which closes first: the dialog described the task as it
+// was, and the reload repaints the row behind it.
+// A fiscal year is the company's accounting calendar: its dates become one OPEN period per month, which Period Close then
+// locks and reopens. The server refuses overlapping years and dates that are not whole months.
+AL.actions['close-year-new'] = () => {
+  const y = new Date().getFullYear();
+  AL.form({ title: 'Set up fiscal year', sub: 'Each month in the year becomes an open period that can be locked from this page.', submitLabel: 'Create fiscal year', doneTitle: 'Fiscal year created', fields: [
+    { k: 'name', label: 'Fiscal year name', required: true, wide: true },
+    { k: 'startDate', label: 'Year start', type: 'date', required: true, hint: 'The first day of a month.' },
+    { k: 'endDate', label: 'Year end', type: 'date', required: true, hint: 'The last day of a month, at most 12 months after the start.' },
+  ], initial: { name: `FY ${y}`, startDate: `${y}-01-01`, endDate: `${y}-12-31` },
+  validate: (v) => !String(v.name || '').trim() ? 'Enter a name for the fiscal year.' : !v.startDate || !v.endDate ? 'Enter the start and end dates of the year.' : v.endDate <= v.startDate ? 'The year must end after it starts.' : '',
+  onSubmit: async (v) => { await AL.post('/accounting/fiscal-calendar/years', { name: String(v.name).trim(), startDate: v.startDate, endDate: v.endDate }); return `${String(v.name).trim()} was created with its monthly periods.`; },
+  after: () => AL.closeReload() });
+};
+AL.actions['close-task'] = (el) => { AL.close(); return AL.busy(el, async () => {
   await AL.patch(`/accounting/close-tasks/tasks/${encodeURIComponent(el.dataset.id)}`, { status: el.dataset.s });
   AL.closeReload();
-}, [el.dataset.s === 'COMPLETE' ? 'Task complete' : el.dataset.s === 'OPEN' ? 'Task reopened' : 'Task started', '']);
+}, [el.dataset.s === 'COMPLETE' ? 'Task complete' : el.dataset.s === 'OPEN' ? 'Task reopened' : 'Task started', '']); };
+AL.actions['close-filter'] = (el) => { AL.ui.close.filter = el.dataset.f; AL.ui.close.page = 1; AL.redraw(); };
+AL.actions['close-page'] = (el) => { AL.ui.close.page = Math.max(1, AL.ui.close.page + Number(el.dataset.dir || 0)); AL.redraw(); };
+/** What the month's export carries: the checklist as filtered on screen (with owners, due dates and completion), the six
+ *  headline figures, then the module locks and the lock history — everything the page shows for this month. */
+AL.closeExportSpec = () => {
+  const period = AL.closePeriods((AL.cache.calendar || {}).data || {}).find((p) => p.id === AL.ui.close.period) || { name: 'Period' };
+  const data = (AL.cache[`close:${AL.ui.close.period}`] || {}).data || {};
+  const tasks = data.tasks || [];
+  const ready = data.ready || {};
+  const audit = data.audit || [];
+  const today = AL.stiToday();
+  const locked = AL.glLock(period) !== 'OPEN';
+  const rows = AL.closeFiltered(tasks, AL.me().id, today).map((k) => {
+    const due = AL.closeDue(k.dueAt, k.status, today);
+    const st = AL.taskStatus[k.status] || [k.status || '—'];
+    return [
+      k.workstream || '—',
+      k.task || '',
+      k.owner ? AL.jeWho(k.owner) : 'Unassigned',
+      due ? `${due.text} · ${due.sub}` : 'Not set',
+      st[0],
+      k.completedAt ? `${AL.jeWho(k.completedBy)} · ${AL.dateTime(k.completedAt)}` : '—',
+    ];
+  });
+  const locks = AL.CLOSE_MODULES.map((m) => {
+    const l = (period.moduleLocks || []).find((x) => x.moduleCode === m);
+    const s = l ? l.lockStatus : 'OPEN';
+    return [AL.MODULE_NAMES[m] || m, AL.closeLockWord(s) || s, (l && l.reason) || (s === 'OPEN' ? 'Posting into the month is allowed' : 'Posting into the month is refused')];
+  });
+  const history = audit.map((a) => [
+    AL.dateTime(a.createdAt),
+    a.actionType === 'ATTEMPT_REJECTED' ? `Posting refused (${(a.newValue && a.newValue.action) || a.moduleCode})` : `${AL.MODULE_NAMES[a.moduleCode] || a.moduleCode}: ${AL.closeLockWord((a.oldValue && a.oldValue.lockStatus) || 'OPEN')} → ${AL.closeLockWord(a.newValue && a.newValue.lockStatus)}`,
+    [a.reason || 'No reason recorded', a.performedBy ? AL.jeWho(a.performedBy) : ''].filter(Boolean).join(' · '),
+  ]);
+  const filterLabel = (AL.CLOSE_FILTERS.find(([id]) => id === AL.ui.close.filter) || [])[1];
+  return {
+    title: 'Period Close',
+    subtitle: `${period.name}: ${locked ? 'locked; nothing can be posted into it' : 'open for posting'}.`,
+    meta: AL.closeKpis(ready, locked).map((k) => [k[0], k[1]]),
+    columns: ['Workstream', 'Task', 'Owner', 'Due', 'Status', 'Completed'],
+    rows,
+    extra: [
+      { title: 'Locks for the month', columns: ['Module', 'Status', 'Detail'], rows: locks },
+      { title: 'Lock history', columns: ['When', 'What', 'Detail'], rows: history },
+    ],
+    note: AL.ui.close.filter === 'ALL' ? '' : `Checklist filtered to ${filterLabel || AL.ui.close.filter}; “All” exports every task in the month.`,
+    landscape: true,
+    filename: `period-close-${String(period.name || '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`,
+  };
+};
+AL.actions['close-export'] = (el) => AL.exportRun(el, AL.closeExportSpec(), 'checklist tasks');
+AL.actions['close-task-detail'] = async (el) => {
+  const data = (AL.cache[`close:${AL.ui.close.period}`] || {}).data || {};
+  const task = (data.tasks || []).find((item) => item.id === el.dataset.id);
+  if (!task) return;
+  const period = AL.closePeriods((AL.cache.calendar || {}).data || {}).find((p) => p.id === AL.ui.close.period) || { name: 'this month' };
+  const locked = AL.glLock(period) !== 'OPEN';
+  const today = AL.stiToday();
+  const canAssign = AL.can('accounting.period_lock.manage');
+  const mine = task.ownerId && task.ownerId === AL.me().id;
+  const st = AL.taskStatus[task.status] || [task.status, 'info'];
+  const blocked = task.dependsOn && task.dependsOn.status !== 'COMPLETE';
+  const due = AL.closeDue(task.dueAt, task.status, today);
+  // an owner moves their own task along; anything else, and reopening a finished one, is the period manager's — the
+  // same rule the server applies, so the dialog never offers a button that would come back refused.
+  const may = canAssign || (mine && task.status !== 'COMPLETE');
+  // The dialog must not wait on the staff fetch — it opens at once showing the current owner, and the full finance pool
+  // drops into the select as soon as the list lands (and is cached for every dialog opened after it).
+  const poolP = canAssign ? AL.ownerPool() : Promise.resolve([]);
+  const staff = { list: [] };
+  const initialOwner = task.owner || null;
+  // What the task already is. The two things a manager can change — who owns it and when it is due — are the editable
+  // fields below, so they are not also repeated here as read-only tiles.
+  const facts = [
+    ['Workstream', task.workstream || '—', 'Groups the checklist'],
+    ['Status', AL.status(st[0], st[1]), blocked ? 'Waiting on its dependency' : ''],
+    ['Dependency', task.dependsOn ? task.dependsOn.task : 'None', task.dependsOn ? (blocked ? 'Not complete yet' : 'Complete') : 'Nothing blocks this task'],
+    ['Completed by', task.completedBy ? AL.jeWho(task.completedBy) : '—', task.completedAt ? AL.dateTime(task.completedAt) : 'Not completed'],
+  ];
+  // Someone without the planning key is offered no fields at all, so the plan must show as facts rather than disappear.
+  if (!canAssign) facts.unshift(['Assigned to', task.owner ? AL.ownerLabel(task.owner) : 'Unassigned', mine ? 'That is you' : ''], ['Due', due ? `${due.text} · ${due.sub}` : 'Not set', '']);
+  const acts = [];
+  if (!locked && may && task.status === 'OPEN') acts.push(AL.btn('Start', 'close-task', 'small', `data-id="${ae(task.id)}" data-s="IN_PROGRESS"`));
+  if (!locked && may && task.status !== 'COMPLETE') acts.push(AL.btn('Complete', 'close-task', 'small primary', `data-id="${ae(task.id)}" data-s="COMPLETE"${blocked ? ' disabled title="Waiting on its dependency"' : ''}`));
+  if (!locked && canAssign && task.status === 'COMPLETE') acts.push(AL.btn('Reopen', 'close-task', 'small', `data-id="${ae(task.id)}" data-s="OPEN"`));
+  const extra = `<div class="al-wide al-plan-extra">${AL.statusRows(facts)}${acts.length ? `<div class="al-detail-actions">${acts.join('')}</div>` : (locked ? '<p class="v28-sub al-detail-actions">The month is locked; reopen it before moving this task.</p>' : '')}</div>`;
+  const fields = canAssign ? [
+    // one dropdown does the whole job: options are "name · email" so repeats among the seeded accounts stay
+    // distinguishable, alphabet sections make 400 people scannable, and the browser's own type-ahead jumps to a name
+    // typed with the list open — no separate search box, which was the same control asking for input twice
+    { k: 'ownerId', label: 'Assigned to', type: 'select', cols: 2, options: (initialOwner ? [initialOwner] : []).map((user) => ({ value: user.id, label: AL.ownerLabel(user) })), blankLabel: 'Unassigned', hint: 'Loading the people who can own a close task…' },
+    { k: 'dueAt', label: 'Due date', type: 'date', hint: due ? `The checklist reads "${due.text} · ${due.sub}". Leave empty for no due date.` : 'Leave empty for no due date. The standard checklist is due on the fifth working day after month end.' },
+  ] : [];
+  AL.form({ title: task.task, sub: `${period.name} · ${task.workstream || 'Close task'}`, wide: true, viewOnly: !canAssign, submitLabel: canAssign ? 'Save plan' : 'Close', fields, initial: { ownerId: task.ownerId || '', dueAt: task.dueAt ? String(task.dueAt).slice(0, 10) : '' }, extra, onSubmit: async (values) => {
+    if (!canAssign) return false;
+    const owner = staff.list.find((user) => user.id === values.ownerId) || (task.owner && task.owner.id === values.ownerId ? task.owner : null);
+    await AL.patch(`/accounting/close-tasks/tasks/${encodeURIComponent(task.id)}/details`, { ownerId: values.ownerId || null, dueAt: values.dueAt || null });
+    AL.closeReload();
+    return `${owner ? `Assigned to ${AL.jeWho(owner)}` : 'Unassigned'} · ${values.dueAt ? `due ${AL.closeDay(`${values.dueAt}T00:00:00.000Z`)}` : 'no due date'}.`;
+  } });
+  if (canAssign) {
+    const form = document.getElementById('alForm');
+    const note = form.elements.ownerId.closest('.v28-field').querySelector('small');
+    poolP.then((pool) => { staff.list = pool; AL.fillOwners(form, pool, initialOwner); },
+      // the due date stays editable even when the people list cannot be reached
+      () => { if (note) note.textContent = 'The people list could not be loaded — reload the page to try again. The owner already set and the due date can still be saved.'; });
+  }
+};
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Enter' && event.key !== ' ') return;
+  const row = event.target && event.target.closest && event.target.closest('tr[data-al="close-task-detail"]');
+  if (!row || event.target.closest('button, a, input, select, textarea')) return;
+  event.preventDefault();
+  AL.actions['close-task-detail'](row);
+});
 AL.actions['close-standard'] = (el) => AL.busy(el, async () => {
   const r = await AL.post(`/accounting/close-tasks/periods/${encodeURIComponent(AL.ui.close.period)}/tasks/standard`, {});
   AL.closeReload();
   return r;
 }, ['Checklist added', (r) => `${AL.plural((r && r.added) || 0, 'task')} added, due on the fifth working day after month end.`]);
 AL.actions['close-add'] = (el) => AL.busy(el, async () => {
-  const [users, tasks] = await Promise.all([AL.get('/users?limit=500').catch(() => []), Promise.resolve((AL.cache[`close:${AL.ui.close.period}`] || {}).data)]);
-  // owners come from finance: the department, or a finance role
-  const staff = (Array.isArray(users) ? users : (users && (users.users || users.items)) || []).filter((u) => (u.status || 'ACTIVE') === 'ACTIVE' && (u.userDepartment === 'Finance' || /^(CFO|FIN_|ACCOUNTANT|PAYROLL|INT_AUDIT)/.test(u.roleCode || '')));
+  const tasks = (AL.cache[`close:${AL.ui.close.period}`] || {}).data;
   const list = (tasks && tasks.tasks) || [];
   const ws = [...new Set(['Cash & bank', 'Payables', 'Receivables', 'Payroll', 'Fixed assets', 'Short-term investments', 'Tax', 'Financial statements', ...list.map((k) => k.workstream)])];
+  // as in the plan dialog, the form opens at once and the people list arrives behind it
+  const poolP = AL.ownerPool();
   AL.form({
     title: 'Add a close task', submitLabel: 'Add task', doneTitle: 'Task added',
     fields: [
       { k: 'workstream', label: 'Workstream', type: 'select', options: ws, required: true },
-      { k: 'task', label: 'Task', required: true, wide: true },
-      { k: 'ownerId', label: 'Owner', type: 'select', options: staff.map((u) => ({ value: u.id, label: `${[u.firstName, u.lastName].filter(Boolean).join(' ') || u.email}` })) },
-      { k: 'dueAt', label: 'Due', type: 'date' },
+      // two of three columns, so it shares its row with Workstream instead of dropping to a row of its own and
+      // leaving two thirds of the row empty
+      { k: 'task', label: 'Task', required: true, cols: 2 },
+      { k: 'ownerId', label: 'Owner', type: 'select', cols: 2, options: [], blankLabel: 'Unassigned', hint: 'Loading the people who can own a close task…' },
+      { k: 'dueAt', label: 'Due', type: 'date', hint: 'The day the task is expected done; leave empty for none.' },
       { k: 'dependsOnId', label: 'After (dependency)', type: 'select', options: list.map((k) => ({ value: k.id, label: k.task })), wide: true },
     ],
     onSubmit: async (v) => { await AL.post(`/accounting/close-tasks/periods/${encodeURIComponent(AL.ui.close.period)}/tasks`, { workstream: v.workstream, task: v.task, ownerId: v.ownerId || null, dueAt: v.dueAt || null, dependsOnId: v.dependsOnId || null }); return v.task; },
     after: () => AL.closeReload(),
   });
+  const form = document.getElementById('alForm');
+  const note = form.elements.ownerId.closest('.v28-field').querySelector('small');
+  poolP.then((pool) => AL.fillOwners(form, pool, null),
+    () => { if (note) note.textContent = 'The people list could not be loaded — reload the page to try again. The task can still be added unassigned.'; });
 });
 AL.closeCommit = async (status, reason) => {
   const pid = AL.ui.close.period;
@@ -6038,7 +7029,12 @@ AL.actions['close-lock'] = () => {
   const d = (AL.cache[`close:${AL.ui.close.period}`] || {}).data || {};
   const r = d.ready || {}; const t = r.tasks || {};
   const notes = [];
-  if (t.total && t.complete < t.total) notes.push(`${t.total - t.complete} checklist task(s) are still open: the lock is refused until they are complete.`);
+  const canOverride = AL.can('accounting.period_lock.override');
+  if (t.total && t.complete < t.total) {
+    notes.push(canOverride
+      ? `${t.total - t.complete} checklist task(s) are still open. You hold the lock override, so the month can be locked anyway and the override is recorded with it.`
+      : `${t.total - t.complete} checklist task(s) are still open: the lock is refused until they are complete.`);
+  }
   if (r.draftJournals) notes.push(`${AL.plural(r.draftJournals, 'draft journal')} dated in the month can no longer be posted once it is locked.`);
   if (r.unreconciledBankLines) notes.push(`${AL.plural(r.unreconciledBankLines, 'bank line')} in the month are not reconciled.`);
   AL.confirm({
@@ -6083,6 +7079,7 @@ AL.jeCounts = () => AL.res('je-counts', async () => {
 });
 AL.jeStatus = { PENDING: ['Draft', 'warn'], POSTED: ['Posted', 'ok'], VOID: ['Voided', 'bad'] };
 AL.jeWho = (u) => (u ? [u.firstName, u.lastName].filter(Boolean).join(' ') || u.email : '—');
+AL.jeRef = (j) => { const r = String((j && j.referenceNumber) || ''); const m = /^(COGS|STK)-c[a-z0-9]{20,}$/i.exec(r); if (!m) return r; const n = Number(j.auditTrailSequenceNumber); return Number.isInteger(n) && n > 0 ? m[1].toUpperCase() + '-' + String(n).padStart(6, '0') : (m[1].toUpperCase() === 'COGS' ? 'COGS entry' : 'Stock movement'); };
 AL.jeTotals = (lines) => (lines || []).reduce((t, l) => ({ dr: t.dr + Number(l.debitAmount || 0), cr: t.cr + Number(l.creditAmount || 0) }), { dr: 0, cr: 0 });
 AL.jeReload = () => { Object.keys(AL.cache).filter((k) => k.startsWith('je')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
 
@@ -6116,7 +7113,7 @@ AL.page('journals', () => {
       const accts = (j.journalEntryLines || []).map((l) => l.chartOfAccount && l.chartOfAccount.accountNo).filter(Boolean);
       return `<tr>
         <td>${ae(AL.date(j.transactionDate))}</td>
-        <td><strong>${ae(j.referenceNumber)}</strong><span class="v28-sub">#${ae(j.auditTrailSequenceNumber || '—')}</span></td>
+        <td><strong>${ae(AL.jeRef(j))}</strong><span class="v28-sub">#${ae(j.auditTrailSequenceNumber || '—')}</span></td>
         <td class="al-wrap">${ae(j.description)}<span class="v28-sub">${ae([...new Set(accts)].slice(0, 4).join(', '))}</span></td>
         <td>${ae(AL.jeWho(j.createdBy))}${own ? '<span class="v28-sub">You</span>' : ''}</td>
         <td>${ae(AL.money(j.totalAmount, code))}</td>
@@ -6280,7 +7277,11 @@ AL.stiLoad = () => AL.res('sti', async () => {
   ]);
   return { dash: dash || {}, list: Array.isArray(list) ? list : [], settings: settings || {}, today };
 });
-AL.ui.sti = AL.ui.sti || { tab: 'ACTIVE' };
+AL.ui.sti = AL.ui.sti || { tab: 'ALL', page: 1 };
+AL.stiPageSize = 10;
+// Sidebar shows only the server-owned pending-work count, never a stale sample total.
+AL.suppressFallbackNavCount = AL.suppressFallbackNavCount || new Set();
+AL.suppressFallbackNavCount.add('investments');
 AL.stiCompounding = { SIMPLE: 'Simple', COMPOUND_DAILY: 'Compound daily', COMPOUND_MONTHLY: 'Compound monthly' };
 AL.stiDayCount = { ACTUAL_365: 'Actual/365', ACTUAL_360: 'Actual/360', THIRTY_360: '30/360' };
 AL.stiStatus = { ACTIVE: ['Active', 'ok'], SETTLED: ['Settled', 'info'], VOIDED: ['Voided', 'bad'] };
@@ -6293,25 +7294,34 @@ AL.page('investments', () => {
   const e = AL.stiLoad();
   AL.meLoad();
   const canPlace = AL.can('accounting.treasury.manage');
+  const canRequest = AL.can('accounting.treasury.create');
   const canApprove = AL.can('accounting.treasury.approve');
   const g = AL.gate(e, { key: 'sti', errorTitle: 'Short-term investments could not be loaded' });
   if (g) return `<div class="v28-page">${AL.head('Treasury and liquidity', 'Short-Term Investments', '')}${g}</div>`;
-  const { dash, list, settings, today } = e.data;
+  AL.deepLinkOnce('instrument', (id) => AL.actions['sti-open']({ dataset: { id }, classList: { add() {}, remove() {} }, disabled: false }));
+  const payload = e.data && typeof e.data === 'object' ? e.data : {};
+  const dash = payload.dash && typeof payload.dash === 'object' ? payload.dash : {};
+  const list = Array.isArray(payload.list) ? payload.list.filter((x) => x && typeof x === 'object') : [];
+  const settings = payload.settings && typeof payload.settings === 'object' ? payload.settings : {};
+  const today = payload.today || AL.stiToday();
   const cur = dash.reportingCurrency || 'USD';
   const pf = dash.portfolio || {};
-  const alerts = dash.alerts || [];
+  const alerts = Array.isArray(dash.alerts) ? dash.alerts.filter((a) => a && typeof a === 'object') : [];
   const pendingAccruals = alerts.filter((a) => a.type === 'PENDING_APPROVAL');
-  const placements = dash.pendingPlacements || [];
+  const placements = Array.isArray(dash.pendingPlacements) ? dash.pendingPlacements.filter((p) => p && typeof p === 'object') : [];
   const settlements = alerts.filter((a) => a.type === 'PENDING_SETTLEMENT');
   const active = list.filter((x) => x.status === 'ACTIVE');
-  const byId = new Map((dash.instruments || []).map((x) => [x.instrumentId, x]));
+  const dashboardInstruments = Array.isArray(dash.instruments) ? dash.instruments.filter((x) => x && typeof x === 'object') : [];
+  const byId = new Map(dashboardInstruments.filter((x) => x.instrumentId).map((x) => [x.instrumentId, x]));
   const draftMode = settings.postingMode !== 'APPROVED';
 
   const actions = [
-    canPlace ? AL.btn('New investment', 'sti-new', 'primary') : '',
+    canRequest ? AL.btn('Request investment', 'sti-new', 'primary') : '',
+    canRequest ? AL.btn('Import requests', 'sti-import-open') : '',
     canPlace && active.length ? AL.btn('Accrue to today', 'sti-accrue') : '',
     canApprove && pendingAccruals.length ? AL.btn(`Approve ${AL.plural(pendingAccruals.length, 'interest journal')}`, 'sti-approve-all') : '',
     canApprove ? AL.btn('Posting mode', 'sti-settings') : '',
+    AL.exportBtns('sti-export'),
   ].join('');
   const head = AL.head('Treasury and liquidity', 'Short-Term Investments',
     `Valued in ${cur} as of ${AL.date(today)}. ${draftMode ? 'Daily interest journals are drafts until an approver posts them.' : 'Daily interest journals post straight to the ledger.'}`, actions);
@@ -6335,13 +7345,13 @@ AL.page('investments', () => {
   pendingBy.forEach((v, id) => attention.push([AL.status('Draft interest', 'warn'), v.name, `${AL.plural(v.n, 'daily interest journal')} waiting to be posted.${canApprove ? '' : ' An approver posts them.'}`, canApprove ? AL.btn('Approve', 'sti-approve', 'small', `data-id="${ae(id)}"`) : '']));
   settlements.forEach((a) => attention.push([AL.status('Draft settlement', 'warn'), a.instrumentName, `Settled ${AL.date(a.triggeredAt)}. The settlement journal is a draft, so the cash is not in the bank ledger until an approver posts it.`, AL.btn('Journal entries', 'sti-journals', 'small')]));
   placements.forEach((p) => attention.push([AL.status('With the CFO', 'warn'), p.name, `${AL.money(p.principal, p.currencyCode || '')} placement requested by ${p.requestedBy || 'a preparer'} on ${AL.date(p.requestedAt)}; it is booked when the CFO approves it.`, AL.btn('Approval queue', 'sti-queue', 'small')]));
-  alerts.filter((a) => a.type === 'RATE_CHANGE').forEach((a) => attention.push([AL.status('Rate changed', 'info'), a.instrumentName, a.message.replace('APY schedule updated', 'New rate')]));
+  alerts.filter((a) => a.type === 'RATE_CHANGE').forEach((a) => attention.push([AL.status('Rate changed', 'info'), a.instrumentName || 'Investment', String(a.message || 'APY schedule updated').replace('APY schedule updated', 'New rate')]));
   const attentionPanel = attention.length
     ? AL.panel('Needs attention', '', AL.table(['', 'Investment', 'Detail', ''], attention.map((r) => `<tr><td>${r[0]}</td><td><strong>${ae(r[1] || '')}</strong></td><td class="al-wrap">${ae(r[2])}</td><td class="al-actions">${r[3] || ''}</td></tr>`).join(''), '760px'))
     : '';
 
   // interest earned per day this month, in the reporting currency
-  const days = dash.dailyYieldInMonth || [];
+  const days = Array.isArray(dash.dailyYieldInMonth) ? dash.dailyYieldInMonth.filter((d) => d && typeof d === 'object') : [];
   const peak = Math.max(0, ...days.map((d) => Math.abs(Number(d.amountSum) || 0)));
   const bars = peak > 0
     ? `<div class="al-bars" role="img" aria-label="Interest earned per day this month">${days.map((d) => { const v = Number(d.amountSum) || 0; const h = Math.max(2, Math.round((Math.abs(v) / peak) * 100)); return `<div class="al-bar${v < 0 ? ' neg' : ''}${v === 0 ? ' zero' : ''}" style="--h:${v === 0 ? 0 : h}%" title="${ae(AL.date(d.accrualDate))}: ${ae(AL.money(v, cur))}"></div>`; }).join('')}</div><div class="al-bars-axis"><span>${ae(AL.date(days[0] && days[0].accrualDate))}</span><span>${ae(AL.date(days[days.length - 1] && days[days.length - 1].accrualDate))}</span></div>`
@@ -6349,25 +7359,32 @@ AL.page('investments', () => {
   const yieldPanel = AL.panel('Interest earned this month', `Per day, in ${cur}. Peak day ${AL.money(peak, cur)}.`, bars);
 
   // cash coming back, by when the investment matures
-  const openEnded = (dash.instruments || []).filter((x) => !x.maturityDate).reduce((s, x) => s + (Number(x.carryingValueReporting) || 0), 0);
+  const openEnded = dashboardInstruments.filter((x) => !x.maturityDate).reduce((s, x) => s + (Number(x.carryingValueReporting) || 0), 0);
   const ladder = [['Within 30 days', mb.within30Days], ['31 to 60 days', mb.days31to60], ['61 to 90 days', mb.days61to90], ['Over 90 days', mb.over90Days], ['No maturity date', openEnded]];
   const ladderPanel = AL.panel('Liquidity forecast', `Expected value at maturity, in ${cur}.`, AL.table(['When it comes back', 'Expected cash'], ladder.map((r) => `<tr><td>${ae(r[0])}</td><td>${ae(AL.money(r[1], cur))}</td></tr>`).join(''), '360px'));
 
   // the register
   const tab = AL.ui.sti.tab;
-  const counts = { ACTIVE: 0, SETTLED: 0, VOIDED: 0 };
+  const counts = { ACTIVE: 0, SETTLED: 0, VOIDED: 0, PENDING_APPROVAL: placements.length };
   list.forEach((x) => { counts[x.status] = (counts[x.status] || 0) + 1; });
-  const tabs = `<div class="v28-tabbar">${[['ACTIVE', 'Active'], ['SETTLED', 'Settled'], ['VOIDED', 'Voided'], ['ALL', 'All']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="sti-tab" data-tab="${id}">${ae(label)} <span class="v28-sub" style="display:inline">${id === 'ALL' ? list.length : counts[id] || 0}</span></button>`).join('')}</div>`;
-  const shown = list.filter((x) => tab === 'ALL' || x.status === tab);
-  const rows = shown.map((x) => {
+  const pendingRows = placements.map((x) => ({ ...x, status: 'PENDING_APPROVAL', currency: { code: x.currencyCode || '' } }));
+  const registerRows = [...list, ...pendingRows].sort((a, b) => Date.parse(b.requestedAt || b.createdAt || '') - Date.parse(a.requestedAt || a.createdAt || ''));
+  const tabs = `<div class="v28-tabbar">${[['ALL', 'All'], ['ACTIVE', 'Active'], ['PENDING_APPROVAL', 'Pending approval'], ['SETTLED', 'Settled'], ['VOIDED', 'Voided']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="sti-tab" data-tab="${id}">${ae(label)} <span class="v28-sub" style="display:inline">${id === 'ALL' ? registerRows.length : counts[id] || 0}</span></button>`).join('')}</div>`;
+  const shown = tab === 'ALL' ? registerRows : registerRows.filter((x) => x.status === tab);
+  const pages = Math.max(1, Math.ceil(shown.length / AL.stiPageSize));
+  const page = Math.min(Math.max(1, Number(AL.ui.sti.page) || 1), pages);
+  AL.ui.sti.page = page;
+  const visible = shown.slice((page - 1) * AL.stiPageSize, page * AL.stiPageSize);
+  const rows = visible.map((x) => {
+    const isPending = x.status === 'PENDING_APPROVAL';
     const d = byId.get(x.id) || {};
     const accrued = x.latestAccrual && x.status === 'ACTIVE' ? Number(x.latestAccrual.runningAccruedBalance) : d.accruedInterest;
     const code = (x.currency && x.currency.code) || '';
     const dleft = AL.stiDays(x.maturityDate, today);
     const st = AL.stiStatus[x.status] || [x.status, 'info'];
-    const acts = [AL.btn('Open', 'sti-open', 'small', `data-id="${ae(x.id)}"`)];
+    const acts = isPending ? [AL.btn('Approval queue', 'sti-queue', 'small')] : [AL.btn('Open', 'sti-open', 'small', `data-id="${ae(x.id)}"`)];
     if (x.status === 'ACTIVE' && canPlace) acts.push(AL.btn('Change rate', 'sti-rate', 'small', `data-id="${ae(x.id)}"`), AL.btn('Liquidate', 'sti-liquidate', 'small', `data-id="${ae(x.id)}"`));
-    if (x.status !== 'VOIDED' && canApprove) acts.push(AL.btn('Void', 'sti-void', 'small danger', `data-id="${ae(x.id)}"`));
+    if (!isPending && x.status !== 'VOIDED' && canApprove) acts.push(AL.btn('Void', 'sti-void', 'small danger', `data-id="${ae(x.id)}"`));
     const maturity = x.status === 'SETTLED'
       ? `Settled ${ae(AL.date(x.liquidationDate))}<span class="v28-sub">${ae(AL.money(x.liquidationCashReceived, code))} received</span>`
       : x.maturityDate ? `${ae(AL.date(x.maturityDate))}<span class="v28-sub">${dleft < 0 ? `${-dleft} days past maturity` : dleft === 0 ? 'Matures today' : `in ${dleft} days`}</span>` : 'Open-ended';
@@ -6376,28 +7393,112 @@ AL.page('investments', () => {
       <td>${ae(x.broker || '—')}</td>
       <td>${ae(code)}</td>
       <td>${ae(AL.money(x.principal, code))}</td>
-      <td>${x.status === 'ACTIVE' ? ae(AL.stiPct(d.apyAsOf)) : '—'}</td>
+      <td>${x.status === 'ACTIVE' ? ae(AL.stiPct(d.apyAsOf)) : isPending ? ae(AL.stiPct(x.apyAsOf)) : '—'}</td>
       <td>${x.status === 'ACTIVE' ? ae(AL.money(accrued, code)) : '—'}</td>
       <td>${x.status === 'ACTIVE' ? `${ae(AL.money(d.carryingValue, code))}${code !== cur && d.carryingValueReporting != null ? `<span class="v28-sub">${ae(AL.money(d.carryingValueReporting, cur))}</span>` : ''}` : '—'}</td>
       <td>${maturity}</td>
-      <td>${AL.status(st[0], st[1])}${x.capitalErosion ? `<span class="v28-sub">Negative yield</span>` : ''}</td>
+      <td>${isPending ? `${AL.status('With the CFO', 'warn')}<span class="v28-sub">Awaiting approval; not yet booked</span>` : AL.status(st[0], st[1])}${x.capitalErosion ? `<span class="v28-sub">Negative yield</span>` : ''}</td>
       <td class="al-actions">${acts.join('')}</td>
     </tr>`;
   }).join('');
-  const register = AL.panel('Investment register', '', `${tabs}${shown.length ? AL.table(['Investment', 'Broker', 'Currency', 'Principal', 'Rate (APY)', 'Accrued interest', 'Carrying value', 'Maturity', 'Status', ''], rows, '1280px') : AL.empty(tab === 'ACTIVE' ? 'No active investments.' : 'None here.')}`);
+  const pager = `<div class="al-jobs-pager" role="navigation" aria-label="Investment pages"><span>Showing ${shown.length ? (page - 1) * AL.stiPageSize + 1 : 0}-${Math.min(page * AL.stiPageSize, shown.length)} of ${shown.length} investments</span><div><button type="button" class="v28-btn small" data-al="sti-page" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${page} of ${pages}</span><button type="button" class="v28-btn small" data-al="sti-page" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Next</button></div></div>`;
+  const register = AL.panel('Investment register', '', `${tabs}${shown.length ? AL.table(['Investment', 'Broker', 'Currency', 'Principal', 'Rate (APY)', 'Accrued interest', 'Carrying value', 'Maturity', 'Status', ''], rows, '1280px') : AL.empty(tab === 'ACTIVE' ? 'No active investments.' : tab === 'PENDING_APPROVAL' ? 'No placements are waiting for CFO approval.' : 'None here.')}${pager}`);
 
   // settled: what came back against what the books expected
-  const variance = (dash.settlementVariance || []).filter((v) => v.varianceInstrumentCcy != null && Math.abs(v.varianceInstrumentCcy) >= 0.01);
+  const variance = (Array.isArray(dash.settlementVariance) ? dash.settlementVariance : []).filter((v) => v && v.varianceInstrumentCcy != null && Number.isFinite(Number(v.varianceInstrumentCcy)) && Math.abs(Number(v.varianceInstrumentCcy)) >= 0.01);
   const variancePanel = variance.length
     ? AL.panel('Settlement differences', 'Cash received against principal plus accrued interest; the difference was posted to interest income.', AL.table(['Investment', 'Settled', 'Expected', 'Received', 'Difference'], variance.map((v) => `<tr><td><strong>${ae(v.instrumentName)}</strong></td><td>${ae(AL.date(v.settlementDate))}</td><td>${ae(AL.money(v.expectedSettledAmountInstrumentCcy))}</td><td>${ae(AL.money(v.actualSettledAmountInstrumentCcy))}</td><td>${ae(AL.money(v.varianceInstrumentCcy))}</td></tr>`).join(''), '720px'))
     : '';
 
-  return `<div class="v28-page">${head}${kpis}${attentionPanel}<div class="v28-grid two"><div>${yieldPanel}</div><div>${ladderPanel}</div></div>${register}${variancePanel}</div>`;
+  return `<div class="v28-page al-sti-page">${head}${kpis}${attentionPanel}<div class="v28-grid two"><div>${yieldPanel}</div><div>${ladderPanel}</div></div>${register}${variancePanel}</div>`;
 });
 
-AL.actions['sti-tab'] = (el) => { AL.ui.sti.tab = el.dataset.tab; AL.redraw(); };
+AL.actions['sti-tab'] = (el) => { AL.ui.sti.tab = el.dataset.tab; AL.ui.sti.page = 1; AL.redraw(); };
+AL.actions['sti-page'] = (el) => { AL.ui.sti.page = Number(el.dataset.page) || 1; AL.redraw(); };
 AL.actions['sti-queue'] = () => AL.go('approvals');
 AL.actions['sti-journals'] = () => AL.go('journals');
+
+AL.actions['sti-export'] = (el) => {
+  const e = AL.cache.sti && AL.cache.sti.data; if (!e) return;
+  const rows = Array.isArray(e.list) ? e.list.filter((x) => x && typeof x === 'object') : [];
+  const pending = Array.isArray(e.dash && e.dash.pendingPlacements) ? e.dash.pendingPlacements.filter((x) => x && typeof x === 'object') : [];
+  const dashboardInstruments = e.dash && Array.isArray(e.dash.instruments) ? e.dash.instruments.filter((x) => x && typeof x === 'object') : [];
+  const byId = new Map(dashboardInstruments.filter((x) => x.instrumentId).map((x) => [x.instrumentId, x]));
+  const spec = { title: 'Short-Term Investments', subtitle: `Investment register | ${e.dash.reportingCurrency || 'USD'} reporting currency`, filename: 'accounting-short-term-investments', landscape: true,
+    meta: [['Reporting currency', e.dash.reportingCurrency || 'USD'], ['As of', AL.date(e.today)], ['Investments', String(rows.length + pending.length)]],
+    columns: ['Investment', 'Category', 'Broker', 'Currency', 'Principal', 'APY', 'Accrued interest', 'Carrying value', 'Maturity', 'Status'],
+    rows: [
+      ...rows.map((x) => { const d = byId.get(x.id) || {}, code = x.currency && x.currency.code || ''; return [x.name, x.category || '', x.broker || '', code, AL.money(x.principal, code), AL.stiPct(d.apyAsOf), AL.money(x.latestAccrual ? x.latestAccrual.runningAccruedBalance : d.accruedInterest, code), AL.money(d.carryingValue, code), x.maturityDate ? AL.date(x.maturityDate) : 'Open-ended', (AL.stiStatus[x.status] || [x.status])[0]]; }),
+      ...pending.map((x) => [x.name || 'Investment placement', x.category || '', x.broker || '', x.currencyCode || '', AL.money(x.principal, x.currencyCode || ''), AL.stiPct(x.apyAsOf), 'Not booked', 'Not booked', x.maturityDate ? AL.date(x.maturityDate) : 'Open-ended', 'With the CFO']),
+    ],
+    note: 'Pending placements are included for approval tracking and are not included in portfolio value until approved and booked. Active portfolio value includes principal and accrued interest.' };
+  AL.exportRun(el, spec, 'investments');
+};
+AL.stiCsvParse = (text) => { const out = []; let row = [], cell = '', q = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (c === '"') q = false; else cell += c; } else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell.replace(/\r$/, '')); if (row.some((v) => v.trim())) out.push(row); row = []; cell = ''; } else cell += c; } row.push(cell.replace(/\r$/, '')); if (row.some((v) => v.trim())) out.push(row); if (!out.length) return []; const headers = out.shift().map((h) => h.trim().toLowerCase()); return out.map((r) => Object.fromEntries(headers.map((h, i) => [h, String(r[i] || '').trim()]))); };
+AL.stiHeaders = ['Name','Category','Broker','Principal','Currency','APY (%)','Interest method','Day count','Start date (YYYY-MM-DD)','Maturity date (YYYY-MM-DD)','Settlement bank','Principal asset account','Accrued interest account','Interest income account','Negative yield expense account','Unrealized FX account','Realized FX account'];
+AL.stiState = { rows: [], errors: [], file: '', validating: false };
+AL.actions['sti-template'] = () => { const example = ['Example 90-day deposit','Money Market','Example Bank','10000','USD','8.5','SIMPLE','ACTUAL_365',AL.stiToday(),'','Example Bank USD Operating','','','','','','']; const csv = [AL.stiHeaders, example].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'short-term-investments-import-template.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+AL.stiDrawImportStatus = () => { const n = document.getElementById('stiImportStatus'); if (!n) return; const s = AL.stiState; n.innerHTML = s.validating ? '<p class="v28-sub" role="status">Checking columns, duplicate placements, currencies, bank accounts and ledger mappings...</p>' : !s.file ? '<p class="v28-sub">Choose a CSV file. It will be validated automatically before import.</p>' : s.errors.length ? `<div class="al-state al-error"><strong>Fix these rows before importing</strong><ul>${s.errors.slice(0, 20).map((x) => `<li>${ae(x)}</li>`).join('')}</ul></div>` : `<p class="al-state al-success">${s.rows.length} rows checked. No duplicates found. Ready to import.</p>`; const b = document.querySelector('#alOverlay [data-al="form-submit"]'); if (b) b.disabled = s.validating || !s.file || !!s.errors.length || !s.rows.length; };
+AL.actions['sti-import-open'] = () => {
+  AL.stiState = { rows: [], errors: [], file: '', validating: false };
+  AL.form({ title: 'Import investment requests', sub: 'The CSV is validated automatically when selected. Each submitted row is queued for approval; no instrument is created until approved.', wide: true, submitLabel: 'Submit requests', fields: [],
+    extra: `<div class="al-wide"><button type="button" class="v28-btn small" data-al="sti-template">Download CSV template</button><label class="v28-field" style="margin-top:12px"><span>Investment CSV file</span><input id="stiImportFile" class="v28-input" type="file" accept=".csv,text/csv"></label><div id="stiImportStatus" role="status" aria-live="polite"></div><p class="v28-sub">Maximum 500 rows, 5 MB. Match currency, bank and account labels to the active system records. Normal CFO approval rules still apply.</p></div>`,
+    onSubmit: async () => {
+      const s = AL.stiState; if (!s.rows.length || s.errors.length) throw new Error('Select a valid CSV file first.');
+      const lk = await AL.stiLookups(), base = lk.currencies.find((x) => x.isDefault) || lk.currencies[0] || {};
+      const findAcct = (label) => lk.accounts.find((a) => `${a.accountNo} ${a.accountName}`.toLowerCase() === label.toLowerCase() || a.accountNo.toLowerCase() === label.toLowerCase());
+      let imported = 0, pending = 0; const errors = [];
+      for (let i = 0; i < s.rows.length; i++) { const r = s.rows[i]; try {
+        const progress = document.getElementById('stiImportStatus'); if (progress) progress.innerHTML = `<div role="status" aria-live="polite"><strong>Importing placement ${i + 1} of ${s.rows.length}</strong><progress max="${s.rows.length}" value="${i}"></progress></div>`;
+        const currency = lk.currencies.find((x) => x.code.toLowerCase() === r.currency.toLowerCase());
+        const bank = lk.banks.find((x) => x.name.toLowerCase() === r.settlement.toLowerCase() || `${x.name}${x.currency && x.currency.code ? ` (${x.currency.code})` : ''}`.toLowerCase() === r.settlement.toLowerCase());
+        const pa=findAcct(r.principalAccount), aa=findAcct(r.accruedAccount), ia=findAcct(r.incomeAccount), ea=findAcct(r.expenseAccount), uf=r.unrealizedFx ? findAcct(r.unrealizedFx) : null, rf=r.realizedFx ? findAcct(r.realizedFx) : null;
+        if (!currency || !bank || !pa || !aa || !ia || !ea) throw new Error('Currency, bank or required account did not match an active system record.');
+        const foreign = currency.id !== base.id; if (foreign && (!uf || !rf)) throw new Error('Foreign-currency investment needs valid unrealized and realized FX accounts.');
+        const result = await AL.post('/accounting/short-term-investments/draft-requests', { name:r.name, category:r.category, broker:r.broker, principal:Number(r.principal), currencyId:currency.id, initialApyPercent:Number(r.apy), compoundingMethod:r.method, dayCountConvention:r.dayCount, startDateIso:r.start, maturityDateIso:r.maturity || null, settlementBankId:bank.id, principalGlAccountId:pa.id, accruedInterestGlAccountId:aa.id, interestIncomeGlAccountId:ia.id, negativeYieldExpenseGlAccountId:ea.id, functionalCurrencyId:foreign ? base.id : null, unrealizedFxGlAccountId:uf && uf.id || null, realizedFxGlAccountId:rf && rf.id || null });
+        imported++; if (result && result.status === 'pending_approval') pending++;
+      } catch (e) { errors.push(`Row ${i + 2}: ${AL.msg(e)}`); } }
+      if (errors.length) throw new Error(`${imported} submitted (${pending} awaiting approval). ${errors.slice(0, 4).join(' | ')}`);
+      const progress = document.getElementById('stiImportStatus'); if (progress) progress.innerHTML = `<p class="al-state al-success" role="status">${imported} requests submitted; ${pending} awaiting approval.</p>`;
+      AL.formSpec.doneTitle = 'Requests submitted'; return `${imported} placements queued for approval; no instruments were created.`;
+    }, after: () => AL.stiReload() });
+  setTimeout(AL.stiDrawImportStatus, 0);
+};
+AL.actions['sti-import-submit'] = () => document.querySelector('#alOverlay [data-al="form-submit"]')?.click();
+document.addEventListener('change', async (ev) => {
+  const input = ev.target; if (!input || input.id !== 'stiImportFile') return; const s = AL.stiState; s.file = input.files && input.files[0] ? input.files[0].name : ''; s.rows = []; s.errors = []; s.validating = !!s.file;
+  AL.stiDrawImportStatus();
+  if (!s.file) { AL.stiDrawImportStatus(); return; } const file = input.files[0];
+  if (file.size > 5 * 1024 * 1024) s.errors.push('File exceeds the 5 MB limit.');
+  else if (!file.name.toLowerCase().endsWith('.csv')) s.errors.push('Use the downloadable CSV template.');
+  else {
+    const data = AL.stiCsvParse(await file.text()), existing = ((AL.cache.sti && AL.cache.sti.data && AL.cache.sti.data.list) || []).map((x) => `${x.name}|${x.broker || ''}|${String(x.startDate).slice(0,10)}`.toLowerCase());
+    const req = ['name','category','broker','principal','currency','apy (%)','interest method','day count','start date (yyyy-mm-dd)','settlement bank','principal asset account','accrued interest account','interest income account','negative yield expense account'];
+    if (!data.length) s.errors.push('The file has no data rows.'); if (data.length > 500) s.errors.push('The file has more than 500 rows.'); const seen = new Set();
+    data.forEach((r,i) => { const n=i+2; req.forEach((k) => { if (!r[k]) s.errors.push(`Row ${n}: ${k} is required.`); }); const amount=Number(r.principal), apy=Number(r['apy (%)']); if (!(amount>0) || !Number.isFinite(amount)) s.errors.push(`Row ${n}: principal must be greater than zero.`); if (!Number.isFinite(apy) || Math.abs(apy)>1500) s.errors.push(`Row ${n}: APY must be between -1500 and 1500.`); const start=r['start date (yyyy-mm-dd)']; if (!/^\d{4}-\d{2}-\d{2}$/.test(start||'')) s.errors.push(`Row ${n}: start date must use YYYY-MM-DD.`); const maturity=r['maturity date (yyyy-mm-dd)']; if (maturity && (!/^\d{4}-\d{2}-\d{2}$/.test(maturity) || maturity<=start)) s.errors.push(`Row ${n}: maturity date must be later than the start date.`); const key=`${r.name}|${r.broker}|${start}`.toLowerCase(); if (seen.has(key)||existing.includes(key)) s.errors.push(`Row ${n}: duplicate name, broker and start date.`); seen.add(key); if (!['money market','t-bill','treasury bill','commercial paper'].includes((r.category||'').toLowerCase())) s.errors.push(`Row ${n}: category must be Money Market, T-Bill or Commercial Paper.`); if (!['simple','compound daily','compound monthly'].includes((r['interest method']||'').toLowerCase())) s.errors.push(`Row ${n}: unsupported interest method.`); if (!['actual/360','actual/365','30/360','actual_360','actual_365','thirty_360'].includes((r['day count']||'').toLowerCase())) s.errors.push(`Row ${n}: unsupported day-count convention.`); });
+    if (!s.errors.length) {
+      try {
+        const lk = await AL.stiLookups(), base = lk.currencies.find((x) => x.isDefault) || lk.currencies[0] || {};
+        const account = (label) => lk.accounts.find((a) => `${a.accountNo} ${a.accountName}`.toLowerCase() === label.toLowerCase() || String(a.accountNo).toLowerCase() === label.toLowerCase());
+        data.forEach((r, i) => {
+          const line = i + 2, currency = lk.currencies.find((x) => x.code.toLowerCase() === r.currency.toLowerCase());
+          const bank = lk.banks.find((x) => x.name.toLowerCase() === r['settlement bank'].toLowerCase() || `${x.name}${x.currency && x.currency.code ? ` (${x.currency.code})` : ''}`.toLowerCase() === r['settlement bank'].toLowerCase());
+          const principal = account(r['principal asset account']), accrued = account(r['accrued interest account']), income = account(r['interest income account']), expense = account(r['negative yield expense account']);
+          if (!currency) s.errors.push(`Row ${line}: currency does not match an active system currency.`);
+          if (!bank) s.errors.push(`Row ${line}: settlement bank does not match an active bank account.`);
+          if (bank && currency && bank.currencyId && bank.currencyId !== currency.id) s.errors.push(`Row ${line}: settlement bank currency differs from the investment currency.`);
+          if (!principal || !accrued || !income || !expense) s.errors.push(`Row ${line}: one or more required GL accounts do not match an active account.`);
+          if (principal && accrued && principal.id === accrued.id) s.errors.push(`Row ${line}: principal and accrued interest must use separate GL accounts.`);
+          if (currency && base && currency.id !== base.id && (!account(r['unrealized fx account']) || !account(r['realized fx account']))) s.errors.push(`Row ${line}: foreign-currency investments need valid unrealized and realized FX accounts.`);
+          if (r['start date (yyyy-mm-dd)'] > AL.stiToday()) s.errors.push(`Row ${line}: start date cannot be in the future.`);
+        });
+      } catch (e) { s.errors.push(`Could not check the system bank and account mappings: ${AL.msg(e)}`); }
+    }
+    if (!s.errors.length) s.rows=data.map((r)=>({ name:r.name,category:r.category,broker:r.broker,principal:r.principal,currency:r.currency,apy:r['apy (%)'],method:r['interest method'].toUpperCase().replace(/ /g,'_'),dayCount:r['day count'].toUpperCase().replace(/\//g,'_').replace('30_360','THIRTY_360'),start:r['start date (yyyy-mm-dd)'],maturity:r['maturity date (yyyy-mm-dd)'],settlement:r['settlement bank'],principalAccount:r['principal asset account'],accruedAccount:r['accrued interest account'],incomeAccount:r['interest income account'],expenseAccount:r['negative yield expense account'],unrealizedFx:r['unrealized fx account'],realizedFx:r['realized fx account']}));
+  }
+  s.validating = false;
+  AL.stiDrawImportStatus();
+}, true);
 
 // ------------------------------------------------------------------------------------------------ place an investment
 AL.stiLookups = async () => {
@@ -6405,12 +7506,16 @@ AL.stiLookups = async () => {
   const accounts = (Array.isArray(coa) ? coa : (coa && coa.accounts) || []).filter((a) => a.isActive !== false);
   return { currencies: (currencies || []).filter((c) => c.isActive !== false), banks: (banks || []).filter((b) => b.isActive !== false && b.glAccountId), accounts };
 };
-AL.stiAccountPick = (accounts, no, re) => { const a = accounts.find((x) => x.accountNo === no) || accounts.find((x) => re.test(x.accountName || '')); return a ? a.id : ''; };
+AL.stiAccountPick = (accounts, namePattern, typePattern) => { const matches = (Array.isArray(accounts) ? accounts : []).filter((a) => a.isActive !== false && typePattern.test(String(a.accountType || '')) && namePattern.test(String(a.accountName || ''))); return matches.length === 1 ? matches[0].id : ''; };
 AL.actions['sti-new'] = (el) => AL.busy(el, async () => {
   const lk = await AL.stiLookups();
   const base = lk.currencies.find((c) => c.isDefault) || lk.currencies[0] || {};
-  const acct = (types) => lk.accounts.filter((a) => types.test(`${a.accountType} ${a.accountNo}`)).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
-  const assets = acct(/asset|^1/i), income = acct(/income|revenue|\b4\d{3}\b/i), expense = acct(/expense|\b5\d{3}\b/i), all = lk.accounts.map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
+  const accountOptions = (typePattern, namePattern) => lk.accounts.filter((a) => a.isActive !== false && typePattern.test(String(a.accountType || '')) && (!namePattern || namePattern.test(String(a.accountName || '')))).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
+  const assetFamily = /^(asset|current asset|non-current asset|fixed asset|long-term asset)$/i;
+  const incomeFamily = /^(revenue|income|other income)$/i;
+  const expenseFamily = /^(expense|other expense|cost of sales|cost of goods sold)$/i;
+  const negativeYieldExpenseName = /negative yield|investment loss|interest expense/i;
+  const assets = accountOptions(assetFamily), income = accountOptions(incomeFamily), expense = accountOptions(expenseFamily, negativeYieldExpenseName), all = lk.accounts.filter((a) => a.isActive !== false).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
   const fields = [
     { k: 'name', label: 'Investment name', required: true, wide: true },
     { k: 'category', label: 'Type', type: 'select', options: ['Money Market', 'Treasury Bill', 'Commercial Paper', 'Fixed Deposit', 'Bond', 'Other'], required: true },
@@ -6426,19 +7531,19 @@ AL.actions['sti-new'] = (el) => AL.busy(el, async () => {
     { k: 'principalGlAccountId', label: 'Investment asset account', type: 'select', options: assets, required: true },
     { k: 'accruedInterestGlAccountId', label: 'Accrued interest account', type: 'select', options: assets, required: true },
     { k: 'interestIncomeGlAccountId', label: 'Interest income account', type: 'select', options: income, required: true },
-    { k: 'negativeYieldExpenseGlAccountId', label: 'Negative yield expense account', type: 'select', options: expense, required: true },
+    { k: 'negativeYieldExpenseGlAccountId', label: 'Negative yield expense account', type: 'select', options: expense, required: true, hint: expense.length ? 'Choose an Interest Expense, Negative Yield, or investment loss account.' : 'No matching active account is configured. Ask an administrator to add one to the Chart of Accounts.' },
     { k: 'unrealizedFxGlAccountId', label: 'Unrealised FX account (foreign currency)', type: 'select', options: all },
     { k: 'realizedFxGlAccountId', label: 'Realised FX account (foreign currency)', type: 'select', options: all },
   ];
   AL.form({
-    title: 'New investment', sub: 'Placements of USD 50,000 or more by a preparer go to the CFO for approval first.', wide: true, submitLabel: 'Place investment', fields,
+    title: 'Request investment', sub: 'Your proposal is sent for approval. No investment is created until an authorized approver approves it.', wide: true, submitLabel: 'Submit for approval', fields,
     initial: {
       currencyId: base.id, compoundingMethod: 'SIMPLE', dayCountConvention: 'ACTUAL_365', startDateIso: AL.stiToday(),
       settlementBankId: (lk.banks.find((b) => b.currencyId === base.id) || lk.banks[0] || {}).id,
-      principalGlAccountId: AL.stiAccountPick(lk.accounts, '1150', /short.?term invest/i),
-      accruedInterestGlAccountId: AL.stiAccountPick(lk.accounts, '1160', /accrued interest/i),
-      interestIncomeGlAccountId: AL.stiAccountPick(lk.accounts, '4110', /interest income/i),
-      negativeYieldExpenseGlAccountId: AL.stiAccountPick(lk.accounts, '5150', /negative yield|investment loss/i),
+      principalGlAccountId: AL.stiAccountPick(lk.accounts, /short.?term invest/i, assetFamily),
+      accruedInterestGlAccountId: AL.stiAccountPick(lk.accounts, /accrued interest/i, assetFamily),
+      interestIncomeGlAccountId: AL.stiAccountPick(lk.accounts, /interest income/i, incomeFamily),
+      negativeYieldExpenseGlAccountId: AL.stiAccountPick(lk.accounts, negativeYieldExpenseName, expenseFamily),
     },
     validate: (v) => {
       if (!(Number(v.principal) > 0)) return 'Principal must be more than zero.';
@@ -6447,16 +7552,22 @@ AL.actions['sti-new'] = (el) => AL.busy(el, async () => {
       if (v.maturityDateIso && v.maturityDateIso <= v.startDateIso) return 'The maturity date must be after the start date.';
       const bank = lk.banks.find((b) => b.id === v.settlementBankId);
       if (bank && bank.currencyId && bank.currencyId !== v.currencyId) return 'The funding bank account must be in the investment currency.';
+      if (!expense.some((account) => account.value === v.negativeYieldExpenseGlAccountId)) return 'Select a valid Interest Expense, Negative Yield, or investment loss account.';
       if (v.accruedInterestGlAccountId === v.principalGlAccountId) return 'Principal and accrued interest need separate accounts.';
       if (v.currencyId !== base.id && (!v.unrealizedFxGlAccountId || !v.realizedFxGlAccountId)) return 'A foreign-currency investment needs its unrealised and realised FX accounts.';
       return '';
     },
     onSubmit: async (v) => {
-      const body = { ...v, principal: Number(v.principal), initialApyPercent: Number(v.initialApyPercent), maturityDateIso: v.maturityDateIso || null, functionalCurrencyId: v.currencyId !== base.id ? base.id : null, unrealizedFxGlAccountId: v.unrealizedFxGlAccountId || null, realizedFxGlAccountId: v.realizedFxGlAccountId || null };
-      const r = await AL.post('/accounting/short-term-investments/instruments', body);
-      if (r && r.status === 'pending_approval') { AL.formSpec.doneTitle = 'Sent for CFO approval'; return `${v.name} is booked once the CFO approves it.`; }
-      AL.formSpec.doneTitle = 'Investment placed';
-      return r && r.initialAccrualCatchUpWarning ? `Placed. Interest could not be accrued yet: ${r.initialAccrualCatchUpWarning}` : `${v.name} is placed and interest is accrued to today.`;
+      // one request at a time: a second click while the first is in flight would queue a duplicate approval
+      if (AL.stiRequestBusy) throw new Error('Your request is already being sent. Please wait.');
+      AL.stiRequestBusy = true;
+      try {
+        const body = { ...v, principal: Number(v.principal), initialApyPercent: Number(v.initialApyPercent), maturityDateIso: v.maturityDateIso || null, functionalCurrencyId: v.currencyId !== base.id ? base.id : null, unrealizedFxGlAccountId: v.unrealizedFxGlAccountId || null, realizedFxGlAccountId: v.realizedFxGlAccountId || null };
+        const r = await AL.post('/accounting/short-term-investments/draft-requests', body);
+        if (!r || r.status !== 'pending_approval') throw new Error('The approval request was not created. No investment was placed.');
+        AL.formSpec.doneTitle = 'Request sent';
+        return 'Investment request sent to the CFO for approval';
+      } finally { AL.stiRequestBusy = false; }
     },
     after: () => { AL.ui.sti.tab = 'ACTIVE'; return AL.stiReload(); },
   });
@@ -6592,51 +7703,92 @@ AL.recNext = (t) => {
   return `${ny}-${String(nm).padStart(2, '0')}-${String(Math.min(t.dayOfMonth || 1, dim(ny, nm))).padStart(2, '0')}`;
 };
 
+AL.ui.rec = AL.ui.rec || { q: '', status: 'ALL', page: 1, pageSize: 10 };
+AL.recRunCount = (t) => Number((t._count && t._count.runs) || (t.runs && t.runs.length) || 0);
+AL.recState = (t) => t.isActive ? ['Active', 'ok'] : ['Inactive', 'warn'];
+AL.recAmount = (t) => (t.linesJson || []).reduce((sum, line) => sum + Number(line.debitAmount || 0), 0);
+AL.recFiltered = () => {
+  const u = AL.ui.rec, rows = (AL.cache.rec && AL.cache.rec.data) || [], q = u.q.trim().toLowerCase();
+  return rows.filter((t) => {
+    const [status] = AL.recState(t);
+    const text = `${t.name} ${t.description || ''} ${t.currency && t.currency.code || ''} ${t.referencePrefix || ''}`.toLowerCase();
+    return (!q || text.includes(q)) && (u.status === 'ALL' || (u.status === 'ACTIVE' && t.isActive) || (u.status === 'INACTIVE' && !t.isActive));
+  });
+};
+AL.recExportSpec = () => {
+  const rows = AL.recFiltered(), u = AL.ui.rec;
+  return {
+    title: 'Recurring Journal Schedules', subtitle: 'Monthly recurring journal templates and their approval status.',
+    meta: [['Schedules', String(rows.length)], ['Status filter', ({ ALL: 'All schedules', ACTIVE: 'Active', INACTIVE: 'Inactive' })[u.status] || 'All schedules'], ['Search', u.q || 'All']],
+    columns: ['Schedule', 'Description', 'Posts monthly on', 'Next run', 'Currency', 'Monthly debit total', 'Reference prefix', 'Status', 'Months posted', 'Last run', 'Prepared by'],
+    rows: rows.map((t) => { const recent = (t.runs || [])[0] || {}; const [status] = AL.recState(t); return [t.name, t.description || '', `Day ${t.dayOfMonth || 1}`, AL.date(AL.recNext(t)), t.currency && t.currency.code || '', AL.recAmount(t), t.referencePrefix || '', status, AL.recRunCount(t), recent.journalEntry && recent.journalEntry.transactionDate ? AL.date(recent.journalEntry.transactionDate) : 'Never run', t.createdBy ? AL.jeWho(t.createdBy) : '']; }),
+    filename: 'accounting-recurring-journal-schedules', landscape: true,
+    note: 'Schedules are saved inactive and require a different user with posting permission to activate. Each schedule is limited to one posted journal per calendar month.',
+  };
+};
+
 AL.page('recurring', () => {
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting'), canPost = AL.can('manage_ledger');
   const e = AL.recLoad();
-  const head = AL.head('Daily accounting', 'Recurring Schedules', 'Each posts on its day every month once an approver has switched it on.',
-    [canPrepare ? AL.btn('New schedule', 'rec-new', 'primary') : '', canPost ? AL.btn('Run what is due', 'rec-due') : ''].join(''));
+  const actions = [AL.btn('Refresh', 'rec-refresh', 'small'), canPrepare ? AL.btn('New schedule', 'rec-new', 'primary') : '', canPost ? AL.btn('Run due schedules', 'rec-due') : '', e.state === 'ok' ? AL.exportBtns('rec-export') : ''].join('');
+  const head = AL.head('Daily accounting', 'Recurring Schedules', 'Monthly journal templates. Each stays off until a different approver activates it.', actions);
   const g = AL.gate(e, { key: 'rec', errorTitle: 'Recurring schedules could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const list = e.data || [];
-  const me = AL.me().id;
-  const active = list.filter((t) => t.isActive), waiting = list.filter((t) => !t.isActive && !(t._count && t._count.runs));
-  const monthly = active.reduce((s, t) => s + (t.linesJson || []).reduce((a, l) => a + Number(l.debitAmount || 0), 0), 0);
+  const list = e.data || [], active = list.filter((t) => t.isActive), inactive = list.filter((t) => !t.isActive);
+  const monthly = active.reduce((sum, t) => sum + AL.recAmount(t), 0);
+  const next = active.slice().sort((a, b) => AL.recNext(a).localeCompare(AL.recNext(b)))[0];
   const kpis = AL.kpis([
-    ['On', String(active.length), `${AL.money(monthly)} a month`],
-    ['Waiting to be switched on', String(waiting.length), 'Set up, not approved yet', waiting.length ? '#f79009' : '#12b76a'],
-    ['Paused', String(list.length - active.length - waiting.length), 'Switched off after running'],
-    ['Next to post', active.length ? AL.date(active.map(AL.recNext).sort()[0]) : '—', active.length ? active.sort((a, b) => AL.recNext(a).localeCompare(AL.recNext(b)))[0].name : ''],
+    ['Active schedules', String(active.length), `${AL.money(monthly)} monthly debit total`],
+    ['Inactive', String(inactive.length), 'A different posting approver can activate; inactive schedules do not post', inactive.length ? '#f79009' : '#12b76a'],
+    ['Next scheduled journal', next ? AL.date(AL.recNext(next)) : '?', next ? next.name : 'No active schedules'],
   ]);
-  const rows = list.map((t) => {
-    const amount = (t.linesJson || []).reduce((a, l) => a + Number(l.debitAmount || 0), 0);
-    const runs = (t._count && t._count.runs) || 0;
-    const own = t.createdById === me;
-    const status = t.isActive ? AL.status('On', 'ok') : runs ? AL.status('Paused', 'info') : AL.status('Waiting to be switched on', 'warn');
-    const acts = [AL.btn('Lines', 'rec-lines', 'small', `data-id="${ae(t.id)}"`)];
-    if (canPost && !t.isActive && !own) acts.push(AL.btn('Switch on', 'rec-toggle', 'small primary', `data-id="${ae(t.id)}" data-on="1"`));
-    if (canPost && t.isActive) acts.push(AL.btn('Run now', 'rec-run', 'small', `data-id="${ae(t.id)}"`), AL.btn('Pause', 'rec-toggle', 'small', `data-id="${ae(t.id)}" data-on="0"`));
-    return `<tr>
-      <td><strong>${ae(t.name)}</strong><span class="v28-sub">${ae(t.description || '')}</span></td>
-      <td>Day ${ae(String(t.dayOfMonth || 1))}<span class="v28-sub">${t.isActive ? `Next ${ae(AL.date(AL.recNext(t)))}` : ''}</span></td>
-      <td>${ae(AL.money(amount, t.currency && t.currency.code))}</td>
-      <td>${ae(String(runs))}</td>
-      <td>${status}${own && !t.isActive && !runs ? '<span class="v28-sub">Set up by you</span>' : ''}</td>
-      <td class="al-actions">${acts.join('')}</td>
-    </tr>`;
+  const u = AL.ui.rec, filtered = AL.recFiltered(), pages = Math.max(1, Math.ceil(filtered.length / u.pageSize));
+  u.page = Math.min(Math.max(1, Number(u.page) || 1), pages);
+  const visible = filtered.slice((u.page - 1) * u.pageSize, u.page * u.pageSize);
+  const statusOptions = [['ALL', 'All schedules'], ['ACTIVE', 'Active'], ['INACTIVE', 'Inactive']];
+  const filters = `<div class="al-filters"><label class="v28-field al-grow"><span>Search schedules</span><input class="v28-input" type="search" data-rec-filter="q" value="${ae(u.q)}" placeholder="Name, description, currency or reference"></label><label class="v28-field"><span>Status</span><select class="v28-input" data-rec-filter="status">${statusOptions.map(([id, label]) => `<option value="${id}" ${u.status === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>`;
+  const rows = visible.map((t) => {
+    const status = AL.recState(t), runs = AL.recRunCount(t);
+    return `<tr data-rec-row="1" data-id="${ae(t.id)}"><td><a href="#" class="al-link-button" data-al="rec-detail" data-id="${ae(t.id)}">${ae(t.name)}</a><span class="v28-sub">${ae(t.description || '')}</span></td><td>Day ${ae(String(t.dayOfMonth || 1))}<span class="v28-sub">Monthly</span></td><td class="num">${ae(AL.money(AL.recAmount(t), t.currency && t.currency.code))}</td><td>${ae(String(runs))}</td><td>${ae(t.isActive ? AL.date(AL.recNext(t)) : 'Not scheduled')}</td><td>${AL.status(status[0], status[1])}</td><td class="al-actions">${AL.btn('Details', 'rec-detail', 'small', `data-id="${ae(t.id)}"`)}</td></tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Schedules', '', rows ? AL.table(['Schedule', 'Posts on', 'Amount', 'Months posted', 'Status', ''], rows, '980px') : AL.empty('No recurring schedules yet.'))}</div>`;
+  const pager = `<div class="al-pager" role="navigation" aria-label="Recurring schedule pages"><span>Showing ${filtered.length ? (u.page - 1) * u.pageSize + 1 : 0} to ${Math.min(u.page * u.pageSize, filtered.length)} of ${filtered.length} schedules</span><div>${AL.btn('Previous', 'rec-page', 'small', `data-p="${u.page - 1}"${u.page <= 1 ? ' disabled' : ''}`)}<span class="v28-sub">Page ${u.page} of ${pages}</span>${AL.btn('Next', 'rec-page', 'small', `data-p="${u.page + 1}"${u.page >= pages ? ' disabled' : ''}`)}</div></div>`;
+  const table = filtered.length ? `${AL.table(['Schedule', 'Posts on', 'Monthly amount', 'Months posted', 'Next run', 'Status', ''], rows, '1080px')}${pager}` : AL.empty(u.q || u.status !== 'ALL' ? 'No recurring schedules match these filters.' : 'No recurring journal schedules yet. Create one with balanced journal lines.');
+  return `<div class="v28-page al-recurring-page">${head}${kpis}${AL.panel('Monthly journal schedules', '', `${filters}${table}`)}</div>`;
 });
 AL.recFind = (id) => ((AL.cache.rec && AL.cache.rec.data) || []).find((t) => t.id === id);
-AL.actions['rec-lines'] = (el) => AL.busy(el, async () => {
+AL.actions['rec-detail'] = async (el) => {
   const t = AL.recFind(el.dataset.id); if (!t) return;
   const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
-  const name = (id) => { const a = ((lk.data && lk.data.accounts) || []).find((x) => x.id === id); return a ? `${a.accountNo} ${a.accountName}` : id; };
-  const rows = (t.linesJson || []).map((l) => `<tr><td>${ae(name(l.chartOfAccountId))}</td><td class="al-wrap">${ae(l.description || '')}</td><td>${Number(l.debitAmount) ? ae(AL.money(l.debitAmount)) : ''}</td><td>${Number(l.creditAmount) ? ae(AL.money(l.creditAmount)) : ''}</td></tr>`).join('');
-  AL.form({ title: t.name, sub: `Day ${t.dayOfMonth || 1} · reference ${t.referencePrefix || ''}`, wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide">${AL.table(['Account', 'Line', 'Debit', 'Credit'], rows, '640px')}</div>`, onSubmit: async () => false });
-});
+  const accounts = (lk.data && lk.data.accounts) || [], currency = t.currency && t.currency.code || '', lines = t.linesJson || [];
+  const account = (id) => { const a = accounts.find((x) => x.id === id); return a ? `${a.accountNo} ${a.accountName}` : 'Account unavailable'; };
+  const totals = AL.jeTotals(lines), lineRows = lines.map((line) => `<tr><td><strong>${ae(account(line.chartOfAccountId))}</strong></td><td class="al-wrap">${ae(line.description || '')}</td><td class="num">${Number(line.debitAmount) ? ae(AL.money(line.debitAmount, currency)) : ''}</td><td class="num">${Number(line.creditAmount) ? ae(AL.money(line.creditAmount, currency)) : ''}</td></tr>`).join('');
+  const runs = t.runs || [], runRows = runs.map((run) => `<tr><td>${ae(run.yearMonth || '')}</td><td>${ae(run.journalEntry && run.journalEntry.referenceNumber || 'Journal')}</td><td>${ae(AL.date(run.journalEntry && run.journalEntry.transactionDate || run.createdAt))}</td><td>${AL.status(run.journalEntry && run.journalEntry.status || 'Posted', 'ok')}</td></tr>`).join('');
+  const canPost = AL.can('manage_ledger'), own = t.createdById === AL.me().id, state = AL.recState(t), actions = [];
+  if (canPost && t.isActive) actions.push(AL.btn('Run now', 'rec-run', 'small primary', `data-id="${ae(t.id)}" data-close-detail="1"`), AL.btn('Pause schedule', 'rec-toggle', 'small danger', `data-id="${ae(t.id)}" data-on="0"`));
+  if (canPost && !t.isActive && !own) actions.push(AL.btn('Activate schedule', 'rec-toggle', 'small primary', `data-id="${ae(t.id)}" data-on="1"`));
+  if (canPost && !t.isActive && own) actions.push('<span class="v28-sub">A different user with posting permission must activate this schedule.</span>');
+  const facts = [['Status', AL.status(state[0], state[1])], ['Next scheduled run', t.isActive ? AL.date(AL.recNext(t)) : 'Not scheduled while off'], ['Monthly debit total', AL.money(AL.recAmount(t), currency)], ['Reference prefix', t.referencePrefix || '?'], ['Prepared by', t.createdBy ? AL.jeWho(t.createdBy) : '?'], ['Posted months', String(AL.recRunCount(t))]];
+  AL.form({ title: t.name, sub: `Monthly journal, day ${t.dayOfMonth || 1}, ${currency || 'currency not set'}`, wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${facts.map(([label, value]) => `<div class="v28-list-item"><div><strong>${label}</strong><span>${value}</span></div></div>`).join('')}</div><h4 style="margin:16px 0 8px">Journal lines</h4>${lineRows ? AL.table(['Account', 'Line description', 'Debit', 'Credit'], `${lineRows}<tr class="al-total"><td colspan="2"><strong>Total</strong></td><td class="num"><strong>${ae(AL.money(totals.dr, currency))}</strong></td><td class="num"><strong>${ae(AL.money(totals.cr, currency))}</strong></td></tr>`, '760px') : AL.empty('No journal lines are configured.')}<h4 style="margin:16px 0 8px">Recent journal runs</h4>${runRows ? AL.table(['Month', 'Journal reference', 'Date', 'Status'], runRows, '760px') : AL.empty('No journals have been generated from this schedule yet.')}${actions.length ? `<div class="al-actions" style="margin-top:14px">${actions.join('')}</div>` : ''}</div>`, onSubmit: async () => false });
+};
+AL.wire.recurring = () => {
+  document.querySelectorAll('.al-recurring-page tbody tr[data-rec-row]').forEach((row) => {
+    row.dataset.v25DetailBound = '1';
+    row.tabIndex = 0;
+    row.setAttribute('aria-label', `View schedule details: ${row.querySelector('[data-al="rec-detail"]')?.textContent || 'schedule'}`);
+    if (row.dataset.recWired) return; row.dataset.recWired = '1';
+    row.addEventListener('click', (ev) => { if (ev.target.closest('button, a, input, select, textarea, [data-al]')) return; AL.actions['rec-detail'](row); });
+    row.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' && ev.key !== ' ') return; ev.preventDefault(); AL.actions['rec-detail'](row); });
+  });
+  document.querySelectorAll('[data-rec-filter]').forEach((el) => {
+    if (el.dataset.wired) return; el.dataset.wired = '1'; const key = el.dataset.recFilter;
+    if (key === 'q') el.addEventListener('input', () => { AL.ui.rec.q = el.value; AL.ui.rec.page = 1; clearTimeout(AL.recFilterTimer); AL.recFilterTimer = setTimeout(() => { AL.redraw(); const input = document.querySelector('[data-rec-filter="q"]'); if (input) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } }, 200); });
+    else el.addEventListener('change', () => { AL.ui.rec[key] = el.value; AL.ui.rec.page = 1; AL.redraw(); });
+  });
+};
+AL.actions['rec-refresh'] = () => { AL.invalidate('rec'); AL.redraw(); };
+AL.actions['rec-page'] = (el) => { AL.ui.rec.page = Number(el.dataset.p) || 1; AL.redraw(); };
+AL.actions['rec-export'] = (el) => AL.exportRun(el, AL.recExportSpec(), 'recurring journal schedules');
 AL.actions['rec-toggle'] = (el) => {
   const t = AL.recFind(el.dataset.id); if (!t) return;
   const on = el.dataset.on === '1';
@@ -6644,8 +7796,8 @@ AL.actions['rec-toggle'] = (el) => {
     body: on ? `From now on it posts ${AL.money((t.linesJson || []).reduce((a, l) => a + Number(l.debitAmount || 0), 0), t.currency && t.currency.code)} on day ${t.dayOfMonth || 1} of every month without further review.` : 'It stops posting until switched on again.',
     onConfirm: async () => { await AL.patch(`/accounting/recurring-journal-templates/${encodeURIComponent(t.id)}/active`, { isActive: on }); return ''; }, after: () => AL.recReload() });
 };
-AL.actions['rec-run'] = (el) => AL.busy(el, async () => { const r = await AL.post(`/accounting/recurring-journal-templates/${encodeURIComponent(el.dataset.id)}/run`, {}); AL.recReload(); return r; }, ['Run', (r) => (r && (r.skipped || r.alreadyRun) ? 'Already posted for this month.' : 'Posted for this month.')]);
-AL.actions['rec-due'] = (el) => AL.busy(el, async () => { const r = await AL.post('/accounting/recurring-journal-templates/run-due', {}); AL.recReload(); return r; }, ['Due schedules run', (r) => `${(r && (r.created ?? r.posted ?? r.processed)) || 0} posted.`]);
+AL.actions['rec-run'] = (el) => { if (el.dataset.closeDetail) AL.close(); return AL.busy(el, async () => { const r = await AL.post(`/accounting/recurring-journal-templates/${encodeURIComponent(el.dataset.id)}/run`, {}); AL.recReload(); return r; }, ['Run', (r) => (r && (r.skipped || r.alreadyRun) ? 'Already posted for this month.' : 'Posted for this month.')]); };
+AL.actions['rec-due'] = (el) => AL.busy(el, async () => { const r = await AL.post('/accounting/recurring-journal-templates/run-due', {}); AL.recReload(); return r; }, ['Due schedules run', (r) => { const rows = (r && r.posted) || []; const posted = rows.filter((x) => !x.skipped && !x.error).length; const skipped = rows.filter((x) => x.skipped).length; const failed = rows.filter((x) => x.error).length; return `${posted} posted, ${skipped} already posted, ${failed} failed.`; }]);
 AL.actions['rec-new'] = (el) => AL.busy(el, async () => {
   const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
   const { accounts, currencies } = lk.data; const base = currencies.find((c) => c.isDefault) || currencies[0] || {};
@@ -6670,220 +7822,8 @@ AL.actions['rec-new'] = (el) => AL.busy(el, async () => {
 } catch (e) { if (window.console) console.error("[acc-live] 35-recurring.js failed to load", e); }
 /* ---- accounting-live/40-reconciliation.js ---- */
 try {
-/* Bank Reconciliation: /accounting/bank-reconciliation — per account: where it is reconciled to and what is outstanding;
- * the workbench: statement lines beside cashbook entries (SRD ACC-CB-33), import, auto-match, match by hand, book a bank
- * line the books do not have (charges, interest), tick, and finish only when every line is matched and the cleared
- * balance equals the statement (ACC-CB-25). Data: /cashbook/reconciliation/*. */
-AL.ui.rec = AL.ui.rec || { session: '' };
-AL.recStatus = () => AL.res('rec-status', () => AL.get('/cashbook/reconciliation/status'));
-AL.recBench = (id) => AL.res(`rec:${id}`, () => AL.get(`/cashbook/reconciliation/sessions/${encodeURIComponent(id)}/workbench`));
-AL.recReload = () => { Object.keys(AL.cache).filter((k) => k === 'rec-status' || k.startsWith('rec:')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
-AL.recDay = (v) => String(v || '').slice(0, 10);
-
-AL.page('reconciliation', () => {
-  AL.meLoad();
-  const canRec = AL.can('bank_reconciliation');
-  if (AL.ui.rec.session) return AL.recWorkbench(AL.ui.rec.session, canRec);
-  const e = AL.recStatus();
-  const head = AL.head('Daily accounting', 'Bank Reconciliation', 'Each account is reconciled statement by statement; nothing can be booked on or before a reconciled date.');
-  const g = AL.gate(e, { key: 'rec-status', errorTitle: 'Bank accounts could not be loaded' });
-  if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const rows = e.data;
-  const totalOpen = rows.reduce((t, r) => t + r.unreconciled.count, 0);
-  const stale = rows.filter((r) => r.unreconciled.count && (!r.lastReconciled || (Date.now() - Date.parse(r.lastReconciled.statementDate)) > 35 * 86400000)).length;
-  const kpis = AL.kpis([
-    ['Bank accounts', String(rows.length), `${rows.filter((r) => r.lastReconciled).length} reconciled at least once`],
-    ['Entries not reconciled', String(totalOpen), 'Posted cashbook lines', totalOpen ? '#f79009' : '#12b76a'],
-    ['Behind', String(stale), 'Not reconciled in the last month', stale ? '#d92d20' : '#12b76a'],
-    ['In progress', String(rows.filter((r) => r.draft).length), 'Reconciliations started'],
-  ]);
-  const tr = rows.map((r) => {
-    const cur = (r.bank.currency && r.bank.currency.code) || '';
-    const acts = r.draft ? AL.btn('Continue', 'rec-open', 'small primary', `data-id="${ae(r.draft.sessionId)}"`) : canRec ? AL.btn('Start reconciliation', 'rec-start', 'small', `data-bank="${ae(r.bank.id)}"`) : '';
-    const last = r.lastReconciled ? AL.btn('Last reconciliation', 'rec-open', 'small', `data-id="${ae(r.lastReconciled.sessionId)}"`) : '';
-    return `<tr>
-      <td><strong>${ae(r.bank.name)}</strong><span class="v28-sub">${ae(r.bank.accountNumber || '')} · ${ae(cur)}</span></td>
-      <td>${r.lastReconciled ? `${ae(AL.date(r.lastReconciled.statementDate))}<span class="v28-sub">Closing ${ae(AL.money(r.lastReconciled.closingBalance, cur))}</span>` : AL.status('Never', 'warn')}</td>
-      <td>${ae(String(r.unreconciled.count))}${r.unreconciled.oldest ? `<span class="v28-sub">Oldest ${ae(AL.date(r.unreconciled.oldest))}</span>` : ''}</td>
-      <td>${ae(AL.money(r.unreconciled.receipts, cur))}</td>
-      <td>${ae(AL.money(r.unreconciled.payments, cur))}</td>
-      <td>${r.draft ? `${AL.status('In progress', 'info')}<span class="v28-sub">Statement to ${ae(AL.date(r.draft.statementDate))}</span>` : '—'}</td>
-      <td class="al-actions">${acts}${last}</td>
-    </tr>`;
-  }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Accounts', '', rows.length ? AL.table(['Account', 'Reconciled to', 'Not reconciled', 'Receipts outstanding', 'Payments outstanding', 'Current', ''], tr, '1080px') : AL.empty('No bank accounts are set up.'))}</div>`;
-});
-
-AL.recWorkbench = (id, canRec) => {
-  const e = AL.recBench(id);
-  const back = AL.btn('All accounts', 'rec-back');
-  const g = AL.gate(e, { key: `rec:${id}`, errorTitle: 'This reconciliation could not be loaded' });
-  if (g) return `<div class="v28-page">${AL.head('Bank reconciliation', 'Reconciliation', '', back)}${g}</div>`;
-  const { session, bank, statement, items, entries, summary } = e.data;
-  const cur = (bank && bank.currency && bank.currency.code) || '';
-  const draft = session.status === 'DRAFT';
-  const acts = [back];
-  if (draft && canRec) {
-    acts.push(AL.btn(statement ? 'Replace statement' : 'Import statement', 'rec-import'));
-    if (statement) acts.push(AL.btn('Auto-match', 'rec-auto'));
-    acts.push(AL.btn('Discard', 'rec-discard', 'danger'));
-    acts.push(AL.btn('Finish reconciliation', 'rec-finish', 'primary', summary.canFinish ? '' : `disabled title="${ae(summary.blockers.join(' '))}"`));
-  }
-  if (!draft && AL.can('manage_ledger')) acts.push(AL.btn('Reopen', 'rec-reopen', 'danger'));
-  const head = AL.head('Bank reconciliation', `${bank ? bank.name : ''}: statement to ${AL.date(session.statementDate)}`, draft ? `Opening ${AL.money(summary.openingBalance, cur)} · closing ${AL.money(summary.statementEndBalance, cur)}${statement && statement.lastAutoMatchAt ? ` · last auto-match ${AL.dateTime(statement.lastAutoMatchAt)}` : ''}` : `Finished ${AL.dateTime(session.finishedAt)}`, acts.join(''));
-  const diff = summary.difference;
-  const kpis = AL.kpis([
-    ['Statement closing', AL.money(summary.statementEndBalance, cur), statement ? `${statement.fileName || 'Imported statement'}` : 'Entered'],
-    ['Cleared balance', summary.clearedBalance == null ? '—' : AL.money(summary.clearedBalance, cur), 'Opening + ticked receipts − ticked payments'],
-    ['Difference', diff == null ? '—' : AL.money(diff, cur), diff === 0 ? 'Balanced' : 'Statement − cleared', diff === 0 ? '#12b76a' : '#d92d20'],
-    ['Statement lines matched', statement ? `${summary.matchedLines} of ${summary.statementLines}` : 'No statement', statement ? `${summary.statementLines ? Math.round((summary.matchedLines / summary.statementLines) * 100) : 0}%` : 'Tick entries by hand, or import', statement && summary.matchedLines === summary.statementLines ? '#12b76a' : '#f79009'],
-    ['Outstanding receipts', AL.money(summary.outstandingReceipts, cur), 'In the books, not on the statement'],
-    ['Outstanding payments', AL.money(summary.outstandingPayments, cur), 'In the books, not on the statement'],
-  ]);
-  const blockers = draft && summary.blockers.length ? `<div class="al-state al-note" role="status"><strong>Before it can be finished</strong><ul>${summary.blockers.map((b) => `<li>${ae(b)}</li>`).join('')}</ul></div>` : '';
-  // statement side
-  const stRows = items.map((i) => {
-    const acts2 = [];
-    if (draft && canRec) {
-      if (i.matched) acts2.push(AL.btn('Unmatch', 'rec-unmatch', 'small', `data-item="${ae(i.id)}"`));
-      else acts2.push(AL.btn('Match', 'rec-match', 'small', `data-item="${ae(i.id)}"`), AL.btn('Book to cashbook', 'rec-book', 'small', `data-item="${ae(i.id)}"`));
-    }
-    return `<tr class="${i.matched ? '' : 'al-exception'}">
-      <td>${ae(AL.date(i.date))}</td>
-      <td class="al-wrap">${ae(i.description)}<span class="v28-sub">${ae(i.reference || '')}</span></td>
-      <td>${i.credit ? ae(AL.money(i.credit, cur)) : ''}</td>
-      <td>${i.debit ? ae(AL.money(i.debit, cur)) : ''}</td>
-      <td>${i.matched ? `${AL.status('Matched', 'ok')}<span class="v28-sub">${ae(i.entry ? i.entry.reference || i.entry.description : '')}</span>` : AL.status('Not in the books', 'warn')}</td>
-      <td class="al-actions">${acts2.join('')}</td>
-    </tr>`;
-  }).join('');
-  const stPanel = AL.panel('Bank statement', statement ? `${AL.plural(items.length, 'line')} · money in ${AL.money(statement.totalCredits, cur)} · money out ${AL.money(statement.totalDebits, cur)}` : '', statement ? AL.table(['Date', 'Description', 'Money in', 'Money out', 'Match', ''], stRows, '760px') : AL.empty(draft ? 'No statement imported. Import the bank\'s CSV statement to match it line by line, or tick the cashbook entries that appear on the paper statement.' : 'Reconciled by ticking entries (no statement imported).'));
-  // book side
-  const matchedIds = new Set(items.filter((i) => i.entry).map((i) => i.entry.id));
-  const bkRows = entries.map((x) => `<tr class="${x.ticked ? 'al-ticked' : ''}">
-      <td>${draft && canRec ? `<input type="checkbox" data-rec-tick="${ae(x.id)}"${x.ticked ? ' checked' : ''}${matchedIds.has(x.id) ? ' disabled title="Matched to a statement line; unmatch it there"' : ''} aria-label="Cleared">` : x.ticked ? '✓' : ''}</td>
-      <td>${ae(AL.date(x.transactionDate))}</td>
-      <td class="al-wrap"><strong>${ae(x.reference || '—')}</strong><span class="v28-sub">${ae(x.description || '')}${x.counterparty && x.counterparty !== 'N/A' ? ` · ${ae(x.counterparty)}` : ''}</span></td>
-      <td>${x.received ? ae(AL.money(x.received, cur)) : ''}</td>
-      <td>${x.paid ? ae(AL.money(x.paid, cur)) : ''}</td>
-    </tr>`).join('');
-  const bkPanel = AL.panel('Cashbook', draft ? `${AL.plural(entries.filter((x) => x.ticked).length, 'entry')} ticked of ${entries.length} not yet reconciled to ${AL.date(session.statementDate)}` : `${AL.plural(entries.length, 'entry')} cleared`, entries.length ? AL.table(['Cleared', 'Date', 'Reference', 'Received', 'Paid'], bkRows, '520px') : AL.empty('No cashbook entries to reconcile up to this date.'));
-  return `<div class="v28-page">${head}${kpis}${blockers}<div class="al-split"><div>${stPanel}</div><div>${bkPanel}</div></div></div>`;
-};
-AL.wire.reconciliation = () => {
-  document.querySelectorAll('[data-rec-tick]').forEach((cb) => {
-    if (cb.dataset.wired) return; cb.dataset.wired = '1';
-    cb.addEventListener('change', async () => {
-      cb.disabled = true;
-      try { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/tick`, { cashbookEntryId: cb.dataset.recTick, selected: cb.checked }); AL.run(`rec:${AL.ui.rec.session}`); }
-      catch (err) { cb.checked = !cb.checked; AL.toast('Not changed', AL.msg(err), 'bad'); }
-      finally { cb.disabled = false; }
-    });
-  });
-};
-
-AL.actions['rec-back'] = () => { AL.ui.rec.session = ''; AL.recReload(); };
-AL.actions['rec-open'] = (el) => { AL.ui.rec.session = el.dataset.id; AL.redraw(); };
-AL.actions['rec-start'] = (el) => {
-  const r = (AL.cache['rec-status'].data || []).find((x) => x.bank.id === el.dataset.bank); if (!r) return;
-  const cur = (r.bank.currency && r.bank.currency.code) || '';
-  const prior = r.lastReconciled;
-  AL.form({
-    title: `Reconcile ${r.bank.name}`, sub: prior ? `Reconciled to ${AL.date(prior.statementDate)}, closing ${AL.money(prior.closingBalance, cur)}` : 'First reconciliation of this account', submitLabel: 'Start', doneTitle: 'Reconciliation started',
-    fields: [
-      { k: 'statementDate', label: 'Statement date (last day)', type: 'date', required: true, max: AL.stiToday(), min: prior ? AL.recDay(prior.statementDate) : undefined },
-      { k: 'statementEndBalance', label: `Statement closing balance (${cur})`, type: 'number', step: '0.01', required: true },
-      ...(prior ? [] : [{ k: 'openingBalance', label: `Statement opening balance (${cur})`, type: 'number', step: '0.01', required: true, hint: 'The balance the first statement starts from.' }]),
-    ],
-    initial: { statementDate: AL.stiToday() },
-    validate: (v) => (prior && v.statementDate <= AL.recDay(prior.statementDate) ? 'The statement must end after the last reconciled date.' : ''),
-    onSubmit: async (v) => {
-      const s = await AL.post(`/cashbook/reconciliation/banks/${encodeURIComponent(r.bank.id)}/sessions`, { statementDate: v.statementDate, statementEndBalance: Number(v.statementEndBalance), ...(prior ? {} : { openingBalance: Number(v.openingBalance) }), reference: `REC-${v.statementDate}` });
-      AL.ui.rec.session = s.id;
-      return 'Import the statement or tick the entries on it.';
-    },
-    after: () => AL.recReload(),
-  });
-};
-AL.actions['rec-import'] = () => {
-  AL.form({
-    title: 'Import bank statement', sub: 'CSV in the bank statement template: Transaction Date, Value Date, Reference, Description, Debit, Credit, Balance (with Opening and Closing Balance rows).', submitLabel: 'Import', doneTitle: 'Statement imported',
-    fields: [{ k: 'file', label: 'Statement file (CSV)', type: 'file', required: true, wide: true }],
-    extra: `<div class="al-wide">${AL.btn('Download the template', 'rec-template', 'small', 'type="button"')}</div>`,
-    onSubmit: async () => {
-      const inp = document.querySelector('#alForm input[name="file"]');
-      const f = inp && inp.files && inp.files[0];
-      if (!f) throw new Error('Choose the statement file.');
-      const fd = new FormData(); fd.append('file', f);
-      const r = await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/statement`, fd);
-      const m = await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/auto-match`, {});
-      return `${AL.plural(r.lines, 'line')} imported; ${m.matched} matched automatically, ${m.stillUnmatched} to resolve.`;
-    },
-    after: () => AL.recReload(),
-  });
-};
-AL.actions['rec-template'] = () => {
-  const csv = 'Account Number,\nAccount Currency,\nOpening Balance,0.00\nClosing Balance,0.00\n\nTransaction Date,Value Date,Reference,Description,Debit,Credit,Balance\n';
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'bank-statement-template.csv'; document.body.appendChild(a); a.click(); a.remove();
-};
-AL.actions['rec-auto'] = (el) => AL.busy(el, async () => {
-  const m = await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/auto-match`, {});
-  AL.recReload(); return m;
-}, ['Auto-match done', (m) => `${m.matched} matched; ${m.stillUnmatched} still to resolve (no entry, or more than one equally likely).`]);
-AL.actions['rec-unmatch'] = (el) => AL.busy(el, async () => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/lines/${encodeURIComponent(el.dataset.item)}/unmatch`, {}); AL.recReload(); }, ['Unmatched', '']);
-AL.actions['rec-match'] = (el) => {
-  const d = AL.cache[`rec:${AL.ui.rec.session}`].data;
-  const it = d.items.find((i) => i.id === el.dataset.item); if (!it) return;
-  const cur = (d.bank && d.bank.currency && d.bank.currency.code) || '';
-  const inflow = it.credit > 0, amount = inflow ? it.credit : it.debit;
-  const used = new Set(d.items.filter((i) => i.entry).map((i) => i.entry.id));
-  const cands = d.entries.filter((x) => !used.has(x.id) && x.type === (inflow ? 'RECEIPT' : 'PAYMENT')).sort((a, b) => Math.abs(a.amount - amount) - Math.abs(b.amount - amount));
-  AL.form({
-    title: 'Match statement line', sub: `${AL.date(it.date)} · ${it.description} · ${inflow ? 'in' : 'out'} ${AL.money(amount, cur)}`, submitLabel: 'Match', doneTitle: 'Matched',
-    fields: [{ k: 'entry', label: `Cashbook ${inflow ? 'receipt' : 'payment'}`, type: 'select', required: true, wide: true, options: cands.map((x) => ({ value: x.id, label: `${AL.date(x.transactionDate)} · ${x.reference || x.description} · ${AL.money(x.amount, cur)}${Math.abs(x.amount - amount) > 0.005 ? ' (amount differs)' : ''}` })) }],
-    onSubmit: async (v) => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/lines/${encodeURIComponent(it.id)}/match`, { cashbookEntryId: v.entry }); return ''; },
-    after: () => AL.recReload(),
-  });
-};
-AL.actions['rec-book'] = (el) => AL.busy(el, async () => {
-  const d = AL.cache[`rec:${AL.ui.rec.session}`].data;
-  const it = d.items.find((i) => i.id === el.dataset.item); if (!it) return;
-  const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
-  const inflow = it.credit > 0;
-  const accts = ((lk.data && lk.data.accounts) || []).filter((a) => (inflow ? /^[48]/ : /^[56]/).test(String(a.accountNo)));
-  const cur = (d.bank && d.bank.currency && d.bank.currency.code) || '';
-  AL.form({
-    title: 'Book to cashbook', sub: `${AL.date(it.date)} · ${it.description} · ${inflow ? 'in' : 'out'} ${AL.money(inflow ? it.credit : it.debit, cur)}`, submitLabel: `Book ${inflow ? 'receipt' : 'payment'}`, doneTitle: 'Booked and matched',
-    fields: [
-      { k: 'glAccountId', label: inflow ? 'Income account (e.g. interest received)' : 'Expense account (e.g. bank charges)', type: 'select', required: true, wide: true, options: accts.map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` })) },
-      { k: 'description', label: 'Description', required: true, wide: true },
-    ],
-    initial: { description: it.description, glAccountId: (accts.find((a) => (inflow ? /interest/i : /bank charge|bank fee/i).test(a.accountName)) || {}).id },
-    onSubmit: async (v) => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/lines/${encodeURIComponent(it.id)}/book`, v); return `A cashbook ${inflow ? 'receipt' : 'payment'} is posted for it.`; },
-    after: () => AL.recReload(),
-  });
-});
-AL.actions['rec-finish'] = () => {
-  const d = AL.cache[`rec:${AL.ui.rec.session}`].data; const cur = (d.bank && d.bank.currency && d.bank.currency.code) || '';
-  AL.confirm({
-    title: 'Finish this reconciliation', confirmLabel: 'Finish', doneTitle: 'Reconciliation finished',
-    body: `${AL.plural(d.entries.filter((x) => x.ticked).length, 'entry')} are marked reconciled, closing at ${AL.money(d.summary.statementEndBalance, cur)}. Nothing can be booked to this account on or before ${AL.date(d.session.statementDate)} afterwards.`,
-    onConfirm: async () => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/finish`, {}); return ''; },
-    after: () => AL.recReload(),
-  });
-};
-AL.actions['rec-discard'] = () => AL.confirm({
-  title: 'Discard this reconciliation', danger: true, confirmLabel: 'Discard', doneTitle: 'Reconciliation discarded',
-  body: 'Its ticks and imported statement are removed; the cashbook is not changed.',
-  onConfirm: async () => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/discard`, {}); AL.ui.rec.session = ''; return ''; },
-  after: () => AL.recReload(),
-});
-AL.actions['rec-reopen'] = () => AL.confirm({
-  title: 'Reopen this reconciliation', danger: true, confirmLabel: 'Reopen', doneTitle: 'Reconciliation reopened', reason: 'Why it is reopened',
-  body: 'Its entries become unreconciled and it returns to draft; only the latest reconciliation of an account can be reopened.',
-  onConfirm: async (v) => { await AL.post(`/cashbook/reconciliation/sessions/${encodeURIComponent(AL.ui.rec.session)}/reopen`, { reason: v.reason }); return ''; },
-  after: () => AL.recReload(),
-});
+/* Bank Reconciliation is rendered by the shared React workflow in its persistent portal host. */
+AL.page('reconciliation', () => '<div class="v28-page"><div id="ac52LegacyReconciliationSlot" class="ac52-legacy-mount"></div></div>');
 
 } catch (e) { if (window.console) console.error("[acc-live] 40-reconciliation.js failed to load", e); }
 /* ---- accounting-live/45-cash.js ---- */
@@ -6891,18 +7831,20 @@ try {
 /* Cashbook: /accounting/cash-book — each bank account's cashbook and ledger balance (and any gap between them), the
  * cashbook register (receipts, payments, transfers) with filters, and receipts, payments, transfers and voids.
  * Data: /cashbook/position, /cashbook/entries, /cashbook/receipts|payments, /cashbook/transfers. */
-AL.ui.cash = AL.ui.cash || { bank: '', type: '', status: 'POSTED', from: '', to: '', q: '', page: 1 };
+AL.ui.cash = AL.ui.cash || { bank: '', type: '', status: '', from: '', to: '', q: '', page: 1 };
 AL.cashPos = () => AL.res('cash-pos', () => AL.get('/cashbook/position'));
 AL.cashList = () => {
   const u = AL.ui.cash;
-  const from = u.from || `${AL.stiToday().slice(0, 7)}-01`, to = u.to || AL.stiToday();
-  const qs = [`page=${u.page}`, 'limit=50', `startDate=${from}`, `endDate=${to}`, u.bank && `bankId=${u.bank}`, u.type && `type=${u.type}`, u.status && `status=${u.status}`, u.q && `search=${encodeURIComponent(u.q)}`].filter(Boolean).join('&');
-  return AL.res(`cash:${qs}`, () => AL.get(`/cashbook/entries?${qs}`));
+  const qs = [`page=${u.page}`, 'limit=50', u.from && `startDate=${encodeURIComponent(u.from)}`, u.to && `endDate=${encodeURIComponent(u.to)}`, u.bank && `bankId=${encodeURIComponent(u.bank)}`, u.type && `type=${encodeURIComponent(u.type)}`, u.status && `status=${encodeURIComponent(u.status)}`, u.q && `search=${encodeURIComponent(u.q)}`].filter(Boolean).join('&');
+  u.currentRequestKey = `cash:${qs}`;
+  return AL.res(u.currentRequestKey, () => AL.get(`/cashbook/entries?${qs}`));
 };
 AL.cashReload = () => { Object.keys(AL.cache).filter((k) => k === 'cash-pos' || k.startsWith('cash:')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
+AL.cashShowCreated = (reference) => { Object.assign(AL.ui.cash, { bank: '', type: '', status: '', from: '', to: '', q: reference || '', page: 1 }); };
 AL.cashStatus = { POSTED: ['Posted', 'ok'], PENDING: ['Awaiting allocation', 'warn'], VOIDED: ['Voided', 'bad'] };
 
 AL.page('cash', () => {
+  return '<div class="v28-page"><div id="ac52LegacyCashSlot" class="ac52-legacy-mount"></div></div>';
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting'), canVoid = AL.can('manage_ledger');
   const pos = AL.cashPos();
@@ -6912,35 +7854,36 @@ AL.page('cash', () => {
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const banks = pos.data;
   const byCur = {};
-  banks.forEach((b) => { const c = b.bank.currency || ''; byCur[c] = (byCur[c] || 0) + b.cashbookBalance; });
+  banks.forEach((b) => { const c = AL.currencyCode(b.bank.currency); byCur[c] = (byCur[c] || 0) + b.cashbookBalance; });
   const gaps = banks.filter((b) => b.difference != null && Math.abs(b.difference) >= 0.01);
   const one = Object.keys(byCur).length === 1 ? Object.keys(byCur)[0] : '';
   const kpis = AL.kpis([
-    ...Object.entries(byCur).map(([c, v]) => [`Cash at bank (${c})`, AL.money(v, c), `${AL.plural(banks.filter((b) => (b.bank.currency || '') === c).length, 'account')}`, v < 0 ? '#d92d20' : '#0878f6']),
+    ...Object.entries(byCur).map(([c, v]) => [`Cash at bank (${c || 'default currency'})`, AL.money(v, c), `${AL.plural(banks.filter((b) => AL.currencyCode(b.bank.currency) === c).length, 'account')}`, v < 0 ? '#d92d20' : '#0878f6']),
     ['In this month', AL.money(banks.reduce((t, b) => t + b.thisMonth.receipts, 0), one), 'Posted receipts'],
     ['Out this month', AL.money(banks.reduce((t, b) => t + b.thisMonth.payments, 0), one), 'Posted payments'],
     ['Awaiting allocation', String(banks.reduce((t, b) => t + b.pendingEntries, 0)), 'Customer / supplier amounts'],
     ['Not reconciled', String(banks.reduce((t, b) => t + b.unreconciledEntries, 0)), 'Posted entries', banks.some((b) => b.unreconciledEntries) ? '#f79009' : '#12b76a'],
   ]);
-  const bankRows = banks.map((b) => `<tr>
+  const bankRows = banks.map((b) => `<tr data-cash-bank-row data-id="${ae(b.bank.id)}" tabindex="0" role="button" aria-label="View ${ae(b.bank.name)} details">
     <td><strong>${ae(b.bank.name)}</strong><span class="v28-sub">${ae(b.bank.accountNumber || '')} · ${ae(b.bank.glAccount || 'no ledger account')}</span></td>
     <td>${ae(AL.money(b.cashbookBalance, b.bank.currency))}</td>
     <td>${b.ledgerBalance == null ? '—' : ae(AL.money(b.ledgerBalance, b.bank.currency))}${b.difference ? `<span class="v28-sub al-bad">Ledger differs by ${ae(AL.money(b.difference, b.bank.currency))}</span>` : ''}</td>
     <td>${ae(AL.money(b.thisMonth.receipts, b.bank.currency))}</td>
     <td>${ae(AL.money(b.thisMonth.payments, b.bank.currency))}</td>
-    <td>${b.unreconciledEntries ? `${ae(String(b.unreconciledEntries))} ${AL.btn('Reconcile', 'cash-rec', 'small')}` : AL.status('Reconciled', 'ok')}</td>
+    <td class="cash-bank-outstanding">${b.unreconciledEntries ? `${ae(String(b.unreconciledEntries))} <a href="#" role="button" class="cash-reconcile-link" data-al="cash-rec" aria-label="Reconcile ${ae(b.bank.name)}">Reconcile</a>` : AL.status('Reconciled', 'ok')}</td>
+    <td class="cash-bank-actions"><button type="button" class="v28-btn icon cash-view-btn" data-al="cash-bank-detail" data-id="${ae(b.bank.id)}" aria-label="View ${ae(b.bank.name)} details" title="View account details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="cash-view-label">View</span></button></td>
   </tr>`).join('');
   const gapNote = gaps.length ? `<div class="al-state al-note" role="status"><strong>Ledger and cashbook differ</strong><p>${gaps.map((b) => `${ae(b.bank.name)}: ${ae(AL.money(b.difference, b.bank.currency))}`).join(' · ')} — postings to the bank account made without a cashbook line (for example an investment placed or settled). They cannot be reconciled until they are in the cashbook.</p></div>` : '';
-  const banksPanel = AL.panel('Bank accounts', '', AL.table(['Account', 'Cashbook balance', 'Ledger balance', 'In this month', 'Out this month', 'Not reconciled'], bankRows, '980px'));
+  const banksPanel = AL.panel('Bank accounts', '', AL.table(['Account', 'Cashbook balance', 'Ledger balance', 'In this month', 'Out this month', 'Not reconciled', ''], bankRows, '980px'));
 
   // register
   const u = AL.ui.cash;
   const filters = `<div class="al-filters">
     <label class="v28-field"><span>Account</span><select class="v28-select" data-cash-f="bank"><option value="">All accounts</option>${banks.map((b) => `<option value="${ae(b.bank.id)}"${u.bank === b.bank.id ? ' selected' : ''}>${ae(b.bank.name)}</option>`).join('')}</select></label>
     <label class="v28-field"><span>Type</span><select class="v28-select" data-cash-f="type"><option value="">Receipts and payments</option><option value="RECEIPT"${u.type === 'RECEIPT' ? ' selected' : ''}>Receipts</option><option value="PAYMENT"${u.type === 'PAYMENT' ? ' selected' : ''}>Payments</option></select></label>
-    <label class="v28-field"><span>Status</span><select class="v28-select" data-cash-f="status"><option value="POSTED"${u.status === 'POSTED' ? ' selected' : ''}>Posted</option><option value="PENDING"${u.status === 'PENDING' ? ' selected' : ''}>Awaiting allocation</option><option value="VOIDED"${u.status === 'VOIDED' ? ' selected' : ''}>Voided</option><option value=""${!u.status ? ' selected' : ''}>All</option></select></label>
-    <label class="v28-field"><span>From</span><input class="v28-input" type="date" data-cash-f="from" value="${ae(u.from || `${AL.stiToday().slice(0, 7)}-01`)}"></label>
-    <label class="v28-field"><span>To</span><input class="v28-input" type="date" data-cash-f="to" value="${ae(u.to || AL.stiToday())}"></label>
+    <label class="v28-field"><span>Status</span><select class="v28-select" data-cash-f="status"><option value=""${!u.status ? ' selected' : ''}>All</option><option value="POSTED"${u.status === 'POSTED' ? ' selected' : ''}>Posted</option><option value="PENDING"${u.status === 'PENDING' ? ' selected' : ''}>Awaiting allocation</option><option value="VOIDED"${u.status === 'VOIDED' ? ' selected' : ''}>Voided</option></select></label>
+    <label class="v28-field"><span>From</span><input class="v28-input" type="date" data-cash-f="from" value="${ae(u.from)}"></label>
+    <label class="v28-field"><span>To</span><input class="v28-input" type="date" data-cash-f="to" value="${ae(u.to)}"></label>
     <label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-cash-f="q" value="${ae(u.q)}" placeholder="Reference or description"></label>
   </div>`;
   const e = AL.cashList();
@@ -6953,9 +7896,9 @@ AL.page('cash', () => {
       const st = AL.cashStatus[x.status] || [x.status, 'info'];
       const cp = x.counterpartyType === 'CUSTOMER' ? x.customer && x.customer.name : x.counterpartyType === 'SUPPLIER' ? x.vendor && x.vendor.name : x.glAccount && `${x.glAccount.accountNo} ${x.glAccount.accountName}`;
       const cur = ((banks.find((b) => b.bank.id === x.bankId) || {}).bank || {}).currency || '';
-      const acts = [];
-      if (x.status === 'POSTED' && canVoid && !x.isReconciled) acts.push(AL.btn('Void', 'cash-void', 'small danger', `data-id="${ae(x.id)}" data-ref="${ae(x.reference || x.description)}"`));
-      return `<tr>
+      const canVoidEntry = x.status === 'POSTED' && canVoid && !x.isReconciled;
+      const acts = `<div class="cash-entry-actions"><button type="button" class="v28-btn icon cash-view-btn" data-al="cash-detail" data-id="${ae(x.id)}" aria-label="View ${ae(x.reference || x.description || 'cashbook entry')} details" title="View entry details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/></svg><span class="cash-view-label">View</span></button>${canVoidEntry ? `<a href="#" role="button" class="cash-void-link" data-al="cash-void" data-id="${ae(x.id)}" data-ref="${ae(x.reference || x.description)}">Void</a>` : ''}</div>`;
+      return `<tr data-cash-entry-row data-id="${ae(x.id)}" tabindex="0" role="button" aria-label="View ${ae(x.reference || x.description || 'cashbook entry')} details">
         <td>${ae(AL.date(x.transactionDate))}</td>
         <td><strong>${ae(x.reference || '—')}</strong><span class="v28-sub">${ae(x.journalEntry ? x.journalEntry.referenceNumber || '' : '')}</span></td>
         <td class="al-wrap">${ae(x.description)}<span class="v28-sub">${ae(cp || '')}</span></td>
@@ -6963,7 +7906,7 @@ AL.page('cash', () => {
         <td>${x.type === 'RECEIPT' ? ae(AL.money(x.amount, cur)) : ''}</td>
         <td>${x.type === 'PAYMENT' ? ae(AL.money(x.amount, cur)) : ''}</td>
         <td>${AL.status(st[0], st[1])}${x.isReconciled ? '<span class="v28-sub">Reconciled</span>' : ''}${x.transferId ? '<span class="v28-sub">Transfer</span>' : ''}</td>
-        <td class="al-actions">${acts.join('')}</td>
+        <td class="al-actions cash-entry-action-cell">${acts}</td>
       </tr>`;
     }).join('');
     const pager = pg.pages > 1 ? `<div class="al-pager"><span class="v28-sub">Page ${pg.page} of ${pg.pages} · ${AL.plural(pg.total, 'entry')}</span>${pg.page > 1 ? AL.btn('Previous', 'cash-page', 'small', 'data-d="-1"') : ''}${pg.page < pg.pages ? AL.btn('Next', 'cash-page', 'small', 'data-d="1"') : ''}</div>` : '';
@@ -6972,15 +7915,78 @@ AL.page('cash', () => {
   return `<div class="v28-page">${head}${kpis}${gapNote}${banksPanel}${AL.panel('Cashbook register', '', `${filters}${reg}`)}</div>`;
 });
 AL.wire.cash = () => {
+  document.querySelectorAll('.v28-page tr[data-cash-bank-row]').forEach((row) => {
+    if (row.dataset.cashBankWired) return;
+    row.dataset.cashBankWired = '1';
+    row.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a, input, select, textarea, [data-al]')) return;
+      AL.actions['cash-bank-detail'](row);
+    });
+    row.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      AL.actions['cash-bank-detail'](row);
+    });
+  });
+  document.querySelectorAll('.v28-page tr[data-cash-entry-row]').forEach((row) => {
+    if (row.dataset.cashEntryWired) return;
+    row.dataset.cashEntryWired = '1';
+    row.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a, input, select, textarea, [data-al]')) return;
+      AL.actions['cash-detail'](row);
+    });
+    row.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      AL.actions['cash-detail'](row);
+    });
+  });
   document.querySelectorAll('[data-cash-f]').forEach((el) => {
     if (el.dataset.wired) return; el.dataset.wired = '1';
     const k = el.dataset.cashF;
-    const apply = () => { AL.ui.cash[k] = el.value; AL.ui.cash.page = 1; AL.redraw(); };
-    if (k === 'q') el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') apply(); }); else el.addEventListener('change', apply);
+    const apply = () => {
+      AL.ui.cash[k] = el.value;
+      AL.ui.cash.page = 1;
+      if (k !== 'q') { AL.redraw(); return; }
+      AL.ui.cash.searchRestore = { cursor: el.selectionStart, until: Date.now() + 5000 };
+      clearTimeout(AL.ui.cash.searchTimer);
+      AL.ui.cash.searchTimer = setTimeout(() => AL.redraw(), 250);
+    };
+    if (k === 'q') el.addEventListener('input', apply); else el.addEventListener('change', apply);
   });
+  const restore = AL.ui.cash.searchRestore;
+  if (restore) {
+    const input = document.querySelector('[data-cash-f="q"]');
+    if (input && restore.until > Date.now()) {
+      input.focus();
+      if (typeof restore.cursor === 'number') input.setSelectionRange(restore.cursor, restore.cursor);
+    }
+    const request = AL.cache[AL.ui.cash.currentRequestKey];
+    if (request && request.state !== 'loading') AL.ui.cash.searchRestore = null;
+    else if (restore.until <= Date.now()) AL.ui.cash.searchRestore = null;
+  }
 };
 AL.actions['cash-page'] = (el) => { AL.ui.cash.page = Math.max(1, AL.ui.cash.page + Number(el.dataset.d)); AL.redraw(); };
 AL.actions['cash-rec'] = () => AL.go('reconciliation');
+AL.cashFind = (id) => Object.keys(AL.cache).filter((k) => k.startsWith('cash:')).map((k) => AL.cache[k].data && AL.cache[k].data.entries || []).flat().find((x) => x.id === id);
+AL.actions['cash-detail'] = (el) => {
+  const x = AL.cashFind(el.dataset.id); if (!x) return;
+  const cur = AL.currencyCode(x.bank && x.bank.currency), st = AL.cashStatus[x.status] || [x.status, 'info'];
+  const cp = x.counterpartyType === 'CUSTOMER' ? x.customer && x.customer.name : x.counterpartyType === 'SUPPLIER' ? x.vendor && x.vendor.name : x.glAccount && `${x.glAccount.accountNo} ${x.glAccount.accountName}`;
+  const detail = [
+    ['Date', AL.date(x.transactionDate)], ['Type', x.type === 'RECEIPT' ? 'Receipt' : x.type === 'PAYMENT' ? 'Payment' : x.type],
+    ['Reference', x.reference || '—'], ['Description', x.description || '—'],
+    ['Bank account', x.bank && x.bank.name], ['Counterparty', cp || '—'],
+    ['Amount', AL.money(x.amount, cur)], ['Status', st[0]],
+    ['Reconciliation', x.isReconciled ? 'Reconciled' : 'Not reconciled'], ['Journal', x.journalEntry && (x.journalEntry.referenceNumber || x.journalEntry.id) || '—'],
+  ].map(([k, v]) => `<div class="cash-detail-item${k === 'Amount' ? ' is-amount' : ''}${k === 'Status' ? ` is-status ${x.status === 'POSTED' ? 'is-good' : x.status === 'VOIDED' ? 'is-bad' : ''}` : ''}"><span>${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: x.reference || 'Cashbook entry', sub: 'Cashbook entry detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="cash-detail-grid">${detail}</div></div>`, onSubmit: async () => false });
+};
+AL.actions['cash-bank-detail'] = (el) => {
+  const b = (AL.cache['cash-pos'] && AL.cache['cash-pos'].data || []).find((x) => x.bank && x.bank.id === el.dataset.id); if (!b) return;
+  const c = AL.currencyCode(b.bank.currency), detail = [['Account number', b.bank.accountNumber || '—'], ['Ledger account', b.bank.glAccount || '—'], ['Currency', c || '—'], ['Cashbook balance', AL.money(b.cashbookBalance, c)], ['Ledger balance', b.ledgerBalance == null ? '—' : AL.money(b.ledgerBalance, c)], ['Difference', b.difference == null ? '—' : AL.money(b.difference, c)], ['Unreconciled entries', String(b.unreconciledEntries || 0)], ['Pending allocation', String(b.pendingEntries || 0)]].map(([k, v]) => `<div class="cash-detail-item${k === 'Cashbook balance' ? ' is-amount' : ''}"><span>${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: b.bank.name, sub: 'Bank account detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="cash-detail-grid">${detail}</div></div>`, onSubmit: async () => false });
+};
 AL.actions['cash-void'] = (el) => AL.confirm({
   title: `Void ${el.dataset.ref}`, danger: true, confirmLabel: 'Void entry', doneTitle: 'Entry voided', reason: 'Why it is voided',
   body: 'A reversing journal is posted and the entry is marked void; it drops out of reconciliation.',
@@ -6989,65 +7995,94 @@ AL.actions['cash-void'] = (el) => AL.confirm({
 });
 AL.actions['cash-new'] = (el) => AL.busy(el, async () => {
   const receipt = el.dataset.t === 'R';
-  const [lk, custs, vends] = await Promise.all([(async () => { const r = AL.jeLookups(); if (r.pending) await r.pending; return r.data; })(), AL.get('/cashbook/customers').catch(() => []), AL.get('/cashbook/vendors').catch(() => [])]);
+  const vatRes = AL.vatRates();
+  const [lk, counterparties, pos] = await Promise.all([(async () => { const r = AL.jeLookups(); if (r.pending) await r.pending; return r.data; })(), AL.get(receipt ? '/cashbook/customers' : '/cashbook/vendors'), AL.get('/cashbook/position').catch(() => null), Promise.resolve(vatRes.pending).catch(() => undefined)]);
+  if (Array.isArray(pos) && AL.cache['cash-pos']) AL.cache['cash-pos'].data = pos; // fresh balances for the overdraft note
   const banks = (AL.cache['cash-pos'].data || []).map((b) => b.bank);
   const accounts = ((lk && lk.accounts) || []).filter((a) => !/^1[01]\d\d$/.test(String(a.accountNo)) || a.accountNo === '1160');
   const list = (x) => (Array.isArray(x) ? x : (x && (x.customers || x.vendors || x.items || x.data)) || []);
+  const partyType = receipt ? 'CUSTOMER' : 'SUPPLIER';
+  const partyKey = receipt ? 'customerId' : 'vendorId';
   AL.form({
-    title: receipt ? 'New receipt' : 'New payment', wide: true, submitLabel: receipt ? 'Post receipt' : 'Post payment', doneTitle: receipt ? 'Receipt recorded' : 'Payment recorded',
+    title: receipt ? 'New Cashbook Receipt' : 'New Cashbook Payment', wide: true, submitLabel: receipt ? 'Create Receipt' : 'Create Payment', doneTitle: receipt ? 'Receipt recorded' : 'Payment recorded',
     fields: [
-      { k: 'bankId', label: 'Bank account', type: 'select', required: true, blank: false, options: banks.map((b) => ({ value: b.id, label: `${b.name} (${b.currency || ''})` })) },
-      { k: 'transactionDate', label: 'Date', type: 'date', required: true, max: AL.stiToday() },
+      { k: 'bankId', label: 'Bank account', type: 'select', required: true, options: banks.map((b) => ({ value: b.id, label: `${b.name}${AL.currencyCode(b.currency) ? ` (${AL.currencyCode(b.currency)})` : ''}` })) },
       { k: 'amount', label: 'Amount', type: 'number', min: 0.01, step: '0.01', required: true },
-      { k: 'reference', label: receipt ? 'Reference (deposit slip, transfer ref)' : 'Reference (cheque no., transfer ref, ZIMRA code)' },
-      { k: 'description', label: 'Description', required: true, wide: true },
-      { k: 'counterpartyType', label: receipt ? 'Received from' : 'Paid to', type: 'select', required: true, blank: false, options: [{ value: 'GL', label: 'An account (income, expense, other)' }, { value: 'CUSTOMER', label: 'A customer' }, { value: 'SUPPLIER', label: 'A supplier' }] },
-      { k: 'glAccountId', label: 'Account', type: 'select', options: accounts.map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` })) },
-      { k: 'customerId', label: 'Customer', type: 'select', options: list(custs).map((c) => ({ value: c.id, label: c.name })) },
-      { k: 'vendorId', label: 'Supplier', type: 'select', options: list(vends).map((v) => ({ value: v.id, label: v.name || v.companyName })) },
-      { k: 'vatCode', label: 'VAT', type: 'select', blank: false, options: [{ value: 'EXEMPT', label: 'Exempt / no VAT' }, { value: '0%', label: 'Zero-rated' }, { value: '15.5%', label: 'Standard 15.5%' }] },
+      { k: 'description', label: 'Description', type: 'textarea', rows: 3, required: true },
+      { k: 'reference', label: 'Reference', required: true },
+      { k: 'counterpartyType', label: 'Counterparty Type', type: 'select', required: true, blank: false, options: [{ value: partyType, label: receipt ? 'Customer' : 'Vendor' }, { value: 'GL', label: 'GL Account' }] },
+      { k: partyKey, label: receipt ? 'Customer' : 'Vendor', type: 'select', blankLabel: receipt ? 'Select customer…' : 'Select vendor…', options: list(counterparties).map((c) => ({ value: c.id, label: c.name || c.companyName })) },
+      { k: 'glAccountId', label: 'GL Account', type: 'select', blankLabel: 'Select GL account…', options: accounts.map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` })) },
+      { k: 'transactionDate', label: 'Transaction Date', type: 'date', required: true, max: AL.stiToday() },
+      { k: 'vatCode', label: 'VAT', type: 'select', blank: false, options: [{ value: 'EXEMPT', label: 'Exempt / no VAT' }, { value: '0%', label: 'Zero-rated' }, { value: '15.5%', label: `Standard ${AL.vatPercentFor(AL.currencyCode((banks[0] || {}).currency))}%` }] },
     ],
-    initial: { bankId: (banks[0] || {}).id, transactionDate: AL.stiToday(), counterpartyType: 'GL', vatCode: 'EXEMPT' },
+    initial: { bankId: (banks[0] || {}).id, transactionDate: AL.stiToday(), counterpartyType: partyType, vatCode: 'EXEMPT' },
+    // the standard VAT option is the bank currency's rate (Settings > VAT rates); a payment that overdraws the bank is warned about, not refused
+    onInput: (v, fm) => {
+      const b = banks.find((x) => x.id === v.bankId), std = fm.elements.vatCode && [...fm.elements.vatCode.options].find((o) => o.value === '15.5%');
+      if (std && b) std.textContent = `Standard ${AL.vatPercentFor(AL.currencyCode(b.currency))}%`;
+      AL.formWarn(receipt ? '' : AL.overdraftNote(v.bankId, v.amount));
+    },
     validate: (v) => {
       if (!(Number(v.amount) > 0)) return 'The amount must be more than zero.';
       if (v.transactionDate > AL.stiToday()) return 'The date cannot be in the future.';
       if (v.counterpartyType === 'GL' && !v.glAccountId) return 'Choose the account.';
-      if (v.counterpartyType === 'CUSTOMER' && !v.customerId) return 'Choose the customer.';
-      if (v.counterpartyType === 'SUPPLIER' && !v.vendorId) return 'Choose the supplier.';
+      if (v.counterpartyType === partyType && !v[partyKey]) return receipt ? 'Choose the customer.' : 'Choose the vendor.';
       return '';
     },
     onSubmit: async (v) => {
       const body = { bankId: v.bankId, transactionDate: v.transactionDate, amount: Number(v.amount), reference: v.reference || undefined, description: v.description, counterpartyType: v.counterpartyType, vatCode: v.vatCode, ...(v.counterpartyType === 'GL' ? { glAccountId: v.glAccountId } : v.counterpartyType === 'CUSTOMER' ? { customerId: v.customerId } : { vendorId: v.vendorId }) };
       const r = await AL.post(`/cashbook/${receipt ? 'receipts' : 'payments'}`, body);
-      const t = r && (r.transaction || r);
-      return t && t.status === 'PENDING' ? 'Saved; allocate it to the invoices it settles to post it.' : 'Posted to the ledger.';
+      const t = r && (r.transaction || r), warn = AL.warningText(r);
+      AL.cashShowCreated(v.reference);
+      return (t && t.status === 'PENDING' ? 'Saved; allocate it to the invoices it settles to post it.' : 'Posted to the ledger.') + (warn ? ` ${warn}.` : '');
     },
     after: () => AL.cashReload(),
   });
+  const form = document.getElementById('alForm');
+  if (!form) return;
+  form.classList.add('cash-legacy-form');
+  form.closest('.v28-modal').classList.add('cash-legacy-modal');
+  const type = form.elements.counterpartyType;
+  const toggle = () => {
+    const isGL = type.value === 'GL';
+    form.elements[partyKey].closest('label').hidden = isGL;
+    form.elements.glAccountId.closest('label').hidden = !isGL;
+    form.elements.vatCode.closest('label').hidden = !isGL;
+  };
+  type.addEventListener('change', toggle);
+  toggle();
 });
-AL.actions['cash-transfer'] = () => {
+AL.actions['cash-transfer'] = (el) => AL.busy(el, async () => {
+  const pos = await AL.get('/cashbook/position').catch(() => null);
+  if (Array.isArray(pos) && AL.cache['cash-pos']) AL.cache['cash-pos'].data = pos; // fresh balances for the overdraft note
   const banks = (AL.cache['cash-pos'].data || []).map((b) => b.bank);
   AL.form({
-    title: 'Transfer between accounts', submitLabel: 'Post transfer', doneTitle: 'Transfer posted',
+    title: 'New Cashbook Transfer', wide: true, submitLabel: 'Create Transfer', doneTitle: 'Transfer posted',
     fields: [
-      { k: 'fromBankId', label: 'From', type: 'select', required: true, options: banks.map((b) => ({ value: b.id, label: `${b.name} (${b.currency || ''})` })) },
-      { k: 'toBankId', label: 'To', type: 'select', required: true, options: banks.map((b) => ({ value: b.id, label: `${b.name} (${b.currency || ''})` })) },
-      { k: 'transferDate', label: 'Date', type: 'date', required: true, max: AL.stiToday() },
-      { k: 'amount', label: 'Amount', type: 'number', min: 0.01, step: '0.01', required: true },
-      { k: 'reference', label: 'Reference' },
-      { k: 'description', label: 'Description', required: true, wide: true },
+      { k: 'fromBankId', label: 'From Bank', type: 'select', required: true, options: banks.map((b) => ({ value: b.id, label: `${b.name}${AL.currencyCode(b.currency) ? ` (${AL.currencyCode(b.currency)})` : ''}` })) },
+      { k: 'toBankId', label: 'To Bank', type: 'select', required: true, options: banks.map((b) => ({ value: b.id, label: `${b.name}${AL.currencyCode(b.currency) ? ` (${AL.currencyCode(b.currency)})` : ''}` })) },
+      { k: 'amount', label: 'Amount', type: 'number', min: 0.01, step: '0.01', required: true, wide: true },
+      { k: 'description', label: 'Description', type: 'textarea', rows: 3, required: true, wide: true },
+      { k: 'reference', label: 'Reference', required: true },
+      { k: 'projectCode', label: 'Project Code' },
+      { k: 'transferDate', label: 'Transfer Date', type: 'date', required: true, max: AL.stiToday(), wide: true },
     ],
     initial: { transferDate: AL.stiToday() },
     validate: (v) => {
       if (v.fromBankId === v.toBankId) return 'Choose two different accounts.';
       const a = banks.find((b) => b.id === v.fromBankId), b = banks.find((x) => x.id === v.toBankId);
-      if (a && b && a.currency !== b.currency) return 'Both accounts must be in the same currency; a currency exchange is booked as a payment and a receipt at the day\'s rate.';
+      if (a && b && AL.currencyCode(a.currency) !== AL.currencyCode(b.currency)) return 'Both accounts must be in the same currency; a currency exchange is booked as a payment and a receipt at the day\'s rate.';
+      if (v.transferDate > AL.stiToday()) return 'The date cannot be in the future.';
       return Number(v.amount) > 0 ? '' : 'The amount must be more than zero.';
     },
-    onSubmit: async (v) => { await AL.post('/cashbook/transfers', { ...v, amount: Number(v.amount) }); return 'Both accounts are updated.'; },
+    onInput: (v) => AL.formWarn(AL.overdraftNote(v.fromBankId, v.amount)),
+    onSubmit: async (v) => { const r = await AL.post('/cashbook/transfers', { ...v, amount: Number(v.amount) }); AL.cashShowCreated(v.reference); const warn = AL.warningText(r); return 'Both accounts are updated.' + (warn ? ` ${warn}.` : ''); },
     after: () => AL.cashReload(),
   });
-};
+  const form = document.getElementById('alForm');
+  if (form) { form.classList.add('cash-legacy-form', 'cash-legacy-transfer'); form.closest('.v28-modal').classList.add('cash-legacy-modal'); }
+});
 
 } catch (e) { if (window.console) console.error("[acc-live] 45-cash.js failed to load", e); }
 /* ---- accounting-live/50-fx.js ---- */
@@ -7058,47 +8093,82 @@ try {
  * as a draft journal for an approver (only the movement since the last revaluation is booked).
  * Data: /accounting/multi-currency/rates, /exposure, /revaluation, /accounting/jobs (the daily rate job). */
 AL.fxLoad = () => AL.res('fx', async () => {
+  const fetchAllRates = async () => {
+    const limit = 500, first = await AL.get(`/accounting/multi-currency/rates?limit=${limit}&page=1`);
+    const rows = [...((first && first.rates) || [])], pages = Math.max(1, Number(first && first.totalPages) || 1);
+    for (let page = 2; page <= pages; page++) {
+      const next = await AL.get(`/accounting/multi-currency/rates?limit=${limit}&page=${page}`);
+      rows.push(...((next && next.rates) || []));
+    }
+    return { ...first, rates: rows };
+  };
   const [rates, exposure, jobs] = await Promise.all([
-    AL.get('/accounting/multi-currency/rates?limit=60'),
+    fetchAllRates(),
     AL.get('/accounting/multi-currency/exposure'),
     AL.get('/accounting/jobs').catch(() => null),
   ]);
+  // display only: the ISO-style ZIG code reads as the currency's name "ZiG"; the codes in the data are untouched
+  if (rates) [rates.rates, rates.latest].forEach((arr) => Array.isArray(arr) && arr.forEach((r) => { if (r && typeof r.pair === 'string') r.pair = r.pair.replace(/ZIG/g, 'ZiG'); }));
   return { rates, exposure, rateJob: jobs && (jobs.jobs || []).find((j) => j.key === 'rates.daily') };
 });
-AL.fxSource = { URL: 'Official daily rate', MANUAL: 'Entered by finance', TABLE: 'Rate table' };
+AL.ccyName = (c) => (/^ZIG$/i.test(String(c || '')) ? 'ZiG' : c);
+AL.fxSource = { RBZ_ASK: 'RBZ published ASK rate (USD/ZWG)', MANUAL_ASK: 'Manual ask rate', ZIMRATE_ASK: 'Provider ask quote', RBZ_AVG: 'Superseded RBZ AVG (mid, not used)', MANUAL_MID: 'Superseded manual mid-rate (not used)', ZIMRATE_MID: 'Superseded midpoint (not used)', URL: 'Legacy quote (basis unverified)', MANUAL: 'Legacy manual rate (basis unverified)', TABLE: 'Rate table (basis unverified)' };
 AL.fxRate = (v) => (v == null ? '—' : Number(v).toLocaleString('en-US', { maximumFractionDigits: 6 }));
+AL.fxIsUsableAsk = (r) => ['RBZ_ASK', 'MANUAL_ASK', 'ZIMRATE_ASK'].includes(String(r.source || '').toUpperCase());
+AL.ui.fx = AL.ui.fx || { q: '', dateFrom: '', dateTo: '', page: 1, pageSize: 10 };
+AL.fxFiltered = () => {
+  const u = AL.ui.fx, d = AL.cache.fx && AL.cache.fx.data, rows = ((d && d.rates && d.rates.rates) || []).filter(AL.fxIsUsableAsk), q = String(u.q || '').trim().toLowerCase();
+  return rows.filter((r) => {
+    const day = String(r.date || '').slice(0, 10), text = `${r.pair} ${r.from} ${r.to} ${AL.fxSource[r.source] || r.source || ''} ${r.createdBy || ''}`.toLowerCase();
+    return (!q || text.includes(q)) && (!u.dateFrom || day >= u.dateFrom) && (!u.dateTo || day <= u.dateTo);
+  });
+};
+AL.fxExportSpec = () => {
+  const rows = AL.fxFiltered(), u = AL.ui.fx;
+  return { title: 'Foreign Exchange Ask-Rate Register', subtitle: 'USD/ZWG uses the value published in the RBZ ASK RATE column; other manually entered rates are recorded as ask rates.', filename: 'accounting-fx-ask-rates', landscape: true,
+    meta: [['Rates', String(rows.length)], ['Date range', `${u.dateFrom || 'All dates'} to ${u.dateTo || 'Today'}`], ['Search', u.q || 'All pairs']],
+    columns: ['Effective date', 'Currency pair', 'Rate', 'Rate source', 'Recorded by', 'Recorded at'],
+    rows: rows.map((r) => [AL.date(r.date), r.pair, Number(r.rate), AL.fxSource[r.source] || r.source || '', r.createdBy || '', AL.dateTime(r.createdAt)]),
+    note: 'Rates are stored by effective date. Corrections require a reason and remain recorded in the audit trail.' };
+};
 
 AL.page('fx', () => {
   AL.meLoad();
   const canEnter = AL.can('manage_accounting'), canRun = AL.can('manage_ledger');
   const e = AL.fxLoad();
-  const acts = [canEnter ? AL.btn('Enter a rate', 'fx-add', 'primary') : '', canRun ? AL.btn("Fetch today's official rate", 'fx-fetch') : ''].join('');
+  const acts = [AL.exportBtns('fx-export'), canEnter ? AL.btn('Import rates', 'fx-import-open') : '', canEnter ? AL.btn('Enter a rate', 'fx-add', 'primary') : '', canRun ? AL.btn("Fetch today's official rate", 'fx-fetch') : ''].join('');
   const head = AL.head('Treasury and reporting', 'FX Rates and Revaluation', 'The rates postings are converted with, what is held in each foreign currency, and its month-end revaluation.', acts);
   const g = AL.gate(e, { key: 'fx', errorTitle: 'Exchange rates could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const { rates, exposure, rateJob } = e.data;
   const base = rates.baseCurrency || exposure.baseCurrency || '';
   const today = AL.stiToday();
-  const latest = rates.latest || [];
+  const latest = (rates.latest || []).filter(AL.fxIsUsableAsk);
   const stale = latest.filter((r) => String(r.date).slice(0, 10) < today);
   const missing = (exposure.currencies || []).filter((c) => c.missingRate);
   const kpis = AL.kpis([
     ...latest.slice(0, 3).map((r) => [r.pair, AL.fxRate(r.rate), `${AL.date(r.date)} · ${AL.fxSource[r.source] || r.source}${r.previous ? ` · ${r.rate >= r.previous.rate ? '+' : ''}${(((r.rate - r.previous.rate) / r.previous.rate) * 100).toFixed(2)}% on ${AL.date(r.previous.date)}` : ''}`, String(r.date).slice(0, 10) < today ? '#f79009' : '#0878f6']),
     ['Missing rates', String(missing.length), missing.length ? `No rate for ${missing.map((c) => c.currency).join(', ')}` : 'Every currency held has a rate', missing.length ? '#d92d20' : '#12b76a'],
-    ['Daily official rate', rateJob && rateJob.lastRun ? (rateJob.lastRun.status === 'succeeded' ? 'Fetched' : 'Failed') : 'Not run', rateJob && rateJob.lastRun ? AL.dateTime(rateJob.lastRun.startedAt) : 'Scheduled 09:00', rateJob && rateJob.lastRun && rateJob.lastRun.status !== 'succeeded' ? '#d92d20' : '#12b76a'],
+    ['Daily official rate', rateJob && rateJob.lastRun ? (rateJob.lastRun.status === 'succeeded' ? 'Fetched' : 'Failed') : 'Not run', rateJob && rateJob.lastRun ? AL.dateTime(rateJob.lastRun.startedAt) : 'Scheduled 06:00 Harare time', rateJob && rateJob.lastRun && rateJob.lastRun.status !== 'succeeded' ? '#d92d20' : '#12b76a'],
   ]);
   const staleNote = stale.length ? `<div class="al-state al-note" role="status"><strong>Not rated today</strong><p>${stale.map((r) => `${ae(r.pair)} was last rated on ${ae(AL.date(r.date))}`).join(' · ')}; postings today use that rate until today's is recorded.</p></div>` : '';
 
   // exposure by currency
   const expo = (exposure.currencies || []).map((c) => {
     const rows = c.items.map((i) => `<tr><td>${ae(i.kind)}<span class="v28-sub">${AL.plural(i.count, 'item')}</span></td><td>${ae(AL.money(i.amount, c.currency))}</td><td>${i.inBase == null ? '—' : ae(AL.money(i.inBase, base))}</td></tr>`).join('');
-    return AL.panel(`${c.currency} exposure`, c.ratePerBase ? `At ${AL.fxRate(c.ratePerBase)} ${c.currency} per ${base}` : `No ${base}/${c.currency} rate yet: enter one to translate`, AL.table([`Held in ${c.currency}`, c.currency, base], `${rows}<tr class="al-total"><td><strong>Net</strong></td><td><strong>${ae(AL.money(c.net, c.currency))}</strong></td><td><strong>${c.netInBase == null ? '—' : ae(AL.money(c.netInBase, base))}</strong></td></tr>`, '560px'));
+    return AL.panel(`${AL.ccyName(c.currency)} exposure`, c.ratePerBase ? `At ${AL.fxRate(c.ratePerBase)} ${AL.ccyName(c.currency)} per ${base}` : `No ${base}/${c.currency} rate yet: enter one to translate`, AL.table([`Held in ${AL.ccyName(c.currency)}`, AL.ccyName(c.currency), base], `${rows}<tr class="al-total"><td><strong>Net</strong></td><td><strong>${ae(AL.money(c.net, c.currency))}</strong></td><td><strong>${c.netInBase == null ? '—' : ae(AL.money(c.netInBase, base))}</strong></td></tr>`, '560px'));
   }).join('');
 
   // the rate table
-  const tr = (rates.rates || []).map((r) => `<tr><td>${ae(AL.date(r.date))}</td><td><strong>${ae(r.pair)}</strong></td><td>${ae(AL.fxRate(r.rate))}</td><td>${ae(AL.fxSource[r.source] || r.source)}</td><td>${ae(r.createdBy || '—')}<span class="v28-sub">${ae(AL.dateTime(r.createdAt))}</span></td><td class="al-actions">${canEnter ? AL.btn('Correct', 'fx-correct', 'small', `data-id="${ae(r.id)}"`) : ''}</td></tr>`).join('');
-  const table = AL.panel('Rate table', `The latest ${AL.plural((rates.rates || []).length, 'rate')}`, tr ? AL.table(['Date', 'Pair', 'Rate', 'Source', 'Recorded by', ''], tr, '820px') : AL.empty('No rates recorded yet.'));
-  return `<div class="v28-page">${head}${kpis}${staleNote}<div class="al-grid-auto">${expo}</div>${AL.fxRevalPanel(canEnter)}${table}</div>`;
+  const filtered = AL.fxFiltered(), u = AL.ui.fx, pageSize = Math.max(1, Number(u.pageSize) || 10), pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  u.page = Math.min(Math.max(1, Number(u.page) || 1), pages);
+  const visibleRates = filtered.slice((u.page - 1) * pageSize, u.page * pageSize);
+  const tr = visibleRates.map((r) => `<tr><td>${ae(AL.date(r.date))}</td><td><strong>${ae(r.pair)}</strong></td><td>${ae(AL.fxRate(r.rate))}</td><td>${ae(AL.fxSource[r.source] || r.source)}</td><td>${ae(r.createdBy || '—')}<span class="v28-sub">${ae(AL.dateTime(r.createdAt))}</span></td><td class="al-actions"><a href="#" class="al-fx-row-action" data-al="fx-detail" data-id="${ae(r.id)}" aria-label="Open ${ae(r.pair)} rate details">Open</a>${canEnter ? `<a href="#" class="al-fx-row-action" data-al="fx-correct" data-id="${ae(r.id)}" aria-label="Correct ${ae(r.pair)} rate">Correct</a>` : ''}</td></tr>`).join('');
+  const from = filtered.length ? (u.page - 1) * pageSize + 1 : 0, to = Math.min(u.page * pageSize, filtered.length);
+  const pager = `<div class="al-pager" role="navigation" aria-label="Exchange rate pages"><span>Showing ${from} to ${to} of ${filtered.length} rates</span><div>${AL.btn('Previous', 'fx-page', 'small', `data-page="${u.page - 1}"${u.page <= 1 ? ' disabled' : ''}`)}<span class="v28-sub">Page ${u.page} of ${pages}</span>${AL.btn('Next', 'fx-page', 'small', `data-page="${u.page + 1}"${u.page >= pages ? ' disabled' : ''}`)}</div></div>`;
+  const filters = `<div class="al-filters"><label class="v28-field al-grow"><span>Search rates</span><input class="v28-input" type="search" data-fx-filter="q" value="${ae(u.q || '')}" placeholder="Currency pair, source or recorder"></label><label class="v28-field"><span>From date</span><input class="v28-input" type="date" data-fx-filter="dateFrom" value="${ae(u.dateFrom || '')}"></label><label class="v28-field"><span>To date</span><input class="v28-input" type="date" data-fx-filter="dateTo" value="${ae(u.dateTo || '')}" max="${ae(today)}"></label></div>`;
+  const table = AL.panel('Rate table', `${AL.plural(filtered.length, 'rate')} in this view`, `${filters}${tr ? `${AL.table(['Date', 'Pair', 'Rate', 'Source', 'Recorded by', ''], tr, '900px')}${pager}` : AL.empty(u.q || u.dateFrom || u.dateTo ? 'No rates match these filters.' : 'No rates recorded yet.')}`);
+  return `<div class="v28-page al-fx-page">${head}${kpis}${staleNote}<div class="al-grid-auto">${expo}</div>${AL.fxRevalPanel(canEnter)}${table}</div>`;
 });
 /** Month-end revaluation: the last month end by default. */
 AL.ui.fxr = AL.ui.fxr || { asOf: '' };
@@ -7112,10 +8182,24 @@ AL.fxRevalPanel = (canPrepare) => {
   const g = AL.gate(e, { key, errorTitle: 'The revaluation could not be worked out' });
   if (g) return AL.panel('Month-end revaluation', '', `${pick}${g}`);
   const d = e.data || {}, base = d.baseCurrency || '';
-  const rows = (d.rows || []).map((r) => `<tr><td>${ae(r.account)}</td><td>${ae(r.currency)}</td><td class="num">${ae(AL.money(r.native, r.currency))}</td><td class="num">${r.closingRate == null ? '<span class="al-bad">No rate</span>' : ae(AL.fxRate(1 / r.closingRate))}</td><td class="num">${r.revalued == null ? '—' : ae(AL.money(r.revalued, base))}</td><td class="num">${ae(AL.money(r.carrying, base))}</td><td class="num">${r.difference == null ? '—' : `<strong class="${r.difference < 0 ? 'al-bad' : r.difference > 0 ? 'al-ok' : ''}">${ae(AL.money(r.difference, base))}</strong>`}</td></tr>`).join('');
+  const rows = (d.rows || []).map((r) => `<tr><td>${ae(r.account)}</td><td>${ae(AL.ccyName(r.currency))}</td><td class="num">${ae(AL.money(r.native, r.currency))}</td><td class="num">${r.closingRate == null ? '<span class="al-bad">No rate</span>' : ae(AL.fxRate(1 / r.closingRate))}</td><td class="num">${r.revalued == null ? '—' : ae(AL.money(r.revalued, base))}</td><td class="num">${ae(AL.money(r.carrying, base))}</td><td class="num">${r.difference == null ? '—' : `<strong class="${r.difference < 0 ? 'al-bad' : r.difference > 0 ? 'al-ok' : ''}">${ae(AL.money(r.difference, base))}</strong>`}</td></tr>`).join('');
   return AL.panel('Month-end revaluation', `Foreign-currency balances at ${AL.date(asOf)}, closing rate per ${base}`, `${pick}${rows ? AL.table(['Account', 'Currency', 'Balance', 'Closing rate', `At closing rate (${base})`, `Carried at (${base})`, 'Gain / loss'], rows + `<tr class="al-total"><td colspan="6"><strong>Net unrealised ${d.total >= 0 ? 'gain' : 'loss'}</strong></td><td class="num"><strong>${ae(AL.money(d.total, base))}</strong></td></tr>`, '980px') : AL.empty('No foreign-currency balances to revalue at this date.')}`);
 };
-AL.wire.fx = () => { document.querySelectorAll('[data-fxr-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.fxr.asOf = el.value; AL.redraw(); }); }); };
+AL.wire.fx = () => {
+  document.querySelectorAll('[data-fxr-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.fxr.asOf = el.value; AL.redraw(); }); });
+  document.querySelectorAll('[data-fx-filter]').forEach((el) => {
+    if (el.dataset.wired) return; el.dataset.wired = '1';
+    el.addEventListener(el.type === 'search' ? 'input' : 'change', () => {
+      const key = el.dataset.fxFilter, position = el.type === 'search' ? el.selectionStart : null;
+      AL.ui.fx[key] = el.value; AL.ui.fx.page = 1; AL.redraw();
+      if (key === 'q') { const next = document.querySelector('[data-fx-filter="q"]'); if (next) { next.focus(); if (position !== null) next.setSelectionRange(position, position); } }
+    });
+  });
+  const file = document.querySelector('#fxImportFile');
+  if (file && !file.dataset.wired) { file.dataset.wired = '1'; file.addEventListener('change', () => AL.fxValidateImport(file.files && file.files[0])); }
+};
+AL.actions['fx-page'] = (el) => { AL.ui.fx.page = Math.max(1, Number(el.dataset.page) || 1); AL.redraw(); };
+AL.actions['fx-export'] = (el) => { const spec = AL.fxExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no rates in this view.', 'bad'); return AL.exportRun(el, spec, 'exchange rates'); };
 AL.actions['fxr-prepare'] = (el) => AL.busy(el, async () => { const r = await AL.post('/accounting/multi-currency/revaluation', { asOf: el.dataset.asof }); Object.keys(AL.cache).filter((k) => k.startsWith('fxr:')).forEach((k) => delete AL.cache[k]); AL.redraw(); return r; },
   ['Revaluation prepared', (r) => (r && r.journal ? `${r.journal.referenceNumber}: ${r.lines} balance${r.lines === 1 ? '' : 's'}, net ${AL.money(r.net)}. An approver posts it from the Approval Queue.` : '')]);
 
@@ -7128,7 +8212,7 @@ AL.fxForm = (init = {}) => {
       { k: 'from', label: 'From (1 unit of)', type: 'select', required: true, blank: false, options: codes },
       { k: 'to', label: 'To', type: 'select', required: true, blank: false, options: codes },
       { k: 'date', label: 'Date', type: 'date', required: true, max: AL.stiToday() },
-      { k: 'rate', label: 'Rate', type: 'number', step: 'any', min: 0, required: true },
+      { k: 'rate', label: 'Ask rate', type: 'number', step: 'any', min: 0, required: true },
       { k: 'reason', label: init.id ? 'Why it is corrected' : 'Source or note', type: 'textarea', wide: true, required: !!init.id },
     ],
     initial: { from: init.from || (d.rates && d.rates.baseCurrency) || 'USD', to: init.to || codes.find((c) => c !== ((d.rates && d.rates.baseCurrency) || 'USD')), date: init.date ? String(init.date).slice(0, 10) : AL.stiToday(), rate: init.rate || '' },
@@ -7138,13 +8222,103 @@ AL.fxForm = (init = {}) => {
   });
 };
 AL.actions['fx-add'] = () => AL.fxForm();
+AL.fxImportHeaders = ['From Currency', 'To Currency', 'Date (YYYY-MM-DD)', 'Ask Rate', 'Reason'];
+AL.fxImportState = { rows: [], errors: [], file: '', validating: false };
+AL.fxCsvParse = (text) => {
+  const out = []; let row = [], cell = '', quoted = false;
+  text = String(text || '').replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) { if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') quoted = false; else cell += ch; }
+    else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell.replace(/\r$/, '')); if (row.some((x) => x.trim())) out.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  row.push(cell.replace(/\r$/, '')); if (row.some((x) => x.trim())) out.push(row);
+  if (!out.length) return [];
+  const norm = (v) => String(v || '').toLowerCase().replace(/[^a-z]/g, '');
+  const headers = out.shift().map(norm), find = (...names) => headers.findIndex((h) => names.includes(h));
+  const idx = { from: find('fromcurrency', 'from'), to: find('tocurrency', 'to'), date: find('dateyyyymmdd', 'date', 'effectivedate'), rate: find('askrate', 'rate', 'exchangerate'), reason: find('reason', 'sourceornote', 'note') };
+  if ([idx.from, idx.to, idx.date, idx.rate].some((i) => i < 0)) return { error: 'Use the downloadable template with From Currency, To Currency, Date, and Ask Rate columns.' };
+  return out.map((cells) => ({ from: String(cells[idx.from] || '').trim().toUpperCase(), to: String(cells[idx.to] || '').trim().toUpperCase(), date: String(cells[idx.date] || '').trim().slice(0, 10), rate: String(cells[idx.rate] || '').trim(), reason: idx.reason < 0 ? '' : String(cells[idx.reason] || '').trim() }));
+};
+AL.fxImportTemplate = () => {
+  const rows = [AL.fxImportHeaders];
+  AL.saveText(`\uFEFF${rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n')}`, 'fx-rate-import-template.csv');
+};
+AL.fxDrawImportStatus = () => {
+  const s = AL.fxImportState, status = document.getElementById('fxImportStatus'); if (!status) return;
+  status.innerHTML = s.validating ? '<p class="v28-sub" role="status">Checking file columns, currencies, dates, duplicates and corrections...</p>'
+    : !s.file ? '<p class="v28-sub">Choose a CSV file. The rows are checked automatically before import.</p>'
+    : s.errors.length ? `<div class="al-state al-error"><strong>Correct these rows before importing</strong><ul>${s.errors.slice(0, 20).map((x) => `<li>${ae(x)}</li>`).join('')}</ul></div>`
+    : `<p class="al-state al-success" role="status">${s.rows.length} rates checked. Ready to import${s.corrections ? `; ${s.corrections} existing rate(s) will be corrected with an audit reason` : ''}.</p>`;
+  const button = document.querySelector('#alOverlay [data-al="form-submit"]');
+  if (button) button.disabled = s.validating || !s.file || !!s.errors.length || !s.rows.length;
+};
+AL.fxValidateImport = async (file) => {
+  const s = AL.fxImportState = { rows: [], errors: [], file: file && file.name || '', validating: Boolean(file), corrections: 0 };
+  AL.fxDrawImportStatus(); if (!file) return;
+  try {
+    if (!/\.csv$/i.test(file.name) || file.size > 5 * 1024 * 1024) throw new Error('Choose a CSV file no larger than 5 MB.');
+    const parsed = AL.fxCsvParse(await file.text()); if (parsed.error) throw new Error(parsed.error);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error('The CSV has no exchange-rate rows.');
+    if (parsed.length > 500) throw new Error('Import up to 500 exchange-rate rows at a time.');
+    const d = AL.cache.fx && AL.cache.fx.data || {}, codes = new Set([...((d.rates && d.rates.latest) || []).flatMap((r) => [r.from, r.to]), d.rates && d.rates.baseCurrency, ...((d.exposure && d.exposure.currencies) || []).map((c) => c.currency)].filter(Boolean).map((x) => String(x).toUpperCase()));
+    const seen = new Set(), today = AL.stiToday();
+    parsed.forEach((r, i) => {
+      const line = i + 2, key = `${r.from}|${r.to}|${r.date}`;
+      if (!r.from || !r.to || !codes.has(r.from) || !codes.has(r.to)) s.errors.push(`Row ${line}: choose currencies that are active in the system.`);
+      if (r.from && r.to && r.from === r.to) s.errors.push(`Row ${line}: the two currencies must be different.`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date) || Number.isNaN(Date.parse(`${r.date}T00:00:00Z`)) || new Date(`${r.date}T00:00:00Z`).toISOString().slice(0, 10) !== r.date) s.errors.push(`Row ${line}: enter a valid date as YYYY-MM-DD.`);
+      else if (r.date > today) s.errors.push(`Row ${line}: a rate cannot be dated in the future.`);
+      if (!(Number(r.rate) > 0) || !Number.isFinite(Number(r.rate))) s.errors.push(`Row ${line}: the rate must be a positive number.`);
+      if (seen.has(key)) s.errors.push(`Row ${line}: ${r.from}/${r.to} on ${r.date} is repeated in this file.`);
+      seen.add(key);
+    });
+    if (s.errors.length) return;
+    const days = parsed.map((r) => r.date).sort(), query = (page) => `/accounting/multi-currency/rates?limit=500&page=${page}&dateFrom=${days[0]}&dateTo=${days[days.length - 1]}`;
+    const first = await AL.get(query(1)), existing = [...((first && first.rates) || [])], pageCount = Math.max(1, Number(first && first.totalPages) || 1);
+    for (let page = 2; page <= pageCount; page++) existing.push(...(((await AL.get(query(page))) || {}).rates || []));
+    const stored = new Set(existing.map((r) => `${String(r.from).toUpperCase()}|${String(r.to).toUpperCase()}|${String(r.date).slice(0, 10)}`));
+    parsed.forEach((r, i) => { if (stored.has(`${r.from}|${r.to}|${r.date}`)) { if (!r.reason) s.errors.push(`Row ${i + 2}: ${r.from}/${r.to} already has a rate on ${r.date}; enter a correction reason.`); else s.corrections++; } });
+    if (!s.errors.length) s.rows = parsed;
+  } catch (e) { s.errors.push(AL.msg(e)); }
+  finally { s.validating = false; AL.fxDrawImportStatus(); }
+};
+AL.actions['fx-import-template'] = () => AL.fxImportTemplate();
+AL.actions['fx-import-open'] = () => {
+  AL.fxImportState = { rows: [], errors: [], file: '', validating: false, corrections: 0 };
+  AL.form({ title: 'Import exchange rates', sub: 'Select a CSV file. It is checked automatically and duplicate dates require a correction reason.', wide: true, submitLabel: 'Import rates', fields: [],
+    extra: `<div class="al-wide">${AL.btn('Download CSV template', 'fx-import-template', 'small')}<label class="v28-field" style="margin-top:12px"><span>FX ask-rate CSV file</span><input id="fxImportFile" class="v28-input" type="file" accept=".csv,text/csv" required></label><div id="fxImportStatus" role="status" aria-live="polite"></div><p class="v28-sub">Maximum 500 rows and 5 MB. Corrected rates require a reason and keep the previous value in the audit trail.</p></div>`,
+    onSubmit: async () => {
+      const s = AL.fxImportState; if (!s.rows.length || s.errors.length || s.validating) throw new Error('Choose a valid CSV file first.');
+      let imported = 0, corrected = 0; const errors = [];
+      for (let i = 0; i < s.rows.length; i++) {
+        const r = s.rows[i], status = document.getElementById('fxImportStatus');
+        if (status) status.innerHTML = `<div role="status" aria-live="polite"><strong>Importing rate ${i + 1} of ${s.rows.length}</strong><progress max="${s.rows.length}" value="${i}"></progress></div>`;
+        try { const result = await AL.post('/accounting/multi-currency/rates', { ...r, rate: Number(r.rate) }); imported++; if (result && result.corrected) corrected++; }
+        catch (e) { errors.push(`Row ${i + 2}: ${AL.msg(e)}`); }
+      }
+      if (errors.length) throw new Error(`${imported} imported (${corrected} corrected); ${errors.slice(0, 4).join(' | ')}`);
+      delete AL.cache.fx; AL.redraw(); AL.fxTopbar();
+      return `${imported} rates imported; ${corrected} corrected with audit reasons.`;
+    },
+  });
+  AL.wire.fx();
+};
+AL.actions['fx-detail'] = (el) => {
+  const r = ((AL.cache.fx.data.rates || {}).rates || []).find((x) => x.id === el.dataset.id); if (!r) return;
+  const detail = [['Date', AL.date(r.date)], ['Currency pair', r.pair], ['Rate', AL.fxRate(r.rate)], ['Source', AL.fxSource[r.source] || r.source], ['Recorded by', r.createdBy || '—'], ['Recorded', AL.dateTime(r.createdAt)]].map(([k, v]) => `<div><span class="v28-sub">${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: r.pair, sub: 'Exchange-rate detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div></div>`, onSubmit: async () => false });
+};
 AL.actions['fx-correct'] = (el) => { const r = ((AL.cache.fx.data.rates || {}).rates || []).find((x) => x.id === el.dataset.id); if (r) AL.fxForm(r); };
 AL.actions['fx-fetch'] = (el) => AL.busy(el, async () => {
   const r = await AL.post('/accounting/jobs/rates.daily/run', {});
   if (r && r.status === 'failed') throw new Error(r.error || 'The official rate could not be fetched.');
   delete AL.cache.fx; AL.redraw(); AL.fxTopbar();
   return r;
-}, ['Official rate', (r) => (r && r.summary && r.summary.outcome === 'already_recorded' ? "Today's rate was already recorded." : r && r.summary && r.summary.rate ? `Recorded ${r.summary.rate}.` : 'Done.')]);
+}, ['Official RBZ ASK rate', (r) => (r && r.summary && ['unchanged', 'manual_rate_preserved'].includes(r.summary.outcome) ? `RBZ publication dated ${r.summary.publicationDate || r.summary.date} was unchanged; the stored rate was retained.` : r && r.summary && r.summary.rate ? `Recorded RBZ ASK rate ${r.summary.rate} for ${r.summary.date}.` : 'Done.')]);
 
 /* The topbar rate pill used to scrape the Reserve Bank's website from the browser through a public CORS proxy (it failed
  * on every load). That code lives in an inner scope of the runtime, so it is switched off from here: its six-hourly
@@ -7153,10 +8327,10 @@ AL.actions['fx-fetch'] = (el) => AL.busy(el, async () => {
 AL.fxTopbar = async () => {
   try {
     const d = await AL.get('/accounting/multi-currency/rates?limit=1');
-    const r = (d.latest || []).find((x) => x.from === 'USD' && /^(ZIG|ZWG|ZWL)$/.test(x.to)) || (d.latest || [])[0];
+    const asks = (d.latest || []).filter(AL.fxIsUsableAsk);
+    const r = asks.find((x) => x.from === 'USD' && /^(ZIG|ZWG|ZWL)$/.test(x.to)) || asks[0];
     if (!r) return null;
-    const snap = { pair: `${r.from}/${r.to}`, bid: r.rate, ask: r.rate, avg: r.rate, date: AL.date(r.date), source: AL.fxSource[r.source] || r.source, updated: new Date().toISOString() };
-    try { localStorage.setItem('matanho-v5-rates', JSON.stringify(snap)); } catch (_) { /* storage off */ }
+    const snap = { pair: `${r.from}/${r.to}`, ask: Number(r.rate), rateBasis: 'ASK', date: AL.date(r.date), source: AL.fxSource[r.source] || r.source, updated: new Date().toISOString() };
     const v = document.querySelector('#v5RateValue'); if (v) v.textContent = Number(r.rate).toFixed(4);
     const dt = document.querySelector('#v5RateDate'); if (dt) dt.textContent = `${snap.source} · ${snap.date}`;
     return r;
@@ -7180,23 +8354,53 @@ try {
  * accounts), the monthly depreciation run with its preview (SRD ACC-FA-05…09), each asset's depreciation history, adding
  * an asset (paid from a bank, bought on a posted supplier bill, or credited to a named account), moving it (location), and disposal with gain or loss.
  * Data: /accounting/assets, /accounting/assets/depreciation/preview, /accounting/assets/:id/depreciation-schedule. */
-AL.ui.assets = AL.ui.assets || { tab: 'IN_USE' };
+AL.ui.assets = AL.ui.assets || { tab: 'ALL', page: 1 };
+if (!AL.ui.assets.tab) AL.ui.assets.tab = 'ALL';
+if (!Number.isFinite(AL.ui.assets.page)) AL.ui.assets.page = 1;
 AL.assetPrevMonth = () => { const t = AL.stiToday(); const d = new Date(`${t.slice(0, 7)}-01T12:00:00Z`); d.setUTCMonth(d.getUTCMonth() - 1); return d.toISOString().slice(0, 7); };
 AL.assetsLoad = () => AL.res('assets', async () => {
   // the list is of active assets unless asked; disposed assets are inactive
-  const [live, gone, preview] = await Promise.all([AL.get('/accounting/assets?limit=500'), AL.get('/accounting/assets?limit=500&status=DISPOSED&isActive=false').catch(() => null), AL.get(`/accounting/assets/depreciation/preview?period=${AL.assetPrevMonth()}`).catch(() => null)]);
   const rows = (x) => (x && (x.assets || (Array.isArray(x) ? x : []))) || [];
-  return { assets: [...rows(live), ...rows(gone).filter((a) => !rows(live).some((b) => b.id === a.id))], preview };
+  const fetchAll = async (filters = '') => {
+    const url = `/accounting/assets?limit=500${filters}`;
+    const first = await AL.get(`${url}&page=1`);
+    const assets = [...rows(first)];
+    const totalPages = Math.max(1, Number(first && first.totalPages) || 1);
+    for (let page = 2; page <= totalPages; page++) assets.push(...rows(await AL.get(`${url}&page=${page}`)));
+    return assets;
+  };
+  const [live, gone, preview] = await Promise.all([fetchAll(), fetchAll('&status=DISPOSED&isActive=false'), AL.get(`/accounting/assets/depreciation/preview?period=${AL.assetPrevMonth()}`).catch(() => null)]);
+  const liveIds = new Set(live.map((a) => a.id));
+  return { assets: [...live, ...gone.filter((a) => !liveIds.has(a.id))], preview };
 });
+// each asset is in the currency it was bought in (recordedCurrencyId), shown by code rather than a '$'
+AL.assetCur = (a) => { const list = (AL.cache['rep-cur'] && AL.cache['rep-cur'].data) || []; const c = a && a.recordedCurrencyId ? list.find((x) => x.id === a.recordedCurrencyId) : null; return c ? AL.currencyCode(c) : ''; };
 AL.assetsReload = () => { delete AL.cache.assets; AL.redraw(); };
-AL.assetMethod = { STRAIGHT_LINE: 'Straight line', DECLINING_BALANCE: 'Reducing balance', REDUCING_BALANCE: 'Reducing balance' };
+AL.assetMethod = { STRAIGHT_LINE: 'Straight line', DIMINISHING_BALANCE: 'Reducing balance', DECLINING_BALANCE: 'Reducing balance', REDUCING_BALANCE: 'Reducing balance' };
+AL.assetFiltered = () => {
+  const tab = AL.ui.assets.tab, search = String(AL.ui.assets.search || '').trim().toLowerCase();
+  return (((AL.cache.assets && AL.cache.assets.data && AL.cache.assets.data.assets) || [])).filter((a) =>
+    (tab === 'ALL' || a.status === tab) && (!search || [a.assetName, a.assetCode, a.serialNumber, a.location].some((value) => String(value || '').toLowerCase().includes(search))));
+};
+AL.assetExportSpec = () => {
+  const rows = AL.assetFiltered();
+  const status = ({ ALL: 'All assets', IN_USE: 'In use', DISPOSED: 'Disposed' })[AL.ui.assets.tab] || 'All assets';
+  return { title: 'Fixed Asset Register', subtitle: 'Asset cost, accumulated depreciation and net book value.', filename: 'accounting-fixed-assets', landscape: true,
+    meta: [['View', status], ['Assets', String(rows.length)], ['As of', AL.date(AL.stiToday())]],
+    columns: ['Asset', 'Asset code', 'Serial number', 'Purchase date', 'Location', 'Cost', 'Accumulated depreciation', 'Net book value', 'Depreciation method', 'Useful life (years)', 'Status', 'Disposal date', 'Disposal gain or loss'],
+    rows: rows.map((a) => [a.assetName || '', a.assetCode || '', a.serialNumber || '', AL.date(a.purchaseDate), a.location || '', Number(a.cost || 0), Number(a.cost || 0) - Number(a.currentBookValue || 0), Number(a.currentBookValue || 0), AL.assetMethod[a.depreciationMethod] || a.depreciationMethod || '', Number(a.usefulLifeYears || 0), a.status === 'IN_USE' ? 'In use' : 'Disposed', a.disposalDate ? AL.date(a.disposalDate) : '', a.disposalGainLoss == null ? '' : Number(a.disposalGainLoss)]),
+    note: 'Depreciation is posted monthly. Disposals remove asset cost and accumulated depreciation and record the resulting gain or loss.' };
+};
 
+AL.onEnter = AL.onEnter || {};
+AL.onEnter.assets = () => { delete AL.cache.assets; };
 AL.page('assets', () => {
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting'), canPost = AL.can('manage_ledger');
+  AL.repCur();
   const e = AL.assetsLoad();
   const head = AL.head('Registers and valuation', 'Fixed Assets', 'Depreciation posts monthly for the month just ended; disposals clear cost and depreciation and post the gain or loss.',
-    [canPrepare ? AL.btn('Add asset', 'asset-new', 'primary') : '', canPost ? AL.btn('Depreciation run', 'asset-run') : ''].join(''));
+    [AL.exportBtns('asset-export'), canPrepare ? AL.btn('Add asset', 'asset-new', 'primary') : '', AL.btn('GL tie-out', 'asset-tie'), canPost ? AL.btn('Depreciation run', 'asset-run') : ''].join(''));
   const g = AL.gate(e, { key: 'assets', errorTitle: 'The asset register could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const { assets, preview } = e.data;
@@ -7211,42 +8415,204 @@ AL.page('assets', () => {
     ...(preview ? [[`Depreciation ${preview.period}`, preview.toPost ? `${AL.money(preview.total)} to post` : preview.alreadyPosted ? 'Posted' : 'Nothing due', preview.toPost ? `${AL.plural(preview.toPost, 'asset')} not yet depreciated` : `${AL.plural(preview.alreadyPosted, 'asset')} posted`, preview.toPost ? '#f79009' : '#12b76a']] : []),
   ]);
   const tab = AL.ui.assets.tab;
-  const tabs = `<div class="v28-tabbar">${[['IN_USE', 'In use'], ['DISPOSED', 'Disposed'], ['ALL', 'All']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="asset-tab" data-tab="${id}">${ae(label)}</button>`).join('')}</div>`;
-  const shown = assets.filter((a) => tab === 'ALL' || a.status === tab);
-  const rows = shown.map((a) => {
+  const tabs = `<div class="v28-tabbar">${[['ALL', 'All'], ['IN_USE', 'In use'], ['DISPOSED', 'Disposed']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="asset-tab" data-tab="${id}">${ae(label)}</button>`).join('')}</div>`;
+  const search = String(AL.ui.assets.search || '').trim().toLowerCase();
+  const shown = AL.assetFiltered();
+  const pageSize = 9;
+  const totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+  AL.ui.assets.page = Math.min(Math.max(1, AL.ui.assets.page), totalPages);
+  const start = (AL.ui.assets.page - 1) * pageSize;
+  const pageAssets = shown.slice(start, start + pageSize);
+  const rows = pageAssets.map((a) => {
     const acts = [AL.btn('Open', 'asset-open', 'small', `data-id="${ae(a.id)}"`)];
     if (a.status === 'IN_USE' && canPrepare) acts.push(AL.btn('Move', 'asset-move', 'small', `data-id="${ae(a.id)}"`));
     if (a.status === 'IN_USE' && canPost) acts.push(AL.btn('Dispose', 'asset-dispose', 'small danger', `data-id="${ae(a.id)}"`));
     const dep = Number(a.cost) - Number(a.currentBookValue);
-    return `<tr>
+    return `<tr data-asset-row data-id="${ae(a.id)}" tabindex="0" role="button" aria-label="Open ${ae(a.assetName)} details">
       <td><strong>${ae(a.assetName)}</strong><span class="v28-sub">${ae(a.assetCode)}${a.serialNumber ? ` · ${ae(a.serialNumber)}` : ''}</span></td>
       <td>${ae(AL.date(a.purchaseDate))}</td>
       <td>${ae(a.location || '—')}</td>
-      <td>${ae(AL.money(a.cost))}</td>
-      <td>${ae(AL.money(dep))}</td>
-      <td>${ae(AL.money(a.currentBookValue))}</td>
+      <td>${ae(AL.money(a.cost, AL.assetCur(a)))}</td>
+      <td>${ae(AL.money(dep, AL.assetCur(a)))}</td>
+      <td>${ae(AL.money(a.currentBookValue, AL.assetCur(a)))}</td>
       <td>${ae(AL.assetMethod[a.depreciationMethod] || a.depreciationMethod)}<span class="v28-sub">${ae(String(a.usefulLifeYears))} years</span></td>
       <td>${a.status === 'IN_USE' ? AL.status('In use', 'ok') : `${AL.status('Disposed', 'info')}<span class="v28-sub">${ae(AL.date(a.disposalDate))} · ${Number(a.disposalGainLoss) >= 0 ? 'gain' : 'loss'} ${ae(AL.money(Math.abs(Number(a.disposalGainLoss || 0))))}</span>`}</td>
       <td class="al-actions">${acts.join('')}</td>
     </tr>`;
   }).join('');
-  const reg = AL.panel('Asset register', '', `${tabs}${shown.length ? AL.table(['Asset', 'Bought', 'Location', 'Cost', 'Depreciation', 'Book value', 'Method', 'Status', ''], rows, '1180px') : AL.empty(tab === 'IN_USE' ? 'No assets in use.' : 'None here.')}`);
+  const pagination = `<div class="al-assets-pagination"><span>${shown.length ? `Showing ${start + 1}–${Math.min(start + pageSize, shown.length)} of ${shown.length} assets` : 'Showing 0 assets'}</span><div>${AL.btn('Previous', 'asset-page', 'small', `data-dir="-1"${AL.ui.assets.page <= 1 ? ' disabled' : ''}`)}<span>Page ${AL.ui.assets.page} of ${totalPages}</span>${AL.btn('Next', 'asset-page', 'small', `data-dir="1"${AL.ui.assets.page >= totalPages ? ' disabled' : ''}`)}</div></div>`;
+  const searchBox = `<div class="al-assets-search"><label for="al-assets-search">Search assets</label><input id="al-assets-search" type="search" placeholder="Search name, code, serial number or location" value="${ae(AL.ui.assets.search || '')}"></div>`;
+  const reg = AL.panel('Asset register', '', `${tabs}${searchBox}${shown.length ? `${AL.table(['Asset', 'Bought', 'Location', 'Cost', 'Depreciation', 'Book value', 'Method', 'Status', ''], rows, '1180px').replace('class="v28-tablewrap"', 'class="v28-tablewrap al-assets-tablewrap"')}${pagination}` : AL.empty(search ? 'No assets match your search.' : tab === 'IN_USE' ? 'No assets in use.' : 'None here.')}`);
   return `<div class="v28-page">${head}${kpis}${reg}</div>`;
 });
-AL.actions['asset-tab'] = (el) => { AL.ui.assets.tab = el.dataset.tab; AL.redraw(); };
+AL.actions['asset-tab'] = (el) => { AL.ui.assets.tab = el.dataset.tab; AL.ui.assets.page = 1; AL.redraw(); };
+AL.actions['asset-page'] = (el) => { AL.ui.assets.page = Math.max(1, AL.ui.assets.page + Number(el.dataset.dir || 0)); AL.redraw(); };
+AL.actions['asset-export'] = (el) => { const spec = AL.assetExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no assets in this view.', 'bad'); return AL.exportRun(el, spec, 'assets'); };
 AL.assetFind = (id) => ((AL.cache.assets && AL.cache.assets.data && AL.cache.assets.data.assets) || []).find((a) => a.id === id);
+AL.wire.assets = () => {
+  const search = document.querySelector('#al-assets-search');
+  if (search && !search.dataset.wired) {
+    search.dataset.wired = '1';
+    search.addEventListener('input', () => {
+      const position = search.selectionStart;
+      AL.ui.assets.search = search.value;
+      AL.ui.assets.page = 1;
+      AL.redraw();
+      const replacement = document.querySelector('#al-assets-search');
+      if (replacement) { replacement.focus(); if (position !== null) replacement.setSelectionRange(position, position); }
+    });
+  }
+  document.querySelectorAll('.al-assets-tablewrap tbody tr[data-asset-row]').forEach((row) => {
+    if (row.dataset.assetRowWired) return;
+    row.dataset.assetRowWired = '1';
+    row.addEventListener('click', (ev) => {
+      if (ev.target.closest('button, a, [data-al]')) return;
+      AL.actions['asset-open'](row);
+    });
+    row.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      AL.actions['asset-open'](row);
+    });
+  });
+};
 
-AL.actions['asset-open'] = (el) => AL.busy(el, async () => {
-  const a = AL.assetFind(el.dataset.id); if (!a) return;
-  const sched = await AL.get(`/accounting/assets/${encodeURIComponent(a.id)}/depreciation-schedule`).catch(() => null);
+AL.assetOpenDetail = async (id) => {
+  const a = AL.assetFind(id); if (!a) return;
+  const sched = await AL.get(`/accounting/assets/${encodeURIComponent(a.id)}/depreciation-schedule`);
   const recs = Array.isArray(sched) ? sched : (sched && (sched.records || sched.depreciationRecords || sched.schedule)) || a.depreciationRecords || [];
-  const facts = [['Code', a.assetCode], ['Bought', AL.date(a.purchaseDate)], ['Cost', AL.money(a.cost)], ['Residual value', AL.money(a.salvageValue)], ['Useful life', `${a.usefulLifeYears} years · ${AL.assetMethod[a.depreciationMethod] || a.depreciationMethod}`], ['Location', a.location || '—'], ['Serial number', a.serialNumber || '—'], ['Asset account', a.assetAccount ? `${a.assetAccount.accountNo} ${a.assetAccount.accountName}` : '—'], ['Depreciation expense', a.depreciationExpenseAccount ? `${a.depreciationExpenseAccount.accountNo} ${a.depreciationExpenseAccount.accountName}` : '—']]
+  AL.ui.assets.openSchedule = { assetId: a.id, records: recs };
+  const canPrepare = AL.can('manage_accounting'), canPost = AL.can('manage_ledger');
+  const facts = [['Code', a.assetCode], ['Bought', AL.date(a.purchaseDate)], ['Cost', AL.money(a.cost, AL.assetCur(a))], ['Residual value', AL.money(a.salvageValue, AL.assetCur(a))], ['Useful life', `${a.usefulLifeYears} years · ${AL.assetMethod[a.depreciationMethod] || a.depreciationMethod}`], ['Location', a.location || '—'], ['Serial number', a.serialNumber || '—'], ['Asset account', a.assetAccount ? `${a.assetAccount.accountNo} ${a.assetAccount.accountName}` : '—'], ['Depreciation expense', a.depreciationExpenseAccount ? `${a.depreciationExpenseAccount.accountNo} ${a.depreciationExpenseAccount.accountName}` : '—']]
     .map((f) => `<div class="v28-list-item"><div><strong>${ae(f[0])}</strong><span>${ae(f[1])}</span></div></div>`).join('');
-  const rows = recs.map((r) => `<tr><td>${ae(r.period)}</td><td>${ae(AL.money(r.depreciationAmount))}</td><td>${ae(AL.money(r.accumulatedDepreciation))}</td><td>${ae(AL.money(r.bookValue))}</td><td>${AL.status(r.isPosted === false ? 'Calculated' : 'Posted', r.isPosted === false ? 'warn' : 'ok')}</td></tr>`).join('');
+  const rows = recs.map((r) => `<tr><td>${ae(r.period)}</td><td>${ae(AL.money(r.depreciationAmount, AL.assetCur(a)))}</td><td>${ae(AL.money(r.accumulatedDepreciation, AL.assetCur(a)))}</td><td>${ae(AL.money(r.bookValue, AL.assetCur(a)))}</td><td>${AL.status(r.isPosted === false ? 'Calculated' : 'Posted', r.isPosted === false ? 'warn' : 'ok')}</td><td>${r.isPosted === false && canPost ? AL.btn('Post', 'asset-record-post', 'small primary', `data-id="${ae(r.id)}"`) : '—'}</td></tr>`).join('');
+  const controls = [canPrepare && a.status === 'IN_USE' ? AL.btn('Calculate Depreciation', 'asset-calculate', 'primary', `data-id="${ae(a.id)}"`) : '', canPost && a.status === 'IN_USE' && a.depreciationMethod === 'DIMINISHING_BALANCE' ? AL.btn('Post full year', 'asset-year', 'small', `data-id="${ae(a.id)}"`) : '', canPrepare ? AL.btn('Edit asset', 'asset-edit', 'small', `data-id="${ae(a.id)}"`) : ''].filter(Boolean).join('');
   AL.form({ title: a.assetName, sub: `${a.assetCode} · ${a.status === 'IN_USE' ? 'In use' : 'Disposed'}`, wide: true, viewOnly: true, submitLabel: 'Close', fields: [],
-    extra: `<div class="al-wide"><div class="v28-grid equal">${facts}</div><h4 style="margin:16px 0 8px">Depreciation</h4>${rows ? AL.table(['Month', 'Charge', 'Accumulated', 'Book value', ''], rows, '560px') : AL.empty('No depreciation posted yet.')}</div>`,
+    extra: `<div class="al-wide"><div class="v28-grid equal">${facts}</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${controls}</div><h4 style="margin:16px 0 8px">Depreciation</h4>${rows ? AL.table(['Month', 'Charge', 'Accumulated', 'Book value', 'Status', ''], rows, '680px') : AL.empty('No depreciation posted yet.')}</div>`,
     onSubmit: async () => false });
+};
+AL.actions['asset-open'] = (el) => AL.busy(el, () => AL.assetOpenDetail(el.dataset.id));
+AL.assetRefreshDetail = async (id) => {
+  AL.assetsReload();
+  const entry = AL.cache.assets;
+  if (entry && entry.pending) await entry.pending;
+  if (entry && entry.state === 'ok') await AL.assetOpenDetail(id);
+};
+
+AL.actions['asset-calculate'] = (el) => {
+  const a = AL.assetFind(el.dataset.id); if (!a) return;
+  const canPost = AL.can('manage_ledger');
+  const today = AL.stiToday();
+  let mode = 'single';
+  AL.form({ title: 'Calculate Depreciation', sub: a.assetName, submitLabel: 'Calculate Depreciation', doneTitle: 'Depreciation calculated',
+    before: `<div class="al-wide al-dep-summary"><strong>${ae(a.assetName)}</strong><span>Code: ${ae(a.assetCode)} · Book value: ${ae(AL.money(a.currentBookValue, AL.assetCur(a)))}</span></div><div class="al-wide al-dep-modes" role="group" aria-label="Calculation mode"><button type="button" data-dep-mode="single" class="active" aria-pressed="true">Single Period</button><button type="button" data-dep-mode="range" aria-pressed="false">Date Range</button></div>`,
+    fields: [
+      { k: 'depreciationDate', label: 'Depreciation Date', type: 'date', max: today },
+      { k: 'period', label: 'Period (YYYY-MM)', type: 'month' },
+      { k: 'startDate', label: 'Start Date', type: 'date' },
+      { k: 'endDate', label: 'End Date', type: 'date', max: today },
+      ...(canPost ? [{ k: 'autoPost', label: 'Auto-post entries', type: 'checkbox' }] : []),
+    ],
+    initial: { depreciationDate: today, period: today.slice(0, 7), autoPost: canPost },
+    validate: (v) => {
+      if (mode === 'single') {
+        if (!v.depreciationDate || !/^\d{4}-(0[1-9]|1[0-2])$/.test(v.period || '')) return 'Choose a depreciation date and a valid period.';
+        if (v.depreciationDate > today || v.period !== v.depreciationDate.slice(0, 7)) return 'Choose a depreciation date within the selected period and no later than today.';
+      } else {
+        if (!v.startDate || !v.endDate) return 'Choose both start and end dates.';
+        if (v.startDate > v.endDate || v.endDate > today) return 'Choose a valid date range ending no later than today.';
+      }
+      return '';
+    },
+    onSubmit: async (v) => {
+      if (mode === 'single') {
+        await AL.post(`/accounting/assets/${encodeURIComponent(a.id)}/depreciation`, { period: v.period, depreciationDate: v.depreciationDate });
+        return `${v.period} calculated. Review and post it from the asset details.`;
+      }
+      const r = await AL.post(`/accounting/assets/${encodeURIComponent(a.id)}/depreciation/backfill`, { startDate: v.startDate, endDate: v.endDate, autoPost: canPost && Boolean(v.autoPost) });
+      const errors = (r && r.errors) || [];
+      return `${AL.plural((r && r.created || []).length, 'period')} calculated; ${AL.plural((r && r.posted || []).length, 'period')} posted; ${AL.plural((r && r.skipped || []).length, 'period')} skipped.${errors.length ? ` ${errors.length} failed: ${errors[0].period} — ${errors[0].message}` : ''}`;
+    },
+    after: () => AL.assetRefreshDetail(a.id),
+  });
+  const form = document.getElementById('alForm'); if (!form) return;
+  form.classList.add('al-dep-form'); form.closest('.v28-modal').classList.add('al-dep-modal');
+  const switchMode = (next) => {
+    mode = next;
+    ['depreciationDate', 'period', 'startDate', 'endDate', 'autoPost'].forEach((key) => {
+      const field = form.elements[key]; if (field) field.closest('label').hidden = mode === 'single' ? !['depreciationDate', 'period'].includes(key) : ['depreciationDate', 'period'].includes(key);
+    });
+    form.querySelectorAll('[data-dep-mode]').forEach((button) => { const active = button.dataset.depMode === mode; button.classList.toggle('active', active); button.setAttribute('aria-pressed', String(active)); });
+    const submit = document.querySelector('#alOverlay [data-al="form-submit"]'); if (submit) submit.textContent = mode === 'single' ? 'Calculate Depreciation' : 'Run Backfill';
+  };
+  form.querySelectorAll('[data-dep-mode]').forEach((button) => button.addEventListener('click', () => switchMode(button.dataset.depMode)));
+  switchMode('single');
+};
+AL.assetTieSpec = () => {
+  const d = AL.ui.assets.tie; if (!d) return { rows: [] };
+  const cur = d.currency || '';
+  return { title: 'Fixed Asset Register to GL Tie-out', subtitle: `Register totals against the posted GL balances as of ${AL.date(d.asOf)}.`, filename: 'accounting-fixed-asset-gl-tieout', landscape: true,
+    meta: [['As of', AL.date(d.asOf)], ['Currency', cur], ['Assets counted', String(d.assetsCounted)], ['Result', d.tiesOut ? 'Ties out' : 'Exceptions']],
+    columns: ['GL account', 'Account name', 'Type', 'Register total', 'GL balance', 'Difference', 'Result'],
+    rows: d.rows.map((r) => [r.accountNo, r.accountName, r.kind === 'COST' ? 'Asset cost' : 'Accumulated depreciation', r.register, r.glBalance, r.difference, r.difference === 0 ? 'Ties out' : 'Exception']),
+    note: 'Register cost is every asset bought by the date less those disposed by it; accumulated depreciation is the posted depreciation to the date for those assets. A difference is an exception to investigate in the GL.' };
+};
+AL.actions['asset-tie-export'] = (el) => { const spec = AL.assetTieSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There is no tie-out on screen.', 'bad'); return AL.exportRun(el, spec, 'accounts'); };
+AL.actions['asset-tie-show'] = (el) => { const m = document.querySelector('#al-tie-date'); const v = m && m.value; if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) return AL.toast('Choose a date', 'Pick the date to tie out.', 'bad'); AL.ui.assets.tieDate = v; return AL.actions['asset-tie']({ dataset: {}, disabled: false, classList: el.classList }); };
+AL.actions['asset-tie'] = (el) => AL.busy(el, async () => {
+  const asOf = AL.ui.assets.tieDate || AL.stiToday(); AL.ui.assets.tieDate = '';
+  const d = await AL.get(`/accounting/assets/reconciliation?asOf=${encodeURIComponent(asOf)}`);
+  AL.ui.assets.tie = d;
+  const cur = d.currency || undefined;
+  const rows = d.rows.map((r) => `<tr><td><strong>${ae(r.accountNo)}</strong><span class="v28-sub">${ae(r.accountName)}</span></td><td>${ae(r.kind === 'COST' ? 'Asset cost' : 'Accumulated depreciation')}</td><td>${ae(AL.money(r.register, cur))}</td><td>${ae(AL.money(r.glBalance, cur))}</td><td>${ae(AL.money(r.difference, cur))}</td><td>${AL.status(r.difference === 0 ? 'Ties out' : 'Exception', r.difference === 0 ? 'ok' : 'bad')}</td></tr>`).join('');
+  const exceptions = d.rows.filter((r) => r.difference !== 0).map((r) => `<li>${ae(r.accountNo)} ${ae(r.accountName)}: the GL is ${ae(AL.money(Math.abs(r.difference), cur))} ${r.difference > 0 ? 'lower' : 'higher'} than the register, so entries on this account do not come from register assets.</li>`).join('');
+  AL.form({ title: `Register to GL tie-out`, sub: `As of ${AL.date(asOf)} · ${AL.plural(d.assetsCounted, 'asset')} counted`, wide: true, submitLabel: 'Close', viewOnly: true, fields: [],
+    extra: `<div class="al-wide"><div class="al-actions" style="align-items:flex-end;margin-bottom:12px"><label style="display:grid;gap:4px;font-size:13px">As of<input type="date" id="al-tie-date" value="${ae(asOf)}" max="${ae(AL.stiToday())}"></label>${AL.btn('Show', 'asset-tie-show', 'small')}${AL.exportBtns('asset-tie-export')}</div>${rows ? AL.table(['GL account', 'Type', 'Register', 'GL balance', 'Difference', ''], rows, '700px') : AL.empty('No assets by this date.')}${exceptions ? `<ul style="margin:12px 0 0;padding-left:18px;font-size:13px">${exceptions}</ul>` : d.rows.length ? '<p style="margin:12px 0 0">Register and GL agree for every account.</p>' : ''}${d.otherCurrencyAssets ? `<p style="margin:8px 0 0;font-size:13px">${AL.plural(d.otherCurrencyAssets, 'asset')} held in another currency are not included.</p>` : ''}</div>`,
+    onSubmit: async () => false,
+  });
 });
+AL.actions['asset-year-show'] = (el) => { const y = document.querySelector('#al-year-input'); const v = y && y.value; if (!/^\d{4}$/.test(v || '')) return AL.toast('Choose a year', 'Enter a four-digit year.', 'bad'); AL.ui.assets.yearValue = v; return AL.actions['asset-year']({ dataset: { id: AL.ui.assets.yearFor }, disabled: false, classList: el.classList, closest: el.closest.bind(el) }); };
+AL.actions['asset-year'] = (el) => AL.busy(el, async () => {
+  const id = el.dataset.id; AL.ui.assets.yearFor = id;
+  const a = AL.assetFind(id); if (!a) return;
+  const cur = AL.assetCur(a);
+  const year = AL.ui.assets.yearValue || String(new Date().getFullYear() - 1); AL.ui.assets.yearValue = '';
+  let pv = null, err = '';
+  try { pv = await AL.get(`/accounting/assets/${encodeURIComponent(id)}/depreciation/annual-preview?year=${Number(year)}`); } catch (e) { err = (e && e.message) || 'Could not preview this year.'; }
+  const body = pv
+    ? `<table class="v28-table"><tbody><tr><td>Book value at start of ${ae(String(pv.year))}</td><td>${ae(AL.money(pv.openingBookValue, cur))}</td></tr><tr><td>Reducing-balance rate (2 / ${ae(String(a.usefulLifeYears))} years)</td><td>${ae(String(pv.ratePercent))}%</td></tr><tr><td><strong>Charge for the year</strong></td><td><strong>${ae(AL.money(pv.charge, cur))}</strong></td></tr><tr><td>Book value after</td><td>${ae(AL.money(pv.openingBookValue - pv.charge, cur))}</td></tr></tbody></table>${pv.alreadyRun ? '<p>This year has already been depreciated.</p>' : ''}`
+    : `<p>${ae(err)}</p>`;
+  const canRun = Boolean(pv && !pv.alreadyRun && pv.charge > 0);
+  AL.form({ title: `Full-year depreciation ${year}`, sub: `${a.assetName} · reducing balance`, submitLabel: canRun ? `Post ${AL.money(pv.charge, cur)}` : 'Close', viewOnly: !canRun, doneTitle: 'Depreciation posted', fields: [],
+    extra: `<div class="al-wide"><div class="al-actions" style="align-items:flex-end;margin-bottom:12px"><label style="display:grid;gap:4px;font-size:13px">Year<input type="number" id="al-year-input" min="2000" max="${new Date().getFullYear()}" value="${ae(year)}"></label>${AL.btn('Show year', 'asset-year-show', 'small')}</div>${body}</div>`,
+    onSubmit: async () => {
+      if (!canRun) return false;
+      const r = await AL.post(`/accounting/assets/${encodeURIComponent(id)}/depreciation/annual`, { year: Number(year) });
+      return `${r.year}: ${AL.money(r.charge, cur)} posted at ${r.ratePercent}%; book value ${AL.money(r.openingBookValue - r.charge, cur)}.`;
+    },
+    after: () => AL.assetRefreshDetail(id),
+  });
+});
+AL.actions['asset-record-post'] = (el) => {
+  const assetId = AL.ui.assets.openSchedule && AL.ui.assets.openSchedule.assetId;
+  const recordId = el.dataset.id;
+  AL.confirm({ title: 'Post Depreciation Entry', body: 'Post this depreciation entry to the ledger?', confirmLabel: 'Post Depreciation', doneTitle: 'Depreciation posted',
+    onConfirm: async () => { await AL.post(`/accounting/assets/depreciation/${encodeURIComponent(recordId)}/post`, {}); return 'The journal was posted in the asset’s recorded currency.'; },
+    after: () => assetId ? AL.assetRefreshDetail(assetId) : AL.assetsReload(),
+  });
+};
+
+AL.actions['asset-edit'] = (el) => {
+  const a = AL.assetFind(el.dataset.id); if (!a) return;
+  AL.form({ title: `Edit ${a.assetName}`, sub: `${a.assetCode} · changes are audited`, submitLabel: 'Save changes', doneTitle: 'Asset updated', fields: [
+    { k: 'assetName', label: 'Asset name', required: true },
+    { k: 'description', label: 'Description', type: 'textarea', wide: true },
+    { k: 'location', label: 'Location' },
+    { k: 'serialNumber', label: 'Serial number' },
+    { k: 'warrantyExpiry', label: 'Warranty expiry', type: 'date' },
+  ], initial: { assetName: a.assetName || '', description: a.description || '', location: a.location || '', serialNumber: a.serialNumber || '', warrantyExpiry: a.warrantyExpiry ? String(a.warrantyExpiry).slice(0, 10) : '' },
+  onSubmit: async (v) => { await AL.put(`/accounting/assets/${encodeURIComponent(a.id)}`, { assetName: v.assetName, description: v.description || undefined, location: v.location || undefined, serialNumber: v.serialNumber || undefined, warrantyExpiry: v.warrantyExpiry || undefined }); return `${v.assetName} was updated and recorded in the audit trail.`; }, after: () => AL.assetsReload() });
+};
 
 AL.assetAccounts = async () => { const lk = AL.jeLookups(); if (lk.pending) await lk.pending; return (lk.data && lk.data.accounts) || []; };
 AL.actions['asset-new'] = (el) => AL.busy(el, async () => {
@@ -7262,11 +8628,11 @@ AL.actions['asset-new'] = (el) => AL.busy(el, async () => {
       { k: 'assetName', label: 'Asset', required: true, wide: true },
       { k: 'assetCode', label: 'Asset code / tag', required: true },
       { k: 'serialNumber', label: 'Serial number' },
-      { k: 'purchaseDate', label: 'Bought on', type: 'date', required: true, max: AL.stiToday() },
+      { k: 'purchaseDate', label: 'Bought on', type: 'date', required: true },
       { k: 'cost', label: 'Cost', type: 'number', min: 0.01, step: '0.01', required: true },
       { k: 'salvageValue', label: 'Residual value', type: 'number', min: 0, step: '0.01' },
       { k: 'usefulLifeYears', label: 'Useful life (years)', type: 'number', min: 1, step: '1', required: true },
-      { k: 'depreciationMethod', label: 'Method', type: 'select', blank: false, required: true, options: [{ value: 'STRAIGHT_LINE', label: 'Straight line' }, { value: 'DECLINING_BALANCE', label: 'Reducing balance' }] },
+      { k: 'depreciationMethod', label: 'Method', type: 'select', blank: false, required: true, options: [{ value: 'STRAIGHT_LINE', label: 'Straight line' }, { value: 'DIMINISHING_BALANCE', label: 'Reducing balance' }] },
       { k: 'location', label: 'Location' },
       { k: 'assetAccountId', label: 'Asset account', type: 'select', required: true, options: opt(/^1\d{3}\b/) },
       { k: 'accumulatedDepreciationAccountId', label: 'Accumulated depreciation account', type: 'select', required: true, options: opt(/^1\d{3}\b/) },
@@ -7305,7 +8671,8 @@ AL.actions['asset-dispose'] = (el) => AL.busy(el, async () => {
   const a = AL.assetFind(el.dataset.id); if (!a) return;
   const banks = await AL.get('/cashbook/banks').catch(() => []);
   AL.form({
-    title: `Dispose of ${a.assetName}`, sub: `Book value ${AL.money(a.currentBookValue)}`, submitLabel: 'Dispose', doneTitle: 'Asset disposed', danger: true,
+    title: `Dispose of ${a.assetName}`, sub: `Book value ${AL.money(a.currentBookValue, AL.assetCur(a))}`, submitLabel: 'Dispose', doneTitle: 'Asset disposed', danger: true,
+    before: `<div class="al-wide al-dep-summary" id="al-disp-sum"><span>Cost <strong>${ae(AL.money(a.cost, AL.assetCur(a)))}</strong></span><span>Accumulated depreciation <strong>${ae(AL.money(Number(a.cost) - Number(a.currentBookValue), AL.assetCur(a)))}</strong></span><span>Carrying value <strong>${ae(AL.money(a.currentBookValue, AL.assetCur(a)))}</strong></span></div><div class="al-wide al-dep-summary" id="al-disp-prev" aria-live="polite"></div>`,
     fields: [
       { k: 'disposalDate', label: 'Date', type: 'date', required: true, max: AL.stiToday() },
       // the server accepts exactly SALE / SCRAP / DONATION / TRADE_IN (AssetController.ts); "Written off" used to send
@@ -7325,20 +8692,34 @@ AL.actions['asset-dispose'] = (el) => AL.busy(el, async () => {
     },
     after: () => AL.assetsReload(),
   });
+  const dform = document.getElementById('alForm');
+  if (dform) {
+    const cur = AL.assetCur(a);
+    const paint = () => {
+      const prev = document.getElementById('al-disp-prev'); if (!prev) return;
+      const proceeds = Number(dform.elements.disposalValue.value || 0);
+      const result = Math.round((proceeds - Number(a.currentBookValue)) * 100) / 100;
+      prev.innerHTML = `<span>Proceeds <strong>${ae(AL.money(proceeds, cur))}</strong></span><span>${result >= 0 ? 'Gain on disposal' : 'Loss on disposal'} <strong>${ae(AL.money(Math.abs(result), cur))}</strong></span>`;
+    };
+    ['input', 'change'].forEach((ev) => dform.addEventListener(ev, paint));
+    paint();
+  }
 });
+AL.actions['asset-run-month'] = (el) => { const m = document.querySelector('#al-run-month'); const v = m && m.value; if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(v || '')) return AL.toast('Choose a month', 'Pick the month to depreciate.', 'bad'); AL.ui.assets.runPeriod = v; return AL.actions['asset-run'](el); };
 AL.actions['asset-run'] = (el) => AL.busy(el, async () => {
-  const period = AL.assetPrevMonth();
+  const period = AL.ui.assets.runPeriod || AL.assetPrevMonth();
+  AL.ui.assets.runPeriod = '';
   const pv = await AL.get(`/accounting/assets/depreciation/preview?period=${period}`);
   const label = { to_post: 'To post', already_posted: 'Posted', not_due: 'Not due (bought later)', fully_depreciated: 'Fully depreciated', calculated_not_posted: 'Calculated, not posted' };
-  const rows = pv.assets.map((r) => `<tr><td><strong>${ae(r.assetName)}</strong><span class="v28-sub">${ae(r.assetCode)}</span></td><td>${ae(AL.money(r.amount))}</td><td>${ae(r.expenseAccount || '—')}</td><td>${AL.status(label[r.outcome] || r.outcome, r.outcome === 'to_post' ? 'warn' : r.outcome === 'already_posted' ? 'ok' : 'info')}</td></tr>`).join('');
+  const rows = pv.assets.map((r) => `<tr><td><strong>${ae(r.assetName)}</strong><span class="v28-sub">${ae(r.assetCode)}</span></td><td>${ae(AL.money(r.amount))}</td><td>${ae(r.expenseAccount || '—')}</td><td>${AL.status(label[r.outcome] || r.outcome, r.outcome === 'to_post' ? 'warn' : r.outcome === 'already_posted' ? 'ok' : 'info')}${r.runReference ? `<span class="v28-sub">Run ${ae(r.runReference)} · ${ae(AL.dateTime(r.runAt))}</span>` : ''}</td></tr>`).join('');
   AL.form({
     title: `Depreciation for ${period}`, sub: pv.toPost ? `${AL.plural(pv.toPost, 'asset')}, ${AL.money(pv.total)}` : 'Nothing to post for this month', wide: true,
     submitLabel: pv.toPost ? `Post ${AL.money(pv.total)}` : 'Close', viewOnly: !pv.toPost, doneTitle: 'Depreciation posted', fields: [],
-    extra: `<div class="al-wide">${rows ? AL.table(['Asset', 'Charge', 'Expense account', ''], rows, '640px') : AL.empty('No assets in use.')}</div>`,
+    extra: `<div class="al-wide"><div class="al-actions" style="align-items:flex-end;margin-bottom:12px"><label style="display:grid;gap:4px;font-size:13px">Month<input type="month" id="al-run-month" value="${ae(period)}" max="${ae(AL.stiToday().slice(0, 7))}"></label>${AL.btn('Show month', 'asset-run-month', 'small')}</div>${period >= AL.stiToday().slice(0, 7) ? `<label class="al-check" style="display:flex;gap:8px;align-items:center;margin:0 0 12px"><input type="checkbox" id="al-run-early"> Post this month now (${ae(period)} has not ended; the full month's charge is posted today)</label>` : ''}${rows ? AL.table(['Asset', 'Charge', 'Expense account', ''], rows, '640px') : AL.empty('No assets in use.')}</div>`,
     onSubmit: async () => {
       if (!pv.toPost) return false;
-      const r = await AL.post('/accounting/assets/depreciation/monthly', { period });
-      return `${AL.plural(r.processedAssets || 0, 'asset')} depreciated, ${AL.money(r.totalDepreciation)}.${r.skippedErrors ? ` ${r.skippedErrors} could not be posted.` : ''}`;
+      const early = document.querySelector('#al-run-early'); const r = await AL.post('/accounting/assets/depreciation/monthly', { period, ...(early && early.checked ? { allowCurrentMonth: true } : {}) });
+      return `${AL.plural(r.processedAssets || 0, 'asset')} depreciated, ${AL.money(r.totalDepreciation)}.${r.skippedErrors ? ` ${r.skippedErrors} could not be posted${r.errorSamples && r.errorSamples[0] && r.errorSamples[0].message ? `: ${r.errorSamples[0].message}` : '.'}` : ''}`;
     },
     after: () => AL.assetsReload(),
   });
@@ -7352,7 +8733,7 @@ try {
  * else approves it; the bank file goes to the bank; once paid, the run is settled with the bank's confirmation and each
  * bill is paid (journal, cashbook line, procurement shows it paid). A bill that fails keeps its reason and can be tried
  * again. Data: /accounting/payment-runs. */
-AL.ui.pr = AL.ui.pr || { open: '' };
+AL.ui.pr = AL.ui.pr || { open: '', page: 1, pageSize: 10 };
 AL.prLoad = () => AL.res('pr', () => AL.get('/accounting/payment-runs'));
 AL.prReload = () => { Object.keys(AL.cache).filter((k) => k === 'pr' || k.startsWith('pr:')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
 AL.PR_STATUS = { DRAFT: ['Draft', 'info'], SUBMITTED: ['Waiting for approval', 'warn'], APPROVED: ['Approved: pay at the bank', 'warn'], SETTLING: ['Settling', 'warn'], SETTLED: ['Paid', 'ok'], PARTLY_SETTLED: ['Partly paid', 'bad'], CANCELLED: ['Cancelled', 'info'] };
@@ -7361,17 +8742,22 @@ AL.page('paymentruns', () => {
   AL.meLoad();
   const canPrep = AL.can('manage_accounting'), canApprove = AL.can('manage_ledger');
   const e = AL.prLoad();
-  const head = AL.head('Daily accounting', 'Payment Runs', '', [AL.btn('Payables', 'pr-payables'), canPrep ? AL.btn('New payment run', 'pr-new', 'primary') : ''].join(''));
+  const exportActions = `<div class="al-export al-export-labeled" role="group" aria-label="Export payment runs">${[['pdf','PDF'],['xlsx','Excel'],['csv','CSV']].map(([format,label]) => `<button type="button" class="v28-btn al-export-btn" data-al="pr-export" data-fmt="${format}" title="Export as ${label}" aria-label="Export as ${label}">${label}</button>`).join('')}</div>`;
+  const head = AL.head('Payables', 'Payment Runs', 'Group approved supplier bills into a run, route it for independent approval, then record settlement after the bank pays.', [exportActions, AL.btn('Payables', 'pr-payables'), canPrep ? AL.btn('New payment run', 'pr-new', 'primary') : ''].join(''));
   const g = AL.gate(e, { key: 'pr', errorTitle: 'Payment runs could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const runs = e.data || [], me = AL.me().id;
+  const runs = Array.isArray(e.data) ? e.data.filter((run) => run && typeof run === 'object') : [], me = AL.me().id;
+  const totalAmount = (rows) => rows.reduce((sum, run) => sum + (Number.isFinite(Number(run.total)) ? Number(run.total) : 0), 0);
   const kpis = AL.kpis([
-    ['Waiting for approval', String(runs.filter((r) => r.status === 'SUBMITTED').length), AL.money(runs.filter((r) => r.status === 'SUBMITTED').reduce((s, r) => s + r.total, 0)), runs.some((r) => r.status === 'SUBMITTED') ? '#f79009' : undefined],
-    ['Approved, to pay at the bank', String(runs.filter((r) => r.status === 'APPROVED').length), AL.money(runs.filter((r) => r.status === 'APPROVED').reduce((s, r) => s + r.total, 0))],
+    ['Waiting for approval', String(runs.filter((r) => r.status === 'SUBMITTED').length), AL.money(totalAmount(runs.filter((r) => r.status === 'SUBMITTED'))), runs.some((r) => r.status === 'SUBMITTED') ? '#f79009' : undefined],
+    ['Approved, to pay at the bank', String(runs.filter((r) => r.status === 'APPROVED').length), AL.money(totalAmount(runs.filter((r) => r.status === 'APPROVED')))],
     ['With failed bills', String(runs.filter((r) => r.status === 'PARTLY_SETTLED').length), 'Settle again once corrected', runs.some((r) => r.status === 'PARTLY_SETTLED') ? '#d92d20' : undefined],
-    ['Paid this month', AL.money(runs.filter((r) => r.status === 'SETTLED' && String(r.settledAt || '').slice(0, 7) === AL.stiToday().slice(0, 7)).reduce((s, r) => s + r.total, 0)), `${AL.plural(runs.filter((r) => r.status === 'SETTLED').length, 'run')} paid in all`],
+    ['Paid this month', AL.money(totalAmount(runs.filter((r) => r.status === 'SETTLED' && String(r.settledAt || '').slice(0, 7) === AL.stiToday().slice(0, 7)))), `${AL.plural(runs.filter((r) => r.status === 'SETTLED').length, 'run')} paid in all`],
   ]);
-  const rows = runs.map((r) => {
+  const pageSize = AL.ui.pr.pageSize || 10, pageCount = Math.max(1, Math.ceil(runs.length / pageSize));
+  AL.ui.pr.page = Math.max(1, Math.min(AL.ui.pr.page || 1, pageCount));
+  const start = (AL.ui.pr.page - 1) * pageSize, shown = runs.slice(start, start + pageSize);
+  const rows = shown.map((r) => {
     const st = AL.PR_STATUS[r.status] || [r.status, 'info'];
     const acts = [AL.btn('Bills', 'pr-open', 'small', `data-id="${ae(r.id)}"`)];
     if (canPrep && r.status === 'DRAFT' && r.preparedById === me) acts.push(AL.btn('Submit', 'pr-submit', 'small primary', `data-id="${ae(r.id)}"`));
@@ -7387,9 +8773,17 @@ AL.page('paymentruns', () => {
       <td class="al-actions">${acts.join('')}</td>
     </tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Runs', '', rows ? AL.table(['Run', 'Amount', 'Prepared by', 'Status', ''], rows, '1060px') : AL.empty('No payment runs yet.'))}</div>`;
+  const pager = `<nav class="al-set-pager" aria-label="Payment run pages"><span>Showing ${runs.length ? start + 1 : 0}–${Math.min(start + pageSize, runs.length)} of ${runs.length}</span><div class="al-set-pager-tools"><label class="al-set-page-size"><span>Rows</span><select class="v28-select" data-pr-page-size aria-label="Payment runs per page">${[10, 25, 50].map((n) => `<option value="${n}"${n === pageSize ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div class="al-actions"><button type="button" class="v28-btn small" data-al="pr-page" data-page="${AL.ui.pr.page - 1}" ${AL.ui.pr.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${AL.ui.pr.page} of ${pageCount}</span><button type="button" class="v28-btn small" data-al="pr-page" data-page="${AL.ui.pr.page + 1}" ${AL.ui.pr.page >= pageCount ? 'disabled' : ''}>Next</button></div></div></nav>`;
+  return `<div class="v28-page">${head}${kpis}${AL.panel('Runs', '', rows ? `${AL.table(['Run', 'Amount', 'Prepared by', 'Status', ''], rows, '1060px')}${pager}` : AL.empty('No payment runs yet.'))}</div>`;
 });
 AL.actions['pr-payables'] = () => AL.go('payables');
+AL.actions['pr-page'] = (el) => { AL.ui.pr.page = Number(el.dataset.page) || 1; AL.redraw(); };
+AL.actions['pr-export'] = (el) => {
+  const runs = AL.prLoad().data || [];
+  const spec = { title: 'Supplier Payment Runs', subtitle: 'Accounting payables', filename: 'supplier-payment-runs', landscape: true, meta: [['Runs', runs.length]], columns: ['Run reference', 'Bank account', 'Payment date', 'Currency', 'Amount', 'Bills', 'Paid', 'Prepared by', 'Approved by', 'Status', 'Bank reference'], rows: runs.map((r) => [r.reference, r.bank, AL.date(r.paymentDate), r.currency, r.total, r.bills, r.paid, r.preparedBy || '', r.approvedBy || '', (AL.PR_STATUS[r.status] || [r.status])[0], r.bankReference || '']) };
+  if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no payment runs to export.', 'bad');
+  return AL.exportRun(el, spec, 'payment runs');
+};
 AL.prFind = (id) => ((AL.cache.pr && AL.cache.pr.data) || []).find((r) => r.id === id);
 AL.actions['pr-new'] = (el) => AL.busy(el, async () => {
   const banks = (await AL.get('/cashbook/banks').catch(() => [])).filter((b) => b.isActive !== false);
@@ -7437,8 +8831,16 @@ AL.actions['pr-settle'] = (el) => {
 };
 // the Payables page (scripts/accounting-v52-payables-live.inc.js) links here
 AL.actions['pr-runs'] = () => AL.go('paymentruns');
+// Keep payment runs directly discoverable from Accounting navigation as well as from Payables.
+document.addEventListener('change', (ev) => { if (ev.target?.matches?.('[data-pr-page-size]')) { AL.ui.pr.pageSize = Number(ev.target.value) || 10; AL.ui.pr.page = 1; AL.redraw(); } });
 
 } catch (e) { if (window.console) console.error("[acc-live] 57-payment-runs.js failed to load", e); }
+/* ---- accounting-live/58-payables.js ---- */
+try {
+/* The restored Payables route renders the same legacy React screen as /accounting-legacy/payables. */
+AL.page('payables', () => '<div class="v28-page"><div id="ac52LegacyPayablesSlot" class="ac52-legacy-mount"></div></div>');
+
+} catch (e) { if (window.console) console.error("[acc-live] 58-payables.js failed to load", e); }
 /* ---- accounting-live/60-receivables.js ---- */
 try {
 /* Receivables: /accounting/receivables — customer invoices (draft → sent → paid), receipts and their allocation to
@@ -7462,7 +8864,7 @@ AL.arStatus = { DRAFT: ['Draft', 'warn'], SENT: ['Sent', 'info'], PARTIALLY_PAID
 AL.cnStatus = { DRAFT: ['Draft', 'warn'], SENT: ['Issued', 'info'], PARTIALLY_APPLIED: ['Part applied', 'warn'], APPLIED: ['Applied', 'ok'] };
 AL.arCode = (x) => (x && x.currency && x.currency.code) || '';
 
-AL.page('receivables', () => {
+AL.page('receivables-workflows', () => {
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting'), canPost = AL.can('manage_ledger');
   const e = AL.arLoad();
@@ -7504,6 +8906,7 @@ AL.page('receivables', () => {
       if (x.status === 'DRAFT' && canPost) acts.push(AL.btn('Send', 'ar-send', 'small primary', `data-id="${ae(x.id)}"`));
       if ((x.status === 'SENT' || x.status === 'PARTIALLY_PAID') && canPrepare) acts.push(AL.btn('Record receipt', 'ar-receipt', 'small', `data-id="${ae(x.id)}"`), AL.btn('Credit note', 'ar-cn', 'small', `data-id="${ae(x.id)}"`));
       if ((x.status === 'DRAFT' || x.status === 'SENT') && Number(x.paidAmount || 0) === 0 && canPost) acts.push(AL.btn('Void', 'ar-void', 'small danger', `data-id="${ae(x.id)}"`));
+      acts.unshift(AL.btn('Open', 'ar-invoice-detail', 'small', `data-id="${ae(x.id)}"`));
       return `<tr>
         <td><strong>${ae(x.invoiceNumber)}</strong><span class="v28-sub">${ae(AL.date(x.transactionDate))}</span></td>
         <td>${ae((x.customer && x.customer.name) || '—')}</td>
@@ -7517,7 +8920,7 @@ AL.page('receivables', () => {
     }).join('');
     body = `${filt}${rows ? AL.table(['Invoice', 'Customer', 'Description', 'Due', 'Total', 'Outstanding', 'Status', ''], rows, '1150px') : AL.empty('No invoices here.')}`;
   } else if (t === 'receipts') {
-    const rows = unallocated.map((r) => `<tr><td>${ae(AL.date(r.date))}</td><td><strong>${ae(r.customer ? r.customer.name : '')}</strong><span class="v28-sub">${ae(r.reference || r.description || '')}</span></td><td>${ae(r.bank ? r.bank.name : '')}</td><td>${ae(AL.money(r.amount, r.bank && r.bank.currency))}</td><td>${ae(AL.money(r.unallocated, r.bank && r.bank.currency))}</td><td class="al-actions">${canPrepare ? AL.btn('Allocate', 'ar-allocate', 'small primary', `data-id="${ae(r.id)}"`) : ''}</td></tr>`).join('');
+    const rows = unallocated.map((r) => `<tr><td>${ae(AL.date(r.date))}</td><td><strong>${ae(r.customer ? r.customer.name : '')}</strong><span class="v28-sub">${ae(r.reference || r.description || '')}</span></td><td>${ae(r.bank ? r.bank.name : '')}</td><td>${ae(AL.money(r.amount, r.bank && r.bank.currency))}</td><td>${ae(AL.money(r.unallocated, r.bank && r.bank.currency))}</td><td class="al-actions">${AL.btn('Open', 'ar-receipt-detail', 'small', `data-id="${ae(r.id)}"`)}${canPrepare ? AL.btn('Allocate', 'ar-allocate', 'small primary', `data-id="${ae(r.id)}"`) : ''}</td></tr>`).join('');
     body = rows ? AL.table(['Received', 'Customer', 'Bank', 'Amount', 'Not allocated', ''], rows, '900px') : AL.empty('Every customer receipt is allocated to invoices.');
   } else if (t === 'credit') {
     const rows = creditNotes.map((n) => {
@@ -7527,6 +8930,7 @@ AL.page('receivables', () => {
       if (n.status === 'DRAFT' && canPost) acts.push(AL.btn('Issue', 'cn-send', 'small primary', `data-id="${ae(n.id)}"`));
       if (n.status === 'DRAFT' && canPrepare) acts.push(AL.btn('Delete', 'cn-delete', 'small danger', `data-id="${ae(n.id)}"`));
       if ((n.status === 'SENT' || n.status === 'PARTIALLY_APPLIED') && Number(n.remainingAmount) > 0 && canPrepare) acts.push(AL.btn('Apply to invoice', 'cn-apply', 'small', `data-id="${ae(n.id)}"`));
+      acts.unshift(AL.btn('Open', 'cn-detail', 'small', `data-id="${ae(n.id)}"`));
       return `<tr><td><strong>${ae(n.creditNoteNumber)}</strong><span class="v28-sub">${ae(AL.date(n.createdAt))}</span></td><td>${ae(n.customer ? n.customer.name : '')}</td><td>${ae(n.originalInvoice ? n.originalInvoice.invoiceNumber : '—')}</td><td class="al-wrap">${ae(n.reason || '')}</td><td>${ae(AL.money(n.totalAmount, c))}</td><td>${ae(AL.money(n.remainingAmount, c))}</td><td>${AL.status(s[0], s[1])}</td><td class="al-actions">${acts.join('')}</td></tr>`;
     }).join('');
     body = rows ? AL.table(['Credit note', 'Customer', 'Against', 'Reason', 'Total', 'Not yet applied', 'Status', ''], rows, '1100px') : AL.empty('No credit notes.');
@@ -7554,15 +8958,31 @@ AL.wire.receivables = () => {
 };
 AL.actions['ar-tab'] = (el) => { AL.ui.ar.tab = el.dataset.tab; AL.redraw(); };
 AL.arInv = (id) => ((AL.cache.ar && AL.cache.ar.data && AL.cache.ar.data.invoices) || []).find((x) => x.id === id);
+AL.actions['ar-invoice-detail'] = (el) => {
+  const x = AL.arInv(el.dataset.id); if (!x) return;
+  const c = AL.arCode(x), status = AL.arStatus[x.status] || [x.status, 'info'];
+  const detail = [['Invoice', x.invoiceNumber], ['Customer', x.customer && x.customer.name], ['Invoice date', AL.date(x.transactionDate)], ['Due date', x.dueDate ? AL.date(x.dueDate) : '—'], ['Status', status[0]], ['Currency', c || '—'], ['Total', AL.money(x.totalAmount, c)], ['Paid', AL.money(x.paidAmount, c)], ['Outstanding', AL.money(x.outstandingAmount, c)], ['Description', x.description || '—'], ['Recorded by', x.createdBy && (x.createdBy.name || x.createdBy.email) || '—']].map(([k, v]) => `<div><span class="v28-sub">${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: x.invoiceNumber, sub: 'Customer invoice detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div></div>`, onSubmit: async () => false });
+};
 
 // ------------------------------------------------------------------------------------------------ invoices
 AL.arLineRow = (l = {}) => `<tr class="al-ar-line"><td><input class="v28-input" data-k="description" value="${ae(l.description || '')}"></td><td><input class="v28-input" type="number" min="0" step="any" data-k="quantity" value="${ae(l.quantity || 1)}"></td><td><input class="v28-input" type="number" min="0" step="0.01" data-k="unitPrice" value="${ae(l.unitPrice || '')}"></td><td><button class="v28-btn icon" data-al="ar-line-del" type="button" aria-label="Remove line">×</button></td></tr>`;
 AL.arReadLines = () => [...document.querySelectorAll('#alOverlay .al-ar-line')].map((tr) => ({ description: tr.querySelector('[data-k="description"]').value.trim(), quantity: Number(tr.querySelector('[data-k="quantity"]').value) || 0, unitPrice: Number(tr.querySelector('[data-k="unitPrice"]').value) || 0 })).filter((l) => l.description || l.unitPrice);
+AL.arLineRow = (l = {}) => `<tr class="al-ar-line"><td><select class="v28-input" data-k="itemId"><option value="">Service / non-stock item</option>${(AL.arInventoryItems || []).map((i) => `<option value="${ae(i.id)}" ${l.itemId === i.id ? 'selected' : ''}>${ae(i.skuNumber)} · ${ae(i.itemName)} (${ae(String(i.quantityOnHand))} on hand)</option>`).join('')}</select><input class="v28-input" data-k="description" value="${ae(l.description || '')}" placeholder="Item or service description"></td><td><input class="v28-input" type="number" min="0" step="any" data-k="quantity" value="${ae(l.quantity || 1)}"></td><td><input class="v28-input" type="number" min="0" step="0.01" data-k="unitPrice" value="${ae(l.unitPrice || '')}"></td><td><button class="v28-btn icon" data-al="ar-line-del" type="button" aria-label="Remove line">×</button></td></tr>`;
+AL.arReadLines = () => [...document.querySelectorAll('#alOverlay .al-ar-line')].map((tr) => ({ itemId: tr.querySelector('[data-k="itemId"]').value || undefined, description: tr.querySelector('[data-k="description"]').value.trim(), quantity: Number(tr.querySelector('[data-k="quantity"]').value) || 0, unitPrice: Number(tr.querySelector('[data-k="unitPrice"]').value) || 0 })).filter((l) => l.description || l.unitPrice || l.itemId);
+AL.actions['ar-receipt-detail'] = (el) => {
+  const r = (AL.cache.ar.data.unallocated || []).find((x) => x.id === el.dataset.id); if (!r) return;
+  const c = r.bank && r.bank.currency, detail = [['Received', AL.date(r.date)], ['Customer', r.customer && r.customer.name], ['Bank', r.bank && r.bank.name], ['Reference', r.reference || '—'], ['Description', r.description || '—'], ['Amount', AL.money(r.amount, c)], ['Not allocated', AL.money(r.unallocated, c)], ['Status', 'Awaiting allocation']].map(([k, v]) => `<div><span class="v28-sub">${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: 'Customer receipt', sub: 'Receipt detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div></div>`, onSubmit: async () => false });
+};
 AL.actions['ar-line-add'] = () => { const tb = document.querySelector('#alOverlay .al-ar-lines tbody'); if (tb) tb.insertAdjacentHTML('beforeend', AL.arLineRow()); };
 AL.actions['ar-line-del'] = (el) => { if (document.querySelectorAll('#alOverlay .al-ar-line').length > 1) el.closest('tr').remove(); };
 AL.actions['ar-new'] = (el) => AL.busy(el, async () => {
   const { customers } = AL.cache.ar.data;
-  const cur = await AL.get('/accounting/currencies');
+  const stockItems = []; let stockPage = 1; let stockPages = 1;
+  do { const d = await AL.get(`/accounting/inventory/items?isActive=true&page=${stockPage}&limit=100`); stockItems.push(...(d.items || d)); stockPages = Number(d.totalPages) || 1; stockPage++; } while (stockPage <= stockPages);
+  AL.arInventoryItems = stockItems.filter((i) => i.isActive !== false);
+  const [cur] = await Promise.all([AL.get('/accounting/currencies'), AL.vatRatesReady()]);
   const base = (cur || []).find((c) => c.isDefault) || (cur || [])[0] || {};
   AL.form({
     title: 'New invoice', sub: 'Saved as a draft; it is posted to the ledger when sent.', wide: true, submitLabel: 'Save draft', doneTitle: 'Invoice saved',
@@ -7573,18 +8993,21 @@ AL.actions['ar-new'] = (el) => AL.busy(el, async () => {
       { k: 'dueDate', label: 'Due date', type: 'date', hint: "Empty: the customer's payment terms." },
       { k: 'description', label: 'Description', required: true, wide: true },
       { k: 'isTaxable', label: 'Charge VAT', type: 'checkbox' },
+      AL.vatRateField(),
     ],
     initial: { currencyId: base.id, invoiceDate: AL.stiToday() },
-    extra: `<div class="al-wide"><div class="v28-tablewrap"><table class="v28-table al-ar-lines" style="min-width:640px"><thead><tr><th>Item</th><th>Quantity</th><th>Unit price</th><th></th></tr></thead><tbody>${AL.arLineRow()}</tbody></table></div>${AL.btn('Add line', 'ar-line-add', 'small', 'type="button"')}</div>`,
+    onInput: (v, fm) => { AL.vatDefault(fm, v.currencyId); const el = fm.elements.vatRatePercent; if (el) el.closest('label').hidden = !v.isTaxable; },
+    extra: `<div class="al-wide"><p class="v28-sub">Choose an Inventory item to reduce stock and post cost of sales when sent. Leave it as Service / non-stock for non-stock charges.</p><div class="v28-tablewrap"><table class="v28-table al-ar-lines" style="min-width:740px"><thead><tr><th>Inventory item / description</th><th>Quantity</th><th>Unit price</th><th></th></tr></thead><tbody>${AL.arLineRow()}</tbody></table></div>${AL.btn('Add line', 'ar-line-add', 'small', 'type="button"')}</div>`,
     validate: (v) => {
       const ls = AL.arReadLines();
       if (!ls.length) return 'Add at least one line.';
       if (ls.some((l) => !l.description || !(l.quantity > 0) || !(l.unitPrice >= 0))) return 'Each line needs an item, a quantity and a price.';
       if (!(ls.reduce((t, l) => t + l.quantity * l.unitPrice, 0) > 0)) return 'The invoice total must be more than zero.';
       if (v.dueDate && v.dueDate < v.invoiceDate) return 'The due date cannot be before the invoice date.';
+      if (v.isTaxable && !(Number(v.vatRatePercent) >= 0 && Number(v.vatRatePercent) <= 100)) return 'The VAT rate must be between 0 and 100%.';
       return '';
     },
-    onSubmit: async (v) => { await AL.post('/accounting/invoices', { ...v, dueDate: v.dueDate || undefined, items: AL.arReadLines() }); return 'Send it to post it to the ledger.'; },
+    onSubmit: async (v) => { await AL.post('/accounting/invoices', { ...AL.vatRateBody(v.isTaxable ? v : { ...v, vatRatePercent: '' }), dueDate: v.dueDate || undefined, items: AL.arReadLines() }); return 'Send it to post it to the ledger.'; },
     after: () => { AL.ui.ar.tab = 'invoices'; AL.ui.ar.status = 'DRAFT'; AL.arReload(); },
   });
 });
@@ -7683,6 +9106,12 @@ AL.actions['ar-cn'] = (el) => {
   });
 };
 AL.cnFind = (id) => ((AL.cache.ar && AL.cache.ar.data && AL.cache.ar.data.creditNotes) || []).find((n) => n.id === id);
+AL.actions['cn-detail'] = (el) => {
+  const n = AL.cnFind(el.dataset.id); if (!n) return;
+  const c = n.currency && n.currency.code, status = AL.cnStatus[n.status] || [n.status, 'info'];
+  const detail = [['Credit note', n.creditNoteNumber], ['Customer', n.customer && n.customer.name], ['Against invoice', n.originalInvoice && n.originalInvoice.invoiceNumber || '—'], ['Created', AL.date(n.createdAt)], ['Status', status[0]], ['Currency', c || '—'], ['Total', AL.money(n.totalAmount, c)], ['Not yet applied', AL.money(n.remainingAmount, c)], ['Reason', n.reason || '—'], ['Recorded by', n.createdBy && (n.createdBy.name || n.createdBy.email) || '—']].map(([k, v]) => `<div><span class="v28-sub">${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: n.creditNoteNumber, sub: 'Credit note detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div></div>`, onSubmit: async () => false });
+};
 AL.actions['cn-send'] = (el) => { const n = AL.cnFind(el.dataset.id); if (!n) return; AL.confirm({ title: `Issue ${n.creditNoteNumber}`, confirmLabel: 'Issue and post', doneTitle: 'Credit note issued', body: `${AL.money(n.totalAmount, n.currency && n.currency.code)} is credited to ${n.customer ? n.customer.name : 'the customer'}: income and VAT are reduced and the receivable with them.`, onConfirm: async () => { await AL.post(`/accounting/credit-notes/${encodeURIComponent(n.id)}/send`, {}); return ''; }, after: () => AL.arReload() }); };
 AL.actions['cn-delete'] = (el) => { const n = AL.cnFind(el.dataset.id); if (!n) return; AL.confirm({ title: `Delete ${n.creditNoteNumber}`, danger: true, confirmLabel: 'Delete draft', doneTitle: 'Credit note deleted', body: 'The draft and its unposted journal are withdrawn.', onConfirm: async () => { await AL.del(`/accounting/credit-notes/${encodeURIComponent(n.id)}`); return ''; }, after: () => AL.arReload() }); };
 AL.actions['cn-apply'] = (el) => {
@@ -7706,6 +9135,9 @@ AL.actions['ar-customer'] = () => AL.form({
   after: () => AL.arReload(),
 });
 
+/* Shared legacy React content fills this stable slot on the restored route. */
+AL.page('receivables', () => '<div class="v28-page"><div id="ac52LegacyReceivablesSlot" class="ac52-legacy-mount"></div></div>');
+
 } catch (e) { if (window.console) console.error("[acc-live] 60-receivables.js failed to load", e); }
 /* ---- accounting-live/65-expenses.js ---- */
 try {
@@ -7713,24 +9145,32 @@ try {
  * on credit; each is submitted with a draft journal and approved (posted) or returned (rejected) by an approver who did
  * not record it. Data: /accounting/expenses, /accounting/expense-categories, /cashbook/vendors, /cashbook/banks,
  * /accounting/journal-entries/:id/post|void. */
-AL.ui.exp = AL.ui.exp || { tab: 'SUBMITTED' };
+AL.ui.exp = AL.ui.exp || { tab: 'ALL' };
+AL.expVendorLabel = (v) => {
+  const name = String(v && v.name || '').trim();
+  // Legacy UAT vendor seeds accidentally stored an ID-like `adv…` token in the name.
+  // Keep IDs out of the UI while preserving the supplier's actual readable name.
+  return name.replace(/^(?:cm[a-z0-9]{20,}|adv[a-z0-9]{7,12})\s+/i, '').trim() || 'Supplier name unavailable';
+};
 AL.expLoad = () => AL.res('exp', async () => {
-  const [list, cats] = await Promise.all([AL.get('/accounting/expenses?limit=500'), AL.get('/accounting/expense-categories').catch(() => [])]);
-  return { expenses: Array.isArray(list) ? list : (list && (list.expenses || list.items)) || [], categories: Array.isArray(cats) ? cats : [] };
+  const all = []; let page = 1; let totalPages = 1;
+  do { const response = await AL.getRaw(`/accounting/expenses?page=${page}&limit=100`); all.push(...(response?.data || [])); totalPages = Number(response?.pagination?.totalPages) || 1; page++; } while (page <= totalPages);
+  const cats = await AL.get('/accounting/expense-categories').catch(() => []);
+  return { expenses: all, categories: Array.isArray(cats) ? cats : [] };
 });
 AL.expReload = () => { delete AL.cache.exp; AL.redraw(); };
 AL.expStatus = { SUBMITTED: ['Awaiting approval', 'warn'], POSTED: ['Awaiting approval', 'warn'], DRAFT: ['Draft', 'warn'], APPROVED: ['Approved', 'ok'], REJECTED: ['Returned', 'bad'], VOIDED: ['Voided', 'bad'] };
 AL.expPay = { BANK: 'Bank', CASH: 'Petty cash', CREDIT: 'On credit (supplier)' };
 
-AL.actions['clm-go'] = () => AL.go('claims');
 AL.page('expenses', () => {
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting'), canPost = AL.can('manage_ledger');
   const e = AL.expLoad();
-  const head = AL.head('Spend', 'Expenses', 'An expense is approved by someone other than the person who recorded it; approval posts it to the ledger.', [AL.btn('Employee claims', 'clm-go'), canPrepare ? AL.btn('Record expense', 'exp-new', 'primary') : ''].join(''));
+  const head = AL.head('Spend', 'Expenses', 'Business costs are submitted for independent approval; approval posts the expense and its payment or payable to the ledger.', [AL.exportBtns('exp-export'), canPrepare ? AL.btn('Import expenses', 'exp-import') + AL.btn('Record expense', 'exp-new', 'primary') : ''].join(''));
   const g = AL.gate(e, { key: 'exp', errorTitle: 'Expenses could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const { expenses } = e.data;
+  AL.deepLinkOnce('expense', (id) => { if (!AL.expFind(id)) { AL.toast('Expense not found', 'It is not in the current expense list.', 'bad'); return; } return AL.actions['exp-detail']({ dataset: { id } }); });
   const me = AL.me().id;
   const waiting = expenses.filter((x) => x.status === 'SUBMITTED' || x.status === 'POSTED');
   const month = AL.stiToday().slice(0, 7);
@@ -7741,19 +9181,25 @@ AL.page('expenses', () => {
     ['Approved this month', AL.money(approvedMonth.reduce((t, x) => t + Number(x.totalAmount || 0), 0)), AL.plural(approvedMonth.length, 'expense')],
     ['Returned', String(expenses.filter((x) => x.status === 'REJECTED').length), 'Not approved'],
   ]);
-  const tab = AL.ui.exp.tab;
-  const tabs = `<div class="v28-tabbar">${[['SUBMITTED', 'Awaiting approval'], ['APPROVED', 'Approved'], ['REJECTED', 'Returned'], ['ALL', 'All']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="exp-tab" data-tab="${id}">${ae(label)}</button>`).join('')}</div>`;
+  const tab = AL.ui.exp.tab || (AL.ui.exp.tab = 'ALL');
+  const tabs = `<div class="v28-tabbar">${[['ALL', 'All'], ['SUBMITTED', 'Awaiting approval'], ['APPROVED', 'Approved'], ['REJECTED', 'Returned']].map(([id, label]) => `<button class="v28-tab ${tab === id ? 'active' : ''}" data-al="exp-tab" data-tab="${id}">${ae(label)}</button>`).join('')}</div>`;
   const shown = expenses.filter((x) => tab === 'ALL' || (tab === 'SUBMITTED' ? (x.status === 'SUBMITTED' || x.status === 'POSTED') : tab === 'REJECTED' ? (x.status === 'REJECTED' || x.status === 'VOIDED') : x.status === tab));
-  const rows = shown.map((x) => {
+  const pageSize = 10, totalPages = Math.max(1, Math.ceil(shown.length / pageSize));
+  AL.ui.exp.page = Math.min(Math.max(1, Number(AL.ui.exp.page) || 1), totalPages);
+  const pageRows = shown.slice((AL.ui.exp.page - 1) * pageSize, AL.ui.exp.page * pageSize);
+  const rows = pageRows.map((x) => {
     const st = AL.expStatus[x.status] || [x.status, 'info'];
     const c = (x.currency && x.currency.code) || '';
     const own = x.createdById === me;
     const acts = [];
-    if ((x.status === 'SUBMITTED' || x.status === 'POSTED') && canPost && !own && x.journalEntryId) acts.push(AL.btn('Approve', 'exp-approve', 'small primary', `data-id="${ae(x.id)}"`), AL.btn('Return', 'exp-return', 'small danger', `data-id="${ae(x.id)}"`));
-    return `<tr>
+    // Keep one visible row action. Two inline buttons were moved into a generic
+    // table overflow menu, which made approval unreachable on the live page.
+    // Review opens the detail drawer where the independent approver can decide.
+    if ((x.status === 'SUBMITTED' || x.status === 'POSTED') && canPost && !own && x.journalEntryId) acts.push(AL.btn('Review', 'exp-detail', 'small primary', `data-id="${ae(x.id)}"`));
+    return `<tr data-al="exp-detail" data-id="${ae(x.id)}" tabindex="0" role="button" aria-label="Open expense ${ae(x.description || 'Expense details')}">
       <td>${ae(AL.date(x.transactionDate))}</td>
       <td class="al-wrap"><strong>${ae(x.description)}</strong><span class="v28-sub">${ae([x.category && x.category.name, x.receiptNumber].filter(Boolean).join(' · '))}</span></td>
-      <td>${ae((x.vendor && x.vendor.name) || '—')}</td>
+      <td>${ae(AL.expVendorLabel(x.vendor))}</td>
       <td>${ae(AL.expPay[x.paymentMethod] || x.paymentMethod)}</td>
       <td>${ae(AL.money(x.totalAmount, c))}${Number(x.vatAmount) ? `<span class="v28-sub">VAT ${ae(AL.money(x.vatAmount, c))}</span>` : ''}</td>
       <td>${ae(AL.jeWho(x.createdBy))}${own ? '<span class="v28-sub">You</span>' : ''}</td>
@@ -7761,10 +9207,102 @@ AL.page('expenses', () => {
       <td class="al-actions">${acts.join('')}</td>
     </tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Expenses', '', `${tabs}${rows ? AL.table(['Date', 'Expense', 'Supplier', 'Paid', 'Amount', 'Recorded by', 'Status', ''], rows, '1150px') : AL.empty(tab === 'SUBMITTED' ? 'Nothing is waiting for approval.' : 'None here.')}`)}</div>`;
+  const pager = shown.length ? `<div class="apq-pagination"><span>Showing ${(AL.ui.exp.page - 1) * pageSize + 1}–${Math.min(AL.ui.exp.page * pageSize, shown.length)} of ${shown.length} expenses</span><div>${AL.btn('Previous', 'exp-page', 'small', `data-dir="-1"${AL.ui.exp.page <= 1 ? ' disabled' : ''}`)}<span>Page ${AL.ui.exp.page} of ${totalPages}</span>${AL.btn('Next', 'exp-page', 'small', `data-dir="1"${AL.ui.exp.page >= totalPages ? ' disabled' : ''}`)}</div></div>` : '';
+  const expTable = rows ? `${AL.table(['Date', 'Expense', 'Supplier', 'Paid', 'Amount', 'Recorded by', 'Status', ''], rows, '1150px')}${pager}` : AL.empty(tab === 'SUBMITTED' ? 'Nothing is waiting for approval.' : 'None here.');
+  return `<div class="v28-page">${head}${kpis}${AL.panel('Expenses', '', `${tabs}${expTable}`)}</div>`;
 });
-AL.actions['exp-tab'] = (el) => { AL.ui.exp.tab = el.dataset.tab; AL.redraw(); };
+AL.actions['exp-tab'] = (el) => { AL.ui.exp.tab = el.dataset.tab; AL.ui.exp.page = 1; AL.redraw(); };
+AL.actions['exp-page'] = (el) => { AL.ui.exp.page = Math.max(1, (Number(AL.ui.exp.page) || 1) + Number(el.dataset.dir || 0)); AL.redraw(); };
+AL.expExportSpec = () => {
+  const expenses = AL.expLoad().data?.expenses || [], tab = AL.ui.exp.tab;
+  const shown = expenses.filter(x => tab === 'ALL' || (tab === 'SUBMITTED' ? x.status === 'SUBMITTED' || x.status === 'POSTED' : tab === 'REJECTED' ? x.status === 'REJECTED' || x.status === 'VOIDED' : x.status === tab));
+  return { title: 'Expenses', subtitle: 'Expense register and approval status', columns: ['Date', 'Expense', 'Supplier', 'Category', 'Payment method', 'Receipt / invoice', 'Amount', 'VAT', 'Total', 'Currency', 'Status', 'Recorded by', 'Journal'], rows: shown.map(x => [AL.date(x.transactionDate), x.description, AL.expVendorLabel(x.vendor), x.category?.name || '', AL.expPay[x.paymentMethod] || x.paymentMethod, x.receiptNumber || '', Number(x.amount), Number(x.vatAmount), Number(x.totalAmount), x.currency?.code || '', x.status, AL.jeWho(x.createdBy), x.journalEntry?.referenceNumber || '']), filename: 'expenses' };
+};
+AL.actions['exp-export'] = (el) => { const spec = AL.expExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no expense rows in this view.', 'bad'); return AL.exportRun(el, spec, 'expense records'); };
 AL.expFind = (id) => ((AL.cache.exp && AL.cache.exp.data && AL.cache.exp.data.expenses) || []).find((x) => x.id === id);
+AL.expDocs = async (id) => {
+  const docs = await AL.get(`/accounting/documents/expenses/${encodeURIComponent(id)}`).catch(() => []);
+  return Array.isArray(docs) ? docs : (docs && (docs.documents || docs.items)) || [];
+};
+AL.expDocSize = (b) => (b == null ? '—' : b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 102.4) / 10} KB` : `${Math.round(b / 104857.6) / 10} MB`);
+AL.expDocPanel = (docs, id) => {
+  const rows = (docs || []).map((d) => {
+    const fileUrl = String(d.fileUrl || '');
+    const safeUrl = /^https:\/\//i.test(fileUrl) || fileUrl.startsWith('/') ? ae(fileUrl) : '';
+    const mime = String(d.mimeType || '').toLowerCase();
+    const preview = safeUrl && mime === 'application/pdf'
+      ? `<div class="al-expense-pdf-preview" data-file-url="${safeUrl}" role="status" aria-live="polite" aria-busy="true" style="width:100%;min-height:180px;margin-top:10px;overflow:auto;border:1px solid #dbe3ef;border-radius:8px;background:#f8fafc;text-align:center">Loading first-page preview…</div>`
+      : safeUrl && mime.startsWith('image/')
+        ? `<img alt="Preview ${ae(d.name || 'supporting document')}" src="${safeUrl}" style="display:block;max-width:100%;max-height:420px;margin-top:10px;border:1px solid #dbe3ef;border-radius:8px;object-fit:contain" loading="lazy">`
+        : '';
+    return `<div class="v28-list-row" style="padding:10px 0;border-bottom:1px solid #e7edf4">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap">
+        <div><strong>${ae(d.name || 'Supporting document')}</strong><span class="v28-sub">${ae(d.mimeType || 'File')} · ${ae(AL.expDocSize(d.fileSizeBytes))} · ${ae(AL.dateTime(d.createdAt))}</span></div>
+        ${safeUrl ? `<div class="al-actions"><a class="v28-btn small" href="${safeUrl}" target="_blank" rel="noopener">Preview</a><a class="v28-btn small" href="${safeUrl}" download="${ae(d.name || 'supporting-document')}">Download</a></div>` : '<span class="v28-sub">File is unavailable</span>'}
+      </div>${preview}
+    </div>`;
+  }).join('');
+  return `${rows || AL.empty('No supporting documents have been uploaded.')}${AL.btn('Attach supporting document', 'exp-upload', 'small primary', `data-id="${ae(id)}"`)}`;
+};
+AL.actions['exp-detail'] = async (el) => {
+  const x = AL.expFind(el.dataset.id); if (!x) return;
+  const [docs, journalResult] = await Promise.all([
+    AL.expDocs(x.id),
+    x.journalEntryId ? AL.get(`/accounting/journal-entries/${encodeURIComponent(x.journalEntryId)}`).then(data => ({ data })).catch(error => ({ error })) : Promise.resolve(null),
+  ]);
+  const rawJournal = journalResult?.data;
+  const journal = rawJournal?.journalEntry ? { ...rawJournal.journalEntry, journalEntryLines: rawJournal.journalEntry.journalEntryLines || rawJournal.journalEntryLines || [] } : rawJournal;
+  if (journal && !journal.currency) journal.currency = x.currency;
+  const journalStatus = journal ? (AL.jeStatus[journal.status]?.[0] || journal.status || 'Unknown') : '';
+  const journalPanel = !x.journalEntryId ? AL.empty('No journal is linked to this expense.') : journalResult?.error ? `<p class="v28-sub">The linked journal could not be loaded. ${ae(AL.msg(journalResult.error))}</p>` : !journal ? AL.empty('The linked journal could not be found.') : `${AL.statusRows([['Reference', journal.referenceNumber || 'Unavailable', 'Journal'], ['Date', AL.date(journal.transactionDate), 'Transaction date'], ['Status', journalStatus, 'Journal status']])}${(journal.journalEntryLines || []).length ? AL.jeLinesTable(journal) : AL.empty('No journal lines were returned.')}`;
+  const c = (x.currency && x.currency.code) || '';
+  const status = AL.expStatus[x.status] || [x.status || 'Unknown', 'info'];
+  const canDecide = AL.can('manage_ledger') && x.createdById !== AL.me().id && x.journalEntryId && (x.status === 'SUBMITTED' || x.status === 'POSTED');
+  const decisionActions = canDecide
+    ? `<div class="al-actions" style="margin-top:14px">${AL.btn('Approve and post', 'exp-approve', 'small primary', `data-id="${ae(x.id)}"`)}${AL.btn('Return for correction', 'exp-return', 'small danger', `data-id="${ae(x.id)}"`)}</div>`
+    : '';
+  AL.form({
+    title: x.description || 'Expense details',
+    sub: `${AL.money(x.totalAmount, c)} · Expense record`,
+    wide: true,
+    viewOnly: true,
+    submitLabel: 'Close',
+    fields: [],
+    extra: `<div class="al-wide al-expense-detail"><div class="al-expense-amounts" aria-label="Expense amount summary">
+      <div><span>Amount before VAT</span><strong>${AL.money(x.amount, c)}</strong></div>
+      <div><span>VAT</span><strong>${AL.money(x.vatAmount || 0, c)}</strong></div>
+      <div class="total"><span>Total amount</span><strong>${AL.money(x.totalAmount, c)}</strong></div>
+    </div><div class="v28-grid equal">
+      <div>${AL.panel('Expense record', '', AL.statusRows([
+        ['Status', AL.status(status[0], status[1]), 'Current'],
+        ['Supplier', AL.expVendorLabel(x.vendor), 'Recorded'],
+        ['Category', (x.category && x.category.name) || '—', 'Recorded'],
+        ['Transaction date', AL.date(x.transactionDate), 'Recorded'],
+        ['Payment method', AL.expPay[x.paymentMethod] || x.paymentMethod || '—', 'Recorded'],
+        ['Receipt / invoice', x.receiptNumber || '—', x.receiptNumber ? 'Recorded' : 'Not supplied'],
+      ]))}${decisionActions}</div>
+      <div>${AL.panel('Approval and ledger linkage', '', AL.statusRows([
+        ['Recorded by', AL.jeWho(x.createdBy), 'Audit actor'],
+        ['Ledger posting', journalStatus || (x.journalEntryId ? 'Journal linked' : 'No journal linked'), x.journalEntryId ? 'Linked' : 'Pending'],
+        ['Approval route', x.createdById === AL.me().id ? 'Independent approver required' : 'Available to authorised reviewer', 'Control'],
+        ['Supporting evidence', docs.length ? `${docs.length} supporting document${docs.length === 1 ? '' : 's'} linked` : (x.receiptNumber ? 'Receipt reference recorded' : 'No attachment reference'), docs.length || x.receiptNumber ? 'Recorded' : 'Review'],
+      ]))}</div>
+    </div>${AL.panel('Journal entry', 'Accounts and amounts linked to this expense.', journalPanel)}${AL.panel('Supporting documents', 'Persisted files linked to this expense.', AL.expDocPanel(docs, x.id))}</div>`,
+    onSubmit: async () => false,
+  });
+  window.setTimeout(() => {
+    document.querySelectorAll('#alOverlay .al-expense-pdf-preview[data-file-url]').forEach((node) => {
+      const renderPreview = window.__AC52_PDF_PREVIEW__;
+      if (typeof renderPreview === 'function') renderPreview(node, node.dataset.fileUrl);
+    });
+  }, 0);
+};
+AL.actions['exp-upload'] = (el) => AL.form({ title: 'Attach supporting document', sub: 'This file is stored with the selected expense record.', submitLabel: 'Upload', doneTitle: 'Supporting document uploaded', fields: [],
+  extra: '<label class="v28-field al-wide"><span>File *</span><input class="v28-input" type="file" id="alExpAttachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.gif,.webp,.ppt,.pptx,.zip,.msg,.eml,.xml,.json"></label>',
+  validate: () => { const f = document.getElementById('alExpAttachment'); return !f || !f.files || !f.files[0] ? 'Choose a file.' : f.files[0].size > 50 * 1024 * 1024 ? 'The file is over 50 MB.' : ''; },
+  onSubmit: async () => { const f = document.getElementById('alExpAttachment').files[0]; const fd = new FormData(); fd.append('file', f); AL.unwrap(await AL.http().form(`/accounting/documents/expenses/${encodeURIComponent(el.dataset.id)}`, fd)); return `${f.name} is linked to the expense.`; },
+  after: () => { AL.actions['exp-detail']({ dataset: { id: el.dataset.id } }); },
+});
 AL.actions['exp-approve'] = (el) => {
   const x = AL.expFind(el.dataset.id); if (!x) return;
   AL.confirm({ title: 'Approve this expense', confirmLabel: 'Approve and post', doneTitle: 'Expense approved', body: `${x.description}: ${AL.money(x.totalAmount, x.currency && x.currency.code)} is posted to the ledger${x.paymentMethod === 'BANK' ? ' and the payment to the cashbook' : ''}.`,
@@ -7776,30 +9314,106 @@ AL.actions['exp-return'] = (el) => {
     body: 'It is not posted; the person who recorded it records a corrected one.',
     onConfirm: async (v) => { await AL.patch(`/accounting/journal-entries/${encodeURIComponent(x.journalEntryId)}/void`, { reason: v.reason }); return ''; }, after: () => AL.expReload() });
 };
+AL.expImportColumns = ['Supplier ID or Name', 'Category', 'Date', 'Description', 'Amount', 'Currency Code', 'Payment Method', 'Bank Account ID or Name', 'Receipt Number', 'Taxable'];
+AL.expTemplateSpec = () => ({ title: 'Expense Import Template', subtitle: 'Imported expenses are submitted with pending journals for independent approval.', columns: AL.expImportColumns, rows: [], filename: 'expense-import-template' });
+AL.actions['exp-template-csv'] = () => AL.saveText(`${AL.expImportColumns.join(',')}\n`, 'expense-import-template.csv');
+AL.actions['exp-template-excel'] = async () => { try { await AL.exportFile('excel', AL.expTemplateSpec()); } catch (e) { AL.toast('Template unavailable', AL.msg(e), 'bad'); } };
+AL.expImportProgress = (message, tone = 'loading') => { const el = document.getElementById('expImportProgress'); if (el) { el.hidden = false; el.textContent = message; el.dataset.tone = tone; } };
+AL.actions['exp-import'] = () => {
+  const selected = { file: null, preview: null, request: 0 };
+  AL.form({ title: 'Import expenses', sub: 'CSV and Excel files are checked automatically when selected. Imported expenses wait for an independent approver.', wide: true, submitLabel: 'Import expenses', doneTitle: 'Expense import complete', fields: [],
+    extra: `<div class="al-wide"><div class="al-actions">${AL.btn('Download CSV template', 'exp-template-csv', 'small')}${AL.btn('Download Excel template', 'exp-template-excel', 'small')}</div><label class="v28-field"><span>Expense file *</span><input class="v28-input" type="file" id="expImportFile" accept=".csv,.xls,.xlsx" required></label><p class="v28-sub">Up to 500 rows and 10 MB. Include supplier, category, date, description, amount, currency and payment method. BANK expenses also need a matching bank account. Receipt numbers are checked for duplicates.</p><div id="expImportProgress" class="v28-sub" role="status" aria-live="polite" hidden></div><div id="expImportPreview" aria-live="polite"></div></div>`,
+    validate: () => !selected.file ? 'Choose an expense CSV or Excel file.' : !selected.preview?.valid ? 'Wait for validation to finish and correct every row error before importing.' : '',
+    onSubmit: async () => {
+      if (!selected.preview?.valid) throw new Error('Choose and validate a valid Expense file first.');
+      const fd = new FormData(); fd.append('file', selected.file); AL.expImportProgress(`Submitting ${selected.preview.totalRows} expense rows…`);
+      const result = AL.unwrap(await AL.http().form('/accounting/expenses/bulk-import', fd));
+      AL.expImportProgress(`${result.imported} submitted for approval${result.failed ? `; ${result.failed} failed` : ''}.`, result.failed ? 'error' : 'ready');
+      return `${result.imported} expense(s) submitted for approval${result.failed ? `; ${result.failed} failed` : ''}.`;
+    }, after: () => { AL.ui.exp.tab = 'SUBMITTED'; AL.ui.exp.page = 1; AL.expReload(); },
+  });
+  setTimeout(() => {
+    const input = document.getElementById('expImportFile'); if (!input) return;
+    input.addEventListener('change', async () => {
+      const file = input.files?.[0]; selected.file = file || null; selected.preview = null; const request = ++selected.request;
+      const output = document.getElementById('expImportPreview'); if (output) output.innerHTML = '';
+      if (!file) return;
+      AL.expImportProgress(`Checking ${file.name}…`);
+      try {
+        const fd = new FormData(); fd.append('file', file);
+        const preview = AL.unwrap(await AL.http().form('/accounting/expenses/bulk-import/preview', fd));
+        if (request !== selected.request) return;
+        selected.preview = preview;
+        if (preview.valid) {
+          AL.expImportProgress(`${preview.totalRows} expense rows are valid and ready to import.`, 'ready');
+          if (output) output.innerHTML = AL.table(['Supplier', 'Category', 'Date', 'Description', 'Amount', 'Currency', 'Paid'], preview.rows.map(r => `<tr><td>${ae(r.vendor)}</td><td>${ae(r.category)}</td><td>${ae(r.transactionDate)}</td><td>${ae(r.description)}</td><td>${ae(String(r.amount))}</td><td>${ae(r.currencyCode)}</td><td>${ae(r.paymentMethod)}</td></tr>`).join(''), '900px');
+        } else {
+          AL.expImportProgress(`${preview.errors?.length || 0} issue(s) found. Correct the file and choose it again.`, 'error');
+          if (output) output.innerHTML = AL.table(['Row', 'Problem'], (preview.errors || []).map(e => `<tr><td>${ae(String(e.row))}</td><td>${ae(e.message)}</td></tr>`).join(''), '700px');
+        }
+      } catch (error) { if (request === selected.request) { selected.preview = null; AL.expImportProgress(AL.msg(error), 'error'); } }
+    });
+  }, 0);
+};
 AL.actions['exp-new'] = (el) => AL.busy(el, async () => {
-  const [vend, cur, banks] = await Promise.all([AL.get('/cashbook/vendors').catch(() => []), AL.get('/accounting/currencies'), AL.get('/cashbook/banks').catch(() => [])]);
+  const [vend, cur, banks] = await Promise.all([AL.get('/cashbook/vendors').catch(() => []), AL.get('/accounting/currencies'), AL.get('/cashbook/banks').catch(() => []), AL.vatRatesReady()]);
   const cats = (AL.cache.exp.data.categories || []).filter((c) => c.isActive !== false);
   const catOpts = cats.length ? cats.map((c) => c.name) : ['Salaries and Wages', 'Travel and Accommodation', 'Operations', 'Branding and Marketing', 'Office Equipment'];
   const base = (cur || []).find((c) => c.isDefault) || (cur || [])[0] || {};
+  const evidenceExtensions = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'csv', 'txt', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'ppt', 'pptx', 'zip', 'msg', 'eml', 'xml', 'json'];
   AL.form({
     title: 'Record an expense', sub: 'It waits for an approver, who posts it.', wide: true, submitLabel: 'Submit for approval', doneTitle: 'Expense submitted',
     fields: [
       { k: 'description', label: 'What for', required: true, wide: true },
-      { k: 'vendorId', label: 'Supplier', type: 'select', required: true, options: (Array.isArray(vend) ? vend : []).map((v) => ({ value: v.id, label: v.name })) },
-      { k: 'category', label: 'Category', type: 'select', required: true, options: catOpts },
+      { k: 'vendorId', label: 'Supplier', type: 'select', required: true, blankLabel: 'Choose supplier', options: (Array.isArray(vend) ? vend : []).map((v) => ({ value: v.id, label: AL.expVendorLabel(v) })) },
+      { k: 'category', label: 'Category', type: 'select', required: true, blankLabel: 'Choose category', options: catOpts },
       { k: 'transactionDate', label: 'Date', type: 'date', required: true, max: AL.stiToday() },
       { k: 'currencyId', label: 'Currency', type: 'select', blank: false, required: true, options: (cur || []).filter((c) => c.isActive !== false).map((c) => ({ value: c.id, label: c.code })) },
       { k: 'amount', label: 'Amount before VAT', type: 'number', min: 0.01, step: '0.01', required: true },
-      { k: 'isTaxable', label: 'Includes claimable VAT', type: 'checkbox' },
+      { k: 'isTaxable', label: 'Includes recoverable VAT', type: 'checkbox' },
+      AL.vatRateField(),
       { k: 'receiptNumber', label: 'Receipt / invoice number' },
       { k: 'paymentMethod', label: 'Paid', type: 'select', blank: false, required: true, options: Object.entries(AL.expPay).map(([value, label]) => ({ value, label })) },
-      { k: 'bankId', label: 'Bank account', type: 'select', options: (Array.isArray(banks) ? banks : []).filter((b) => b.isActive !== false).map((b) => ({ value: b.id, label: b.name })) },
+      { k: 'bankId', label: 'Bank account', type: 'select', blankLabel: 'Choose bank account', options: (Array.isArray(banks) ? banks : []).filter((b) => b.isActive !== false).map((b) => ({ value: b.id, label: b.name })) },
     ],
+    extra: `<label class="v28-field al-wide"><span>Receipt or supporting document (optional)</span><input class="v28-input" type="file" id="alExpCreateEvidence" accept=".${evidenceExtensions.join(',.')}"><small class="v28-sub">Attach a receipt, invoice or other evidence. PDF and image files can be previewed from the expense detail. Maximum 50 MB.</small></label>`,
     initial: { transactionDate: AL.stiToday(), currencyId: base.id, paymentMethod: 'BANK' },
-    validate: (v) => (!(Number(v.amount) > 0) ? 'The amount must be more than zero.' : v.paymentMethod === 'BANK' && !v.bankId ? 'Choose the bank account it was paid from.' : ''),
-    onSubmit: async (v) => { await AL.post('/accounting/expenses', { ...v, amount: Number(v.amount), ...(v.paymentMethod === 'BANK' ? {} : { bankId: undefined }) }); return 'An approver posts it.'; },
+    onInput: (v, fm) => { AL.vatDefault(fm, v.currencyId); const el = fm.elements.vatRatePercent; if (el) el.closest('label').hidden = !v.isTaxable; },
+    validate: (v) => {
+      if (!(Number(v.amount) > 0)) return 'The amount must be more than zero.';
+      if (v.isTaxable && !(Number(v.vatRatePercent) >= 0 && Number(v.vatRatePercent) <= 100)) return 'The VAT rate must be between 0 and 100%.';
+      if (v.paymentMethod === 'BANK' && !v.bankId) return 'Choose the bank account it was paid from.';
+      const file = document.getElementById('alExpCreateEvidence')?.files?.[0];
+      if (file && file.size > 50 * 1024 * 1024) return 'The supporting document is over 50 MB.';
+      if (file && !evidenceExtensions.includes(String(file.name).split('.').pop().toLowerCase())) return 'Choose a supported receipt or evidence file.';
+      return '';
+    },
+    onSubmit: async (v) => {
+      const created = await AL.post('/accounting/expenses', { ...AL.vatRateBody(v.isTaxable ? v : { ...v, vatRatePercent: '' }), amount: Number(v.amount), ...(v.paymentMethod === 'BANK' ? {} : { bankId: undefined }) });
+      const file = document.getElementById('alExpCreateEvidence')?.files?.[0];
+      if (!file) return 'An approver posts it.';
+      if (!created?.id) {
+        AL.toast('Expense submitted; evidence not attached', 'The expense was created, but its reference was not returned. Open the expense detail to attach the file.', 'bad');
+        return false;
+      }
+      try {
+        const fd = new FormData(); fd.append('file', file);
+        await AL.http().form(`/accounting/documents/expenses/${encodeURIComponent(created.id)}`, fd);
+        return 'An approver posts it. The supporting document is attached.';
+      } catch (error) {
+        AL.toast('Expense submitted; evidence not attached', `${file.name} could not be uploaded. Open the expense detail to retry. ${AL.msg(error)}`, 'bad');
+        return false;
+      }
+    },
     after: () => { AL.ui.exp.tab = 'SUBMITTED'; AL.expReload(); },
   });
+  document.getElementById('alForm')?.classList.add('al-expense-form');
+  document.querySelector('#alOverlay .v28-modal')?.classList.add('al-expense-modal');
+  const payment = document.querySelector('#alForm select[name="paymentMethod"]');
+  const bankField = document.querySelector('#alForm select[name="bankId"]')?.closest('.v28-field');
+  const syncBankField = () => { if (bankField) bankField.hidden = payment?.value !== 'BANK'; };
+  payment?.addEventListener('change', syncBankField);
+  syncBankField();
 });
 
 } catch (e) { if (window.console) console.error("[acc-live] 65-expenses.js failed to load", e); }
@@ -7811,7 +9425,7 @@ try {
  * finance manager (not the reviewer) approves it — which posts it to the ledger as owed to the employee (with a note
  * when it breaks the policy) — or rejects it, and pays it from a bank account. Each step can return it with what to
  * correct. Roles come from the claims API (staff without Accounting rights use this page too). Data: /accounting/claims. */
-AL.ui.clm = AL.ui.clm || { tab: '', status: '' };
+AL.ui.clm = AL.ui.clm || { tab: '', status: '', page: 1 };
 AL.clmOpts = () => AL.res('clm-opts', () => AL.get('/accounting/claims/options'));
 // the lists; the options (the viewer's roles, categories, banks) stay
 AL.clmReload = () => { Object.keys(AL.cache).filter((k) => k.startsWith('clm-') && k !== 'clm-opts').forEach((k) => delete AL.cache[k]); AL.redraw(); };
@@ -7822,17 +9436,19 @@ AL.CLM_STATUS = {
 
 AL.page('claims', () => {
   const o = AL.clmOpts();
-  const head = AL.head('Spend', 'Employee Claims', '', [AL.can('view_accounting', 'manage_accounting', 'manage_ledger') ? AL.btn('Expenses', 'clm-expenses') : '', AL.btn('New claim', 'clm-new', 'primary')].join(''));
+  const u = AL.ui.clm;
+  const head = AL.head('Spend', 'Employee Claims', 'Record staff-paid business costs, route each claim for independent review, then approve and reimburse it.', [AL.exportBtns('clm-export'), u.returnToQueue ? AL.btn('Approval Queue', 'clm-queue-back') : '', AL.btn('New claim', 'clm-new', 'primary')].join(''));
   const g = AL.gate(o, { key: 'clm-opts', errorTitle: 'Claims could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const roles = o.data.roles || {}, approver = roles.lineManager || roles.reviewer || roles.approver;
-  const u = AL.ui.clm;
   if (!u.tab || (u.tab === 'waiting' && !approver) || (u.tab === 'all' && !roles.register)) u.tab = approver ? 'waiting' : 'mine';
   const mine = AL.res('clm-mine', () => AL.get('/accounting/claims?scope=mine'));
   const waiting = approver ? AL.res('clm-waiting', () => AL.get('/accounting/claims?scope=waiting')) : null;
   const all = u.tab === 'all' ? AL.res('clm-all', () => AL.get('/accounting/claims?scope=all')) : null;
   const g2 = AL.gate(mine, { key: 'clm-mine' }) || (waiting && AL.gate(waiting, { key: 'clm-waiting' })) || (all && AL.gate(all, { key: 'clm-all' }));
   if (g2) return `<div class="v28-page">${head}${g2}</div>`;
+  AL.deepLinkOnce('claim', (id) => AL.clmShow(id));
+  if (u.reopen) { const id = u.reopen; u.reopen = ''; setTimeout(() => AL.clmShow(id).catch((e) => AL.toast('Claim could not be opened', AL.msg(e), 'bad')), 0); }
   const my = mine.data || [], wait = waiting ? waiting.data || [] : [];
   const sum = (xs) => xs.reduce((s, c) => s + c.total, 0);
   const cur = (xs) => (xs[0] && xs[0].currency) || 'USD';
@@ -7849,7 +9465,7 @@ AL.page('claims', () => {
     const st = AL.CLM_STATUS[c.status] || [c.status, 'info'];
     const note = c.status === 'RETURNED' || c.status === 'REJECTED' ? c.returnReason : c.exceptions && c.exceptions.length && !['REIMBURSED', 'WITHDRAWN', 'REJECTED'].includes(c.status) ? `${AL.plural(c.exceptions.length, 'policy exception')}` : '';
     return `<tr>
-      <td><strong>${ae(c.reference)}</strong><span class="v28-sub">${ae(c.title)}</span></td>
+      <td><strong>${ae(c.reference || 'Claim')}</strong><span class="v28-sub">${ae(c.title || 'Employee claim')}</span></td>
       ${showWho ? `<td>${ae(c.claimant || '—')}</td>` : ''}
       <td class="num">${ae(AL.money(c.total, c.currency))}</td>
       <td>${ae(c.submittedAt ? AL.date(c.submittedAt) : '—')}</td>
@@ -7857,17 +9473,25 @@ AL.page('claims', () => {
       <td class="al-actions">${AL.btn('Open', 'clm-open', 'small primary', `data-id="${ae(c.id)}"`)}</td>
     </tr>`;
   }).join('');
-  let body;
-  if (u.tab === 'waiting') body = wait.length ? AL.table(['Claim', 'Employee', 'Amount', 'Submitted', 'Status', ''], rows(wait, true), '980px') : AL.empty('No claims are waiting for you.');
-  else if (u.tab === 'all') {
-    const list = (all.data || []).filter((c) => !u.status || c.status === u.status);
-    body = `<div class="al-filters"><label class="v28-field"><span>Status</span><select class="v28-select" data-clm-f="status"><option value="">All</option>${Object.entries(AL.CLM_STATUS).filter(([k]) => k !== 'DRAFT').map(([k, v]) => `<option value="${k}"${u.status === k ? ' selected' : ''}>${ae(v[0])}</option>`).join('')}</select></label></div>${list.length ? AL.table(['Claim', 'Employee', 'Amount', 'Submitted', 'Status', ''], rows(list, true), '980px') : AL.empty('No claims.')}`;
-  } else body = my.length ? AL.table(['Claim', 'Amount', 'Submitted', 'Status', ''], rows(my, false), '860px') : AL.empty('You have no claims yet.');
+  let list = u.tab === 'waiting' ? wait : u.tab === 'all' ? (all.data || []).filter((c) => !u.status || c.status === u.status) : my;
+  const showWho = u.tab !== 'mine';
+  const pageSize = 10, totalPages = Math.max(1, Math.ceil(list.length / pageSize));
+  u.page = Math.min(Math.max(1, Number(u.page) || 1), totalPages);
+  const start = (u.page - 1) * pageSize, pageList = list.slice(start, start + pageSize);
+  const columns = showWho ? ['Claim', 'Employee', 'Amount', 'Submitted', 'Status', ''] : ['Claim', 'Amount', 'Submitted', 'Status', ''];
+  const pager = totalPages > 1 ? `<div class="apq-pagination"><span>Showing ${start + 1}–${Math.min(start + pageSize, list.length)} of ${list.length} claims</span><div>${AL.btn('Previous', 'clm-page', 'small', `data-dir="-1"${u.page <= 1 ? ' disabled' : ''}`)}<span>Page ${u.page} of ${totalPages}</span>${AL.btn('Next', 'clm-page', 'small', `data-dir="1"${u.page >= totalPages ? ' disabled' : ''}`)}</div></div>` : '';
+  const table = list.length ? `${AL.table(columns, rows(pageList, showWho), showWho ? '980px' : '860px')}${pager}` : AL.empty(u.tab === 'waiting' ? 'No claims are waiting for you.' : u.tab === 'mine' ? 'You have no claims yet.' : 'No claims match this filter.');
+  const filter = u.tab === 'all' ? `<div class="al-filters"><label class="v28-field"><span>Status</span><select class="v28-select" data-clm-f="status"><option value="">All</option>${Object.entries(AL.CLM_STATUS).filter(([k]) => k !== 'DRAFT').map(([k, v]) => `<option value="${k}"${u.status === k ? ' selected' : ''}>${ae(v[0])}</option>`).join('')}</select></label></div>` : '';
+  const body = `${filter}${table}`;
   return `<div class="v28-page">${head}${kpis}${AL.panel('Claims', '', `${tabs}${body}`)}</div>`;
 });
-AL.wire.claims = () => { document.querySelectorAll('[data-clm-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.clm[el.dataset.clmF] = el.value; AL.redraw(); }); }); };
-AL.actions['clm-tab'] = (el) => { AL.ui.clm.tab = el.dataset.t; AL.redraw(); };
-AL.actions['clm-expenses'] = () => AL.go('expenses');
+AL.wire.claims = () => { document.querySelectorAll('[data-clm-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.clm[el.dataset.clmF] = el.value; AL.ui.clm.page = 1; AL.redraw(); }); }); };
+AL.actions['clm-tab'] = (el) => { AL.ui.clm.tab = el.dataset.t; AL.ui.clm.page = 1; AL.redraw(); };
+AL.actions['clm-page'] = (el) => { AL.ui.clm.page = Math.max(1, (Number(AL.ui.clm.page) || 1) + Number(el.dataset.dir || 0)); AL.redraw(); };
+AL.clmVisibleRows = () => { const u = AL.ui.clm, mine = AL.cache['clm-mine']?.data || [], wait = AL.cache['clm-waiting']?.data || [], all = AL.cache['clm-all']?.data || []; return u.tab === 'waiting' ? wait : u.tab === 'all' ? all.filter((c) => !u.status || c.status === u.status) : mine; };
+AL.clmExportSpec = () => ({ title: 'Employee Claims', subtitle: 'Claim register and approval workflow', columns: ['Claim reference', 'Employee', 'Title', 'Business purpose', 'Amount', 'Currency', 'Submitted', 'Status', 'Workflow step', 'Return reason'], rows: AL.clmVisibleRows().map((c) => [c.reference || 'Claim', c.claimant || '', c.title || '', c.purpose || '', Number(c.total), c.currency || '', c.submittedAt ? AL.date(c.submittedAt) : '', AL.CLM_STATUS[c.status]?.[0] || c.status, ({ SUBMITTED: 'Line manager', MANAGER_APPROVED: 'Finance review', REVIEWED: 'Finance approval', APPROVED: 'Reimbursement', REIMBURSED: 'Paid' })[c.status] || '', c.returnReason || '']), filename: 'employee-claims' });
+AL.actions['clm-export'] = (el) => { const spec = AL.clmExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no claims in this view.', 'bad'); return AL.exportRun(el, spec, 'claims'); };
+AL.actions['clm-queue-back'] = () => { AL.ui.clm.returnToQueue = false; delete AL.cache.apq; AL.go('approvals'); };
 AL.clmData = () => (AL.cache['clm-opts'] && AL.cache['clm-opts'].data) || { categories: [], currencies: [], projects: [], accounts: [], banks: [], roles: {}, policy: {} };
 AL.clmFields = () => {
   const d = AL.clmData();
@@ -7876,7 +9500,7 @@ AL.clmFields = () => {
     { k: 'purpose', label: 'Business purpose', type: 'textarea', wide: true },
     { k: 'tripFrom', label: 'From', type: 'date' }, { k: 'tripTo', label: 'To', type: 'date' },
     { k: 'currency', label: 'Currency', type: 'select', blank: false, options: (d.currencies || []).map((c) => ({ value: c.code, label: `${c.code} · ${c.name}` })) },
-    { k: 'projectId', label: 'Project', type: 'select', options: (d.projects || []).map((p) => ({ value: p.id, label: p.name })) },
+    { k: 'projectId', label: 'Project', type: 'select', blankLabel: 'No project selected', options: (d.projects || []).map((p) => ({ value: p.id, label: p.name })) },
   ];
 };
 AL.clmBody = (v) => ({ title: v.title, purpose: v.purpose || null, tripFrom: v.tripFrom || null, tripTo: v.tripTo || null, currency: v.currency, projectId: v.projectId || null });
@@ -7891,7 +9515,7 @@ AL.clmShow = async (id) => {
   const d = AL.clmData(), roles = d.roles || {}, me = d.me || '';
   const mineEditable = c.claimantId === me && ['DRAFT', 'RETURNED'].includes(c.status);
   const reviewing = c.status === 'MANAGER_APPROVED' && roles.reviewer && c.claimantId !== me;
-  const accOpts = (sel) => `<option value="">Category's account</option>${(d.accounts || []).map((a) => `<option value="${ae(a.id)}"${sel === a.id ? ' selected' : ''}>${ae(`${a.accountNo} ${a.accountName}`)}</option>`).join('')}`;
+  const accOpts = (sel) => `<option value="">Use category account</option>${(d.accounts || []).map((a) => `<option value="${ae(a.id)}"${sel === a.id ? ' selected' : ''}>${ae(`${a.accountNo} ${a.accountName}`)}</option>`).join('')}`;
   const lineRows = c.lines.map((l) => `<tr>
     <td>${ae(AL.date(l.date))}</td>
     <td><strong>${ae(l.description)}</strong><span class="v28-sub">${ae(l.category || 'No category')}</span></td>
@@ -7917,6 +9541,7 @@ AL.clmShow = async (id) => {
     if (c.status === 'REVIEWED' && roles.approver) acts.push(b('Approve for payment', 'clm-approve', 'primary'), b('Return', 'clm-return', 'danger'), b('Reject', 'clm-reject', 'danger'));
     if (c.status === 'APPROVED' && roles.approver) acts.push(b('Pay', 'clm-pay', 'primary'));
   }
+  if (AL.ui.clm.returnToQueue) acts.unshift(AL.btn('Back to Approval Queue', 'clm-queue-back'));
   const st = AL.CLM_STATUS[c.status] || [c.status, 'info'];
   const exc = c.exceptions && c.exceptions.length ? `<div class="al-wide"><p><strong>Policy exceptions</strong></p><ul class="al-list">${c.exceptions.map((x) => `<li>${ae(x)}</li>`).join('')}</ul>${c.exceptionNote ? `<p class="v28-sub">Approved with the note: ${ae(c.exceptionNote)}</p>` : ''}</div>` : '';
   AL.clmOpen = c;
@@ -7978,7 +9603,8 @@ AL.actions['clm-pay'] = (el) => {
     onSubmit: async (v) => { const r = await AL.post(`/accounting/claims/${encodeURIComponent(c.id)}/reimburse`, v); return r.reimbursementJournal ? `Journal ${r.reimbursementJournal.referenceNumber} posted; the payment is in the cashbook.` : ''; },
     after: () => AL.clmReload() });
 };
-AL.navAdd('Daily accounting', ['claims', 'Employee Claims', 'expense'], 'expenses');
+// Claims remain a distinct workflow from Expenses, but are discoverable beside the Approval Queue.
+AL.navAdd('Control centre', ['claims', 'Employee Claims', 'people'], 'approvals');
 
 } catch (e) { if (window.console) console.error("[acc-live] 66-claims.js failed to load", e); }
 /* ---- accounting-live/70-reports.js ---- */
@@ -7994,7 +9620,7 @@ AL.repCur = () => AL.res('rep-cur', async () => { const c = await AL.get('/accou
 AL.repBase = () => { const c = AL.repCur(); return (c.data || []).find((x) => x.isDefault) || (c.data || [])[0] || null; };
 AL.yearStart = () => `${AL.stiToday().slice(0, 4)}-01-01`;
 AL.curPicker = (key, sel) => { const c = AL.repCur().data || []; return `<label class="v28-field"><span>Currency</span><select class="v28-select" data-rep-f="${key}">${c.map((x) => `<option value="${ae(x.id)}"${x.id === sel ? ' selected' : ''}>${ae(x.code)}</option>`).join('')}</select></label>`; };
-AL.csv = (name, rows) => { const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+AL.csv = (name, rows) => { AL._csvAt = AL._csvAt || {}; if (AL._csvAt[name] && Date.now() - AL._csvAt[name] < 1500) return; AL._csvAt[name] = Date.now(); const esc = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map((r) => r.map(esc).join(',')).join('\n')], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 
 // ------------------------------------------------------------------------------------------------ trial balance
 AL.page('trialbalance', () => {
@@ -8023,38 +9649,20 @@ AL.page('trialbalance', () => {
   return `<div class="v28-page">${head}${filters}${kpis}${AL.panel('Balances', '', table)}</div>`;
 });
 AL.actions['tb-csv'] = () => AL.csv(`trial-balance-${AL.ui.tb.asOf || AL.stiToday()}.csv`, [['Account', 'Name', 'Type', 'Debit', 'Credit'], ...(AL.tbRows || [])]);
-AL.actions['tb-drill'] = (el) => { AL.ui.gl.acct = el.dataset.no; AL.ui.gl.from = AL.yearStart(); AL.ui.gl.to = AL.ui.tb.asOf || AL.stiToday(); AL.go('ledger'); };
+// Drilling a trial-balance account opens the restored legacy General Ledger; hand it the account and range so the
+// React screen can prefill its filters (window.__AC52_GL_DRILL__ is read by components/accounting/general-ledger.tsx).
+AL.actions['tb-drill'] = (el) => { AL.ui.gl.acct = el.dataset.no; AL.ui.gl.from = AL.yearStart(); AL.ui.gl.to = AL.ui.tb.asOf || AL.stiToday(); window.__AC52_GL_DRILL__ = { accountNo: AL.ui.gl.acct, from: AL.ui.gl.from, to: AL.ui.gl.to }; AL.go('ledger'); };
 
 // ------------------------------------------------------------------------------------------------ general ledger
-AL.page('ledger', () => {
-  AL.meLoad();
-  const lk = AL.jeLookups();
-  const u = AL.ui.gl;
-  const from = u.from || `${AL.stiToday().slice(0, 7)}-01`, to = u.to || AL.stiToday();
-  const accts = (lk.data && lk.data.accounts) || [];
-  const acct = u.acct || (accts.find((a) => a.accountNo === '1100') || accts[0] || {}).accountNo || '';
-  const head = AL.head('Daily accounting', 'General Ledger', 'Every posted line on an account, with its running balance.', AL.btn('Export CSV', 'gl-csv'));
-  const filters = `<div class="al-filters"><label class="v28-field al-grow"><span>Account</span><select class="v28-select" data-rep-f="gl-acct">${accts.map((a) => `<option value="${ae(a.accountNo)}"${a.accountNo === acct ? ' selected' : ''}>${ae(`${a.accountNo} ${a.accountName}`)}</option>`).join('')}</select></label><label class="v28-field"><span>From</span><input class="v28-input" type="date" data-rep-f="gl-from" value="${ae(from)}"></label><label class="v28-field"><span>To</span><input class="v28-input" type="date" data-rep-f="gl-to" value="${ae(to)}"></label></div>`;
-  if (lk.state !== 'ok') return `<div class="v28-page">${head}${AL.gate(lk, { key: 'je-lookups' }) || ''}</div>`;
-  if (!acct) return `<div class="v28-page">${head}${AL.empty('No accounts are set up.')}</div>`;
-  const e = AL.res(`gl:${acct}:${from}:${to}`, () => AL.get(`/accounting/gl-ledger-detail?accountNo=${encodeURIComponent(acct)}&startDate=${from}&endDate=${to}`));
-  const g = AL.gate(e, { errorTitle: 'The ledger could not be read' });
-  if (g) return `<div class="v28-page">${head}${filters}${g}</div>`;
-  const d = e.data; const a = d.account || {};
-  const txs = d.transactions || [];
-  AL.glRows = txs.map((t) => [String(t.date).slice(0, 10), t.reference, t.description, t.debitAmount || '', t.creditAmount || '', t.runningBalance]);
-  const kpis = AL.kpis([
-    ['Opening balance', AL.money(a.openingBalance), AL.date(from)],
-    ['Debits', AL.money(txs.reduce((s, t) => s + Number(t.debitAmount || 0), 0)), AL.plural(txs.filter((t) => Number(t.debitAmount) > 0).length, 'line')],
-    ['Credits', AL.money(txs.reduce((s, t) => s + Number(t.creditAmount || 0), 0)), AL.plural(txs.filter((t) => Number(t.creditAmount) > 0).length, 'line')],
-    ['Closing balance', AL.money(a.closingBalance), AL.date(to), '#0878f6'],
-  ]);
-  const tr = txs.map((t) => `<tr><td>${ae(AL.date(t.date))}</td><td><strong>${ae(t.reference || '')}</strong></td><td class="al-wrap">${ae(t.description || '')}</td><td>${Number(t.debitAmount) ? ae(AL.money(t.debitAmount)) : ''}</td><td>${Number(t.creditAmount) ? ae(AL.money(t.creditAmount)) : ''}</td><td>${ae(AL.money(t.runningBalance))}</td><td>${t.transactionCurrency && t.transactionCurrency !== 'USD' ? ae(t.transactionCurrency) : ''}</td></tr>`).join('');
-  return `<div class="v28-page">${head}${filters}${kpis}${AL.panel(`${a.accountNo || acct} ${a.accountName || ''}`, a.accountType || '', tr ? AL.table(['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance', ''], tr, '1000px') : AL.empty('No posted lines in this period.'))}</div>`;
-});
-AL.actions['gl-csv'] = () => AL.csv(`ledger-${AL.ui.gl.acct || 'account'}.csv`, [['Date', 'Reference', 'Description', 'Debit', 'Credit', 'Balance'], ...(AL.glRows || [])]);
+// The General Ledger is the established legacy React screen (components/accounting/general-ledger.tsx), restored in
+// full — grouped journal register, advanced filters, create/view drawers, trial-balance tab — talking to accountingApi
+// as it did before. The V52 shell stays (nav rail, topbar, app switcher); this page is only a mount point that
+// accounting-v52-app.tsx portals the React component into, the same way the Command Centre portals its legacy dashboard.
+AL.page('ledger', () => `<div class="v28-page"><div id="ac52LegacyLedgerSlot" class="ac52-legacy-mount"></div></div>`);
 
 // ------------------------------------------------------------------------------------------------ financial statements
+AL.page('reports', () => '<div class="v28-page"><div id="ac52LegacyReportsSlot" class="ac52-legacy-mount"></div></div>');
+/* Previous live statements implementation retained below for reference.
 AL.page('reports', () => {
   AL.meLoad();
   const cur = AL.repCur();
@@ -8093,6 +9701,7 @@ AL.page('reports', () => {
   const tr = out.map((r) => `<tr class="al-lvl${r[2]}"><td>${r[2] === 2 ? '<span class="al-indent"></span>' : ''}${r[2] < 2 ? `<strong>${ae(r[0])}</strong>` : ae(r[0])}</td><td>${r[1] == null ? '' : r[2] < 2 ? `<strong>${ae(AL.money(r[1], code))}</strong>` : ae(AL.money(r[1], code))}</td></tr>`).join('');
   return `<div class="v28-page">${head}${AL.panel(t === 'is' ? `Income statement ${AL.date(from)} – ${AL.date(to)}` : t === 'bs' ? `Balance sheet at ${AL.date(asOf)}` : `Cash flow ${AL.date(from)} – ${AL.date(to)}`, '', `${tabs}${filters}${check}${AL.table(['', code], tr, '640px')}`)}</div>`;
 });
+*/
 AL.actions['rep-tab'] = (el) => { AL.ui.rep.tab = el.dataset.tab; AL.redraw(); };
 AL.actions['rep-csv'] = () => AL.csv(`${{ is: 'income-statement', bs: 'balance-sheet', cf: 'cash-flow' }[AL.ui.rep.tab]}.csv`, [['Line', 'Amount'], ...(AL.repRows || [])]);
 AL.wire.reports = AL.wire.trialbalance = AL.wire.ledger = () => {
@@ -8113,47 +9722,140 @@ try {
  * account (number range checked against its type), change one (a change by anyone but the CFO or an administrator waits
  * for approval), switch one off, delete one never posted to, and see its change history. Data: /accounting/
  * chart-of-accounts, /audit-logs. */
-AL.ui.coa = AL.ui.coa || { type: '', q: '', inactive: false };
+AL.ui.coa = AL.ui.coa || { type: '', q: '', inactive: false, page: 1, expanded: {} };
+AL.ui.coa.page = AL.ui.coa.page || 1;
+AL.ui.coa.expanded = AL.ui.coa.expanded || {};
 AL.coaLoad = () => AL.res('coa', () => AL.get('/accounting/chart-of-accounts?includeInactive=true'));
 AL.coaReload = () => { delete AL.cache.coa; delete AL.cache['je-lookups']; AL.redraw(); };
 // [type, statement, number range] — the server's list; the normal balance follows from the type
 AL.COA_TYPES = [['Current Asset', 'Balance Sheet', '1'], ['Fixed Asset', 'Balance Sheet', '1'], ['Long-Term Asset', 'Balance Sheet', '1'], ['Contra-Asset', 'Balance Sheet', '1'], ['Current Liability', 'Balance Sheet', '2'], ['Long-Term Liability', 'Balance Sheet', '2'], ['Equity', 'Balance Sheet', '3'], ['Revenue', 'Income Statement', '4'], ['Income', 'Income Statement', '4'], ['Expense', 'Income Statement', '5']];
 AL.COA_GROUPS = [['1', 'Assets'], ['2', 'Liabilities'], ['3', 'Equity'], ['4', 'Income'], ['5', 'Expenses']];
+AL.coaFiltered = (all, u = AL.ui.coa) => {
+  const q = String(u.q || '').trim().toLowerCase(), byId = new Map(all.map((a) => [a.id, a]));
+  const direct = new Set(all.filter((a) => !q || `${a.accountNo} ${a.accountName} ${a.notes || ''}`.toLowerCase().includes(q)).map((a) => a.id));
+  const related = new Set(direct);
+  all.forEach((a) => { let parent = byId.get(a.parentId); while (parent) { if (direct.has(parent.id)) related.add(a.id); if (direct.has(a.id)) related.add(parent.id); parent = byId.get(parent.parentId); } });
+  return all.filter((a) => (u.inactive || a.isActive !== false) && (!u.type || a.accountType === u.type) && related.has(a.id)).sort((a, b) => String(a.accountNo).localeCompare(String(b.accountNo)));
+};
+AL.coaExportSpec = () => {
+  const data = AL.cache.coa && AL.cache.coa.data, all = Array.isArray(data) ? data : (data && data.accounts) || [], u = AL.ui.coa;
+  const rows = AL.coaFiltered(all, u), lookup = new Map(all.map((a) => [a.id, a]));
+  return { title: 'Chart of Accounts', subtitle: 'Account structure and posting attributes used by the general ledger and financial statements.', filename: 'accounting-chart-of-accounts', landscape: true,
+    meta: [['Accounts', String(rows.length)], ['Type', u.type || 'All types'], ['Status', u.inactive ? 'Active and switched off' : 'Active'], ['Search', u.q || 'All accounts']],
+    columns: ['Account number', 'Account name', 'Account type', 'Financial statement', 'Normal balance', 'Parent account', 'Status', 'Journal lines', 'Sub accounts', 'Notes'],
+    rows: rows.map((a) => [a.accountNo, a.accountName, a.accountType, a.financialStatement || '', a.naturalBalance === 'CREDIT' ? 'Credit' : a.naturalBalance === 'DEBIT' ? 'Debit' : '', a.parentId && lookup.has(a.parentId) ? lookup.get(a.parentId).accountNo : '', a.isActive === false ? 'Switched off' : 'Active', a._count?.journalEntryLines || 0, a._count?.children || 0, a.notes || '']),
+    note: 'Account IDs are omitted. Sub-accounts are included in the export regardless of their current expanded or collapsed display state.' };
+};
 
 AL.page('coa', () => {
   AL.meLoad();
   const canPrepare = AL.can('manage_accounting');
   const e = AL.coaLoad();
-  const head = AL.head('Reporting and compliance', 'Chart of Accounts', 'Account numbers follow the type: 1 assets, 2 liabilities, 3 equity, 4 income, 5 expenses.', canPrepare ? AL.btn('Add account', 'coa-new', 'primary') : '');
+  const head = AL.head('Reporting and compliance', 'Chart of Accounts', 'Account numbers follow the type: 1 assets, 2 liabilities, 3 equity, 4 income, 5 expenses.', `${AL.exportBtns('coa-export')}${canPrepare ? AL.btn('Add account', 'coa-new', 'primary') : ''}`);
   const g = AL.gate(e, { key: 'coa', errorTitle: 'The chart of accounts could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const all = Array.isArray(e.data) ? e.data : (e.data && e.data.accounts) || [];
-  const u = AL.ui.coa, q = u.q.trim().toLowerCase();
+  AL.deepLinkOnce('account', (id) => AL.actions['coa-detail']({ dataset: { id } }));
+  const u = AL.ui.coa;
   const types = [...new Set(all.map((a) => a.accountType))].sort();
-  const shown = all.filter((a) => (u.inactive || a.isActive !== false) && (!u.type || a.accountType === u.type) && (!q || `${a.accountNo} ${a.accountName} ${a.notes || ''}`.toLowerCase().includes(q))).sort((a, b) => String(a.accountNo).localeCompare(String(b.accountNo)));
+  const shown = AL.coaFiltered(all, u);
+  const visibleIds = new Set(shown.map((a) => a.id));
+  const byParent = new Map();
+  shown.forEach((a) => {
+    const parentId = a.parentId && visibleIds.has(a.parentId) ? a.parentId : null;
+    if (!byParent.has(parentId)) byParent.set(parentId, []);
+    byParent.get(parentId).push(a);
+  });
+  const flattened = [];
+  const flatten = (items, depth) => (items || []).forEach((a) => {
+    const subAccounts = byParent.get(a.id) || [];
+    flattened.push({ ...a, _depth: depth, _subAccounts: subAccounts.length });
+    if (subAccounts.length && u.expanded[a.id] !== false) flatten(subAccounts, depth + 1);
+  });
+  flatten(byParent.get(null), 0);
+  const pageSize = 9;
+  const pageCount = Math.max(1, Math.ceil(flattened.length / pageSize));
+  if (u.page > pageCount) u.page = pageCount;
+  const pageStart = (u.page - 1) * pageSize;
+  const pageRows = flattened.slice(pageStart, pageStart + pageSize);
   const kpis = AL.kpis([
     ['Accounts', String(all.filter((a) => a.isActive !== false).length), `${all.filter((a) => a.isActive === false).length} switched off`],
     ...AL.COA_GROUPS.map(([d, label]) => [label, String(all.filter((a) => a.isActive !== false && String(a.accountNo).startsWith(d)).length), `${d}000s`]),
   ]);
   const filters = `<div class="al-filters"><label class="v28-field"><span>Type</span><select class="v28-select" data-coa-f="type"><option value="">All types</option>${types.map((t) => `<option${u.type === t ? ' selected' : ''}>${ae(t)}</option>`).join('')}</select></label><label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-coa-f="q" value="${ae(u.q)}" placeholder="Number or name"></label><label class="v28-field al-check"><input type="checkbox" data-coa-f="inactive"${u.inactive ? ' checked' : ''}> Show switched-off accounts</label></div>`;
-  const rows = shown.map((a) => {
+  const rows = pageRows.map((a) => {
     const acts = [AL.btn('History', 'coa-history', 'small', `data-id="${ae(a.id)}"`)];
     const used = a._count ? a._count.journalEntryLines + a._count.children : 1;
     if (canPrepare) acts.push(AL.btn('Change', 'coa-edit', 'small', `data-id="${ae(a.id)}"`));
     if (canPrepare && !used) acts.push(AL.btn('Delete', 'coa-del', 'small danger', `data-id="${ae(a.id)}"`));
-    return `<tr class="${a.isActive === false ? 'al-muted' : ''}"><td><strong>${ae(a.accountNo)}</strong></td><td>${ae(a.accountName)}<span class="v28-sub">${ae([a.parentId && AL.coaFind(a.parentId) ? `Under ${AL.coaFind(a.parentId).accountNo}` : '', a._count && a._count.journalEntryLines ? `${a._count.journalEntryLines} journal line${a._count.journalEntryLines === 1 ? '' : 's'}` : 'Not used yet', a.notes || ''].filter(Boolean).join(' · '))}</span></td><td>${ae(a.accountType)}</td><td>${ae(a.financialStatement || '')}</td><td>${ae(a.naturalBalance === 'CREDIT' ? 'Credit' : a.naturalBalance === 'DEBIT' ? 'Debit' : '—')}</td><td>${a.isActive === false ? AL.status('Off', 'info') : AL.status('Active', 'ok')}</td><td class="al-actions">${acts.join('')}</td></tr>`;
+    const expanded = a._subAccounts > 0 && u.expanded[a.id] !== false;
+    const toggle = a._subAccounts ? `<button type="button" class="al-coa-expand" data-al="coa-expand" data-coa-expand="${ae(a.id)}" aria-label="${expanded ? 'Collapse' : 'Expand'} sub accounts" aria-expanded="${expanded}">${expanded ? '−' : '+'}</button>` : '<span class="al-coa-expand-spacer"></span>';
+    const label = `${toggle}<span style="padding-left:${a._depth * 18}px"><strong>${ae(a.accountNo)}</strong></span>`;
+    return `<tr class="${a.isActive === false ? 'al-muted' : ''}" data-al="coa-detail" data-id="${ae(a.id)}" tabindex="0" role="button" aria-label="Open ${ae(a.accountNo)} ${ae(a.accountName)} details"><td>${label}</td><td>${a._depth ? '<span class="v28-sub">Sub account</span>' : ''}${ae(a.accountName)}<span class="v28-sub">${ae([a.parentId && AL.coaFind(a.parentId) ? `Under ${AL.coaFind(a.parentId).accountNo}` : '', a._count && a._count.journalEntryLines ? `${a._count.journalEntryLines} journal line${a._count.journalEntryLines === 1 ? '' : 's'}` : 'Not used yet', a.notes || ''].filter(Boolean).join(' · '))}</span></td><td>${ae(a.accountType)}</td><td>${ae(a.financialStatement || '')}</td><td>${ae(a.naturalBalance === 'CREDIT' ? 'Credit' : a.naturalBalance === 'DEBIT' ? 'Debit' : '—')}</td><td>${a.isActive === false ? AL.status('Off', 'info') : AL.status('Active', 'ok')}</td><td class="al-actions">${acts.join('')}</td></tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Accounts', '', `${filters}${rows ? AL.table(['Number', 'Name', 'Type', 'Statement', 'Normal balance', 'Status', ''], rows, '1040px') : AL.empty('No account matches.')}`)}</div>`;
+  const pagination = flattened.length ? `<div class="al-pagination" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 4px 2px;min-height:44px;border-top:1px solid #e7eef6;background:#fff"><span class="v28-sub">Showing ${pageStart + 1}–${Math.min(pageStart + pageSize, flattened.length)} of ${flattened.length} accounts</span><span style="display:flex;gap:8px;align-items:center"><button type="button" class="v28-button small" data-al="coa-page-prev" data-coa-page="prev" ${u.page <= 1 ? 'disabled' : ''}>Previous</button><span class="v28-sub">Page ${u.page} of ${pageCount}</span><button type="button" class="v28-button small" data-al="coa-page-next" data-coa-page="next" ${u.page >= pageCount ? 'disabled' : ''}>Next</button></span></div>` : '';
+  const table = rows ? AL.table(['Number', 'Name', 'Type', 'Statement', 'Normal balance', 'Status', ''], rows, '1040px').replace('class="v28-tablewrap"', 'class="v28-tablewrap al-coa-tablewrap"') : AL.empty('No account matches.');
+  return `<div class="v28-page">${head}${kpis}<div class="al-coa-panel">${AL.panel('Accounts', '', `${filters}${table}${pagination}`)}</div></div>`;
 });
 AL.wire.coa = () => {
   document.querySelectorAll('[data-coa-f]').forEach((el) => {
     if (el.dataset.wired) return; el.dataset.wired = '1';
     const k = el.dataset.coaF;
-    if (k === 'q') el.addEventListener('input', () => { AL.ui.coa.q = el.value; clearTimeout(AL.coaT); AL.coaT = setTimeout(() => { AL.redraw(); const n = document.querySelector('[data-coa-f="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
-    else el.addEventListener('change', () => { AL.ui.coa[k] = k === 'inactive' ? el.checked : el.value; AL.redraw(); });
+    if (k === 'q') el.addEventListener('input', () => { AL.ui.coa.q = el.value; AL.ui.coa.page = 1; clearTimeout(AL.coaT); AL.coaT = setTimeout(() => { AL.redraw(); const n = document.querySelector('[data-coa-f="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
+    else el.addEventListener('change', () => { AL.ui.coa[k] = k === 'inactive' ? el.checked : el.value; AL.ui.coa.page = 1; AL.redraw(); });
+  });
+  document.querySelectorAll('[data-coa-expand]').forEach((el) => {
+    if (el.dataset.wired) return; el.dataset.wired = '1';
+    el.addEventListener('click', (event) => { event.stopPropagation(); const id = el.dataset.coaExpand; AL.ui.coa.expanded[id] = AL.ui.coa.expanded[id] === false; AL.ui.coa.page = 1; AL.redraw(); });
+  });
+  document.querySelectorAll('[data-coa-page]').forEach((el) => {
+    if (el.dataset.wired) return; el.dataset.wired = '1';
+    el.addEventListener('click', (event) => { event.stopPropagation(); const next = el.dataset.coaPage === 'next'; AL.ui.coa.page = Math.max(1, AL.ui.coa.page + (next ? 1 : -1)); AL.redraw(); });
   });
 };
+AL.actions['coa-export'] = (el) => { const spec = AL.coaExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no accounts in this view.', 'bad'); return AL.exportRun(el, spec, 'accounts'); };
+AL.actions['coa-page-prev'] = () => { AL.ui.coa.page = Math.max(1, AL.ui.coa.page - 1); AL.redraw(); };
+AL.actions['coa-page-next'] = () => { AL.ui.coa.page += 1; AL.redraw(); };
+AL.actions['coa-expand'] = (el, event) => {
+  event?.stopPropagation();
+  const id = el.dataset.coaExpand;
+  if (!id) return;
+  AL.ui.coa.expanded[id] = AL.ui.coa.expanded[id] === false;
+  AL.ui.coa.page = 1;
+  AL.redraw();
+};
 AL.coaFind = (id) => { const d = AL.cache.coa && AL.cache.coa.data; return (Array.isArray(d) ? d : (d && d.accounts) || []).find((a) => a.id === id); };
+AL.actions['coa-detail'] = (el) => {
+  const a = AL.coaFind(el.dataset.id); if (!a) return;
+  const parent = a.parentId && AL.coaFind(a.parentId);
+  const coaData = AL.cache.coa && AL.cache.coa.data;
+  const coaAccounts = Array.isArray(coaData) ? coaData : (coaData && coaData.accounts) || [];
+  const subAccounts = coaAccounts.filter((x) => x.parentId === a.id);
+  const subList = subAccounts.length ? subAccounts.map((x) => `${x.accountNo} ${x.accountName}`).join(' · ') : 'None';
+  const journalCount = a._count?.journalEntryLines || 0;
+  const subButton = subAccounts.length ? `<button type="button" class="v28-btn small" data-al="coa-subaccounts" data-id="${ae(a.id)}">View sub accounts</button>` : '<span>None</span>';
+  const journalButton = journalCount ? `<button type="button" class="v28-btn small" data-al="coa-journals" data-id="${ae(a.id)}">View journal entries</button>` : '<span>None</span>';
+  const raw = (v) => typeof v === 'string' && v.startsWith('<') ? v : ae(v);
+  const detail = [['Number', a.accountNo], ['Name', a.accountName], ['Type', a.accountType], ['Statement', a.financialStatement || '—'], ['Normal balance', a.naturalBalance === 'CREDIT' ? 'Credit' : a.naturalBalance === 'DEBIT' ? 'Debit' : '—'], ['Parent', parent ? `${parent.accountNo} ${parent.accountName}` : '—'], ['Status', a.isActive === false ? 'Switched off' : 'Active'], ['Journal lines', journalButton], ['Sub accounts', subButton], ['Sub-account list', subList], ['Notes', a.notes || '—']].map(([k, v]) => `<div class="v28-list-item"><div><strong>${ae(k)}</strong><span>${raw(v)}</span></div></div>`).join('');
+  AL.form({ title: `${a.accountNo} ${a.accountName}`, sub: 'Chart of Accounts detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div><div style="margin-top:16px">${AL.btn('Edit account', 'coa-edit', 'primary', `data-id="${ae(a.id)}"`)}</div></div>`, onSubmit: async () => false });
+};
+AL.actions['coa-subaccounts'] = (el) => {
+  const a = AL.coaFind(el.dataset.id); if (!a) return;
+  const data = AL.cache.coa && AL.cache.coa.data, all = Array.isArray(data) ? data : (data && data.accounts) || [];
+  const children = all.filter((x) => x.parentId === a.id);
+  const rows = children.map((x) => `<tr><td>${ae(x.accountNo)}</td><td>${ae(x.accountName)}</td><td>${ae(x.accountType)}</td><td>${x._count?.journalEntryLines || 0}</td><td>${x.isActive === false ? 'Switched off' : 'Active'}</td></tr>`).join('');
+  AL.form({ title: `${a.accountNo} ${a.accountName}: Sub accounts`, sub: 'Accounts underneath this heading account', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide al-coa-child-list">${rows ? `<div class="al-coa-scroll"><table class="v28-table"><thead><tr><th>Number</th><th>Name</th><th>Type</th><th>Journal lines</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></div>` : AL.empty('No sub accounts found.')}</div>`, onSubmit: async () => false });
+  AL.coaReturnDetailId = a.id;
+};
+AL.actions['coa-journals'] = (el) => AL.busy(el, async () => {
+  const a = AL.coaFind(el.dataset.id); if (!a) return;
+  const r = await AL.getRaw('/accounting/journal-entries?status=ALL&limit=500&offset=0');
+  const entries = (r && r.data) || [];
+  const lines = entries.flatMap((j) => (j.journalEntryLines || j.lines || []).filter((l) => l.chartOfAccountId === a.id).map((l) => ({ ...l, journal: j })));
+  const rows = lines.map((x) => `<tr><td>${ae(AL.dateTime(x.journal.transactionDate || x.journal.date || x.journal.createdAt))}</td><td>${ae(x.journal.referenceNumber || x.journal.reference || '—')}</td><td>${ae(x.journal.description || '—')}</td><td>${ae(x.description || '—')}</td><td>${x.debitAmount ? ae(AL.money(x.debitAmount)) : '—'}</td><td>${x.creditAmount ? ae(AL.money(x.creditAmount)) : '—'}</td><td>${ae(x.journal.status || '—')}</td></tr>`).join('');
+  AL.form({ title: `${a.accountNo} ${a.accountName}: Journal entries`, sub: `${lines.length} matching journal line${lines.length === 1 ? '' : 's'}`, wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide al-coa-journal-list"><div class="al-coa-scroll">${rows ? `<table class="v28-table"><thead><tr><th>Date</th><th>Reference</th><th>Journal</th><th>Line</th><th>Debit</th><th>Credit</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>` : AL.empty('No journal entries found for this account.')}</div></div>`, onSubmit: async () => false });
+  AL.coaReturnDetailId = a.id;
+ });
 AL.coaFields = (all, a) => [
   { k: 'accountNo', label: 'Number', required: true },
   { k: 'accountName', label: 'Name', required: true },
@@ -8222,12 +9924,19 @@ AL.audTypeLabel = { JournalEntry: 'Journal', ForexGainLoss: 'FX gain / loss', Ch
 /** What changed, in words: "Name: old → new" for each field that differs; a creation or deletion by its main fields. */
 AL.audDetail = (e) => {
   const o = e.oldValues && typeof e.oldValues === 'object' ? e.oldValues : {}, n = e.newValues && typeof e.newValues === 'object' ? e.newValues : {};
-  const skip = /^(id|createdAt|updatedAt|createdById|updatedById|userId|password|token|journalEntryLines|lines|currency|chartOfAccount)$/;
+  const skip = /^(id|createdAt|updatedAt|createdById|updatedById|userId|password|token|journalEntryLines|lines|currency|chartOfAccount)$|[a-z]Id$/;
   const words = (k) => k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
-  const val = (v) => (v == null || v === '' ? '—' : typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '…') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : /^\d{4}-\d{2}-\d{2}T/.test(String(v)) ? AL.date(v) : String(v).slice(0, 60));
+  // A person recorded by internal id (approvedBy, postedBy ...) is shown by name; any other bare record id is hidden (UAT-D-551).
+  const cur = AL.cache[AL.audKey()], people = new Map(((cur && cur.data && cur.data.users) || []).map((u) => [u.id, u.name]));
+  const isId = (v) => typeof v === 'string' && /^c[a-z0-9]{20,}$/.test(v);
+  let curKey = '';
+  const val = (v) => (v == null || v === '' ? '—' : isId(v) ? (people.get(v) || '—') : typeof v === 'object' ? (Array.isArray(v) ? `${v.length} item${v.length === 1 ? '' : 's'}` : '…') : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : (typeof v === 'number' || /^-?\d+(\.\d+)?$/.test(String(v))) && /amount|total|balance|debit|credit|cost|price/i.test(curKey) ? Number(v).toFixed(2) : /^\d{4}-\d{2}-\d{2}T/.test(String(v)) ? AL.date(v) : String(v).slice(0, 60).replace(/\b[A-Z]{4,}\b|\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/g, (m) => (m.length === 3 && !m.includes('_') ? m : (AL.fxSource && AL.fxSource[m]) || m.toLowerCase().split('_').map((w, k) => (k ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(' '))));
   const keys = [...new Set([...Object.keys(o), ...Object.keys(n)])].filter((k) => !skip.test(k) && k !== 'reason');
-  const changed = keys.filter((k) => JSON.stringify(o[k]) !== JSON.stringify(n[k]) && (k in n));
-  const parts = (Object.keys(o).length && Object.keys(n).length ? changed.map((k) => `${words(k)}: ${val(o[k])} → ${val(n[k])}`) : keys.filter((k) => typeof (Object.keys(n).length ? n : o)[k] !== 'object').slice(0, 5).map((k) => `${words(k)}: ${val((Object.keys(n).length ? n : o)[k])}`));
+  // Where a rate came from (and whether it was a fallback) is the point of a send on a foreign-currency document, so it leads.
+  keys.sort((x, y) => (y === 'exchangeRateSource') - (x === 'exchangeRateSource'));
+  const nested = (k) => [o[k], n[k]].every((v) => v == null || v === '' || typeof v === 'object');
+  const changed = keys.filter((k) => JSON.stringify(o[k]) !== JSON.stringify(n[k]) && (k in n) && !nested(k));
+  const parts = (Object.keys(o).length && Object.keys(n).length ? changed.map((k) => { curKey = k; return `${words(k)}: ${val(o[k])} → ${val(n[k])}`; }) : keys.filter((k) => typeof (Object.keys(n).length ? n : o)[k] !== 'object').slice(0, 5).map((k) => { curKey = k; return `${words(k)}: ${val((Object.keys(n).length ? n : o)[k])}`; }));
   return parts.slice(0, 5).join(' · ') + (parts.length > 5 ? ` · +${parts.length - 5} more` : '');
 };
 
@@ -8257,10 +9966,11 @@ AL.page('audit', () => {
   </div>`;
   const rows = items.map((x) => `<tr>
     <td>${ae(AL.dateTime(x.at))}</td>
-    <td>${ae(AL.audTypeLabel[x.entityType] || x.entityType)}<span class="v28-sub">${ae(x.reference || String(x.entityId || '').slice(0, 12))}</span></td>
+    <td>${ae(AL.audTypeLabel[x.entityType] || x.entityType)}<span class="v28-sub">${ae(x.reference || '')}</span></td>
     <td>${AL.status(AL.audActionLabel(x.action), /VOID|DELETE|REJECT/.test(x.action) ? 'bad' : /POST|APPROVE|LOCK/.test(x.action) ? 'ok' : 'info')}</td>
     <td>${ae(x.user || 'System')}<span class="v28-sub">${ae(x.role || '')}</span></td>
     <td class="al-wrap">${ae(AL.audDetail(x))}${x.reason ? `<span class="v28-sub">Reason: ${ae(String(x.reason).slice(0, 160))}</span>` : ''}</td>
+    <td class="al-actions">${AL.btn('Open', 'aud-open', 'small', `data-id="${ae(x.id)}"`)}</td>
   </tr>`).join('');
   const pages = Math.max(1, Math.ceil((d.total || 0) / 50));
   const pager = pages > 1 ? `<div class="al-pager">${AL.btn('Newer', 'aud-page', 'small', `data-d="-1"${u.page <= 1 ? ' disabled' : ''}`)}<span class="v28-sub">Page ${u.page} of ${pages}</span>${AL.btn('Older', 'aud-page', 'small', `data-d="1"${u.page >= pages ? ' disabled' : ''}`)}</div>` : '';
@@ -8271,7 +9981,7 @@ AL.page('audit', () => {
     iv.counterBehind ? '<li>The numbering counter is behind the highest number issued.</li>' : '',
     iv.unbalancedPosted.length ? `<li>Posted journals whose debits and credits differ: ${ae(iv.unbalancedPosted.slice(0, 10).join(', '))}.</li>` : '',
   ].join('')}</ul>`) : '';
-  return `<div class="v28-page">${head}${kpis}${integPanel}${AL.panel('Events', '', `${filters}${rows ? AL.table(['When', 'Record', 'Action', 'Who', 'What changed'], rows, '1080px') : AL.empty('No events match.')}${pager}`)}</div>`;
+  return `<div class="v28-page">${head}${kpis}${integPanel}${AL.panel('Events', '', `${filters}${rows ? AL.table(['When', 'Record', 'Action', 'Who', 'What changed', ''], rows, '1160px') : AL.empty('No events match.')}${pager}`)}</div>`;
 });
 AL.wire.audit = () => {
   document.querySelectorAll('[data-aud-f]').forEach((el) => {
@@ -8284,10 +9994,18 @@ AL.wire.audit = () => {
   });
 };
 AL.actions['aud-page'] = (el) => { AL.ui.aud.page = Math.max(1, AL.ui.aud.page + Number(el.dataset.d)); AL.redraw(); };
+AL.actions['aud-open'] = (el) => {
+  const d = AL.cache[AL.audKey()] && AL.cache[AL.audKey()].data, x = (d && d.items || []).find((item) => item.id === el.dataset.id); if (!x) return;
+  const detail = [['When', AL.dateTime(x.at)], ['Record', AL.audTypeLabel[x.entityType] || x.entityType], ['Action', AL.audActionLabel(x.action)], ['Who', x.user || 'System'], ['Role', x.role || '—'], ['Reference', x.reference || '—'], ['Change', AL.audDetail(x) || 'No field-level detail recorded'], ['Reason', x.reason || '—']].map(([k, v]) => `<div><span class="v28-sub">${ae(k)}</span><strong>${ae(String(v == null ? '—' : v))}</strong></div>`).join('');
+  AL.form({ title: `${AL.audTypeLabel[x.entityType] || x.entityType} · ${AL.audActionLabel(x.action)}`, sub: 'Audit event detail', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide"><div class="v28-grid equal">${detail}</div></div>`, onSubmit: async () => false });
+};
 AL.actions['aud-check'] = (el) => AL.busy(el, async () => { const r = await AL.get('/accounting/audit/integrity'); AL.cache['aud-int'] = { data: r }; AL.redraw(); return r; },
   ['Integrity checked', (r) => (r && r.ok ? `All ${r.journals.toLocaleString('en-US')} journals are numbered in sequence and every posted journal balances.` : 'Exceptions found; they are listed on the page.')]);
 AL.actions['aud-export'] = (el) => AL.busy(el, async () => { const text = await AL.getText(`/accounting/audit/export?${AL.audQuery()}`); AL.saveText(`﻿${text}`, `accounting-audit-${AL.stiToday()}.csv`); return text; },
   ['Exported', (t) => `${Math.max(0, String(t || '').split('\n').length - 1).toLocaleString('en-US')} events saved as CSV.`]);
+
+/* Audit Trail sits in Governance right after Document Vault. The old runtime removed the standalone entry (the retired Settings tab held it), which left no sidebar path for roles that may view the audit log. Shown only when the permission gate lets the user see the page. */
+AL.navAdd('Governance', ['audit', 'Audit Trail', 'audit'], 'vault');
 
 } catch (e) { if (window.console) console.error("[acc-live] 80-audit.js failed to load", e); }
 /* ---- accounting-live/85-access.js ---- */
@@ -8370,6 +10088,8 @@ try {
 /* Scheduled Jobs: /accounting/jobs — the jobs that run on their own (interest accrual, depreciation, recurring journals,
  * the daily rate, reminders, the ledger check): when each runs, whether it is on, what its last runs did, and Run now. */
 AL.jobsLoad = () => AL.res('jobs', () => AL.get('/accounting/jobs'));
+const JOBS_PAGE_SIZE = 8;
+const jobsPage = () => Math.max(1, Number(AL.ui.jobsPage || 1));
 AL.jobWhen = (s) => {
   if (!s) return '—';
   if (s.kind === 'daily') return `Every day at ${s.at}`;
@@ -8394,14 +10114,14 @@ AL.jobSummary = (run) => {
   if (s.open != null) bits.push(`${s.open} open close task(s)`);
   if (s.ok != null) bits.push(s.ok ? 'Ledger balances' : `${s.unbalancedJournals} unbalanced journal(s), trial balance off by ${AL.money(s.trialBalanceDifference)}${s.overlappingPeriods ? `, ${s.overlappingPeriods} overlapping period(s)` : ''}`);
   if (s.yearMonth) bits.push(`Revaluation for ${s.yearMonth}`);
-  return bits.join(' · ') || 'Done';
+  return bits.join(' | ') || 'Done';
 };
 AL.page('jobs', () => {
   AL.meLoad();
   // running a job now or switching it is for people who may post to the ledger (the server's rule too)
   const canRun = AL.can('manage_ledger');
   const e = AL.jobsLoad();
-  const head = AL.head('Governance', 'Scheduled Jobs', 'Work Accounting does on its own, in Harare time.');
+  const head = AL.head('Governance', 'Scheduled Jobs', 'Work Accounting does on its own, in Harare time.', `${AL.btn('Refresh', 'jobs-refresh', 'small')}${AL.exportBtns('jobs-export')}`);
   const g = AL.gate(e, { key: 'jobs', errorTitle: 'The scheduled jobs could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const d = e.data;
@@ -8415,19 +10135,33 @@ AL.page('jobs', () => {
     ['Switched off', String(off), off ? 'Not running on schedule' : 'All running', off ? '#f79009' : '#12b76a'],
     ['Time zone', d.timezone, `Now ${d.now ? `${String(d.now.hh).padStart(2, '0')}:${String(d.now.mm).padStart(2, '0')} on ${AL.date(d.now.date)}` : ''}`],
   ]);
-  const rows = jobs.map((j) => {
+  const pages = Math.max(1, Math.ceil(jobs.length / JOBS_PAGE_SIZE));
+  const page = Math.min(jobsPage(), pages);
+  AL.ui.jobsPage = page;
+  const visibleJobs = jobs.slice((page - 1) * JOBS_PAGE_SIZE, page * JOBS_PAGE_SIZE);
+  const rows = visibleJobs.map((j) => {
     const last = j.lastRun;
     return `<tr>
       <td><strong>${ae(j.label)}</strong><span class="v28-sub">${ae(j.description)}</span></td>
       <td>${ae(AL.jobWhen(j.schedule))}</td>
       <td>${j.enabled ? AL.status('On', 'ok') : AL.status(j.disabledByEnvironment ? 'Off (server setting)' : 'Off', 'warn')}</td>
-      <td>${last ? `${AL.status(last.status === 'succeeded' ? 'Succeeded' : last.status === 'failed' ? 'Failed' : 'Running')}<span class="v28-sub">${ae(AL.dateTime(last.startedAt))}${last.trigger === 'manual' ? ' · run by hand' : ''}</span>` : AL.status('Never run', 'info')}</td>
+      <td>${last ? `${AL.status(last.status === 'succeeded' ? 'Succeeded' : last.status === 'failed' ? 'Failed' : 'Running')}<span class="v28-sub">${ae(AL.dateTime(last.startedAt))}${last.trigger === 'manual' ? ' - run by hand' : ''}</span>` : AL.status('Never run', 'info')}</td>
       <td class="al-wrap">${ae(AL.jobSummary(last))}</td>
-      <td class="al-actions">${canRun ? AL.btn('Run now', 'job-run', 'small', `data-key="${ae(j.key)}"`) : ''}${j.disabledByEnvironment || !canRun ? '' : AL.btn(j.enabled ? 'Switch off' : 'Switch on', 'job-toggle', 'small', `data-key="${ae(j.key)}" data-on="${j.enabled ? '0' : '1'}"`)}${AL.btn('History', 'job-history', 'small', `data-key="${ae(j.key)}"`)}</td>
+      <td class="al-actions">${AL.btn('Manage', 'job-manage', 'small', `data-key="${ae(j.key)}"`)}</td>
     </tr>`;
   }).join('');
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Jobs', '', AL.table(['Job', 'When', 'Schedule', 'Last run', 'Result', ''], rows, '1100px'))}</div>`;
+  const pager = `<div class="al-jobs-pager" role="navigation" aria-label="Scheduled jobs pages"><span>Showing ${jobs.length ? (page - 1) * JOBS_PAGE_SIZE + 1 : 0}-${Math.min(page * JOBS_PAGE_SIZE, jobs.length)} of ${jobs.length} jobs</span><div><button type="button" class="v28-btn small" data-al="jobs-page" data-page="${page - 1}" ${page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${page} of ${pages}</span><button type="button" class="v28-btn small" data-al="jobs-page" data-page="${page + 1}" ${page >= pages ? 'disabled' : ''}>Next</button></div></div>`;
+  return `<div class="v28-page al-jobs-page">${head}${kpis}${AL.panel('Jobs', 'Review the schedule, recent result and next action for each job.', `<div class="al-jobs-table">${AL.table(['Job', 'When', 'Schedule', 'Last run', 'Result', 'Actions'], rows, '1100px')}</div>${pager}`)}</div>`;
 });
+AL.actions['jobs-page'] = (el) => { AL.ui.jobsPage = Number(el.dataset.page) || 1; AL.redraw(); };
+AL.actions['jobs-refresh'] = (el) => AL.busy(el, () => AL.run('jobs'), ['Updated', 'Scheduled job data was refreshed.']);
+AL.actions['job-manage'] = (el) => {
+  const j = ((AL.cache.jobs && AL.cache.jobs.data && AL.cache.jobs.data.jobs) || []).find((x) => x.key === el.dataset.key);
+  if (!j) return;
+  const canRun = AL.can('manage_ledger');
+  const actions = `${canRun ? AL.btn('Run now', 'job-run', 'small', `type="button" data-key="${ae(j.key)}"`) : ''}${j.disabledByEnvironment || !canRun ? '' : AL.btn(j.enabled ? 'Switch off' : 'Switch on', 'job-toggle', 'small', `type="button" data-key="${ae(j.key)}" data-on="${j.enabled ? '0' : '1'}"`)}${AL.btn('View run history', 'job-history', 'small', `type="button" data-key="${ae(j.key)}"`)}`;
+  AL.form({ title: j.label, sub: AL.jobWhen(j.schedule), wide: true, submitLabel: 'Close', viewOnly: true, fields: [], extra: `<p class="al-job-description">${ae(j.description)}</p><p class="al-job-posting">${j.postsToLedger ? 'This job can post to the general ledger.' : 'This job does not post to the general ledger.'} Schedule status: ${j.enabled ? 'On' : j.disabledByEnvironment ? 'Off by server setting' : 'Off'}.</p><div class="al-job-controls">${actions}</div>`, onSubmit: async () => false });
+};
 AL.actions['job-run'] = (el) => {
   const j = ((AL.cache.jobs && AL.cache.jobs.data && AL.cache.jobs.data.jobs) || []).find((x) => x.key === el.dataset.key);
   if (!j) return;
@@ -8443,188 +10177,398 @@ AL.actions['job-run'] = (el) => {
     after: () => AL.run('jobs'),
   });
 };
-AL.actions['job-toggle'] = (el) => AL.busy(el, async () => { await AL.patch(`/accounting/jobs/${encodeURIComponent(el.dataset.key)}`, { enabled: el.dataset.on === '1' }); await AL.run('jobs'); }, [el.dataset.on === '1' ? 'Switched on' : 'Switched off', 'The schedule is updated.']);
+AL.actions['job-toggle'] = (el) => AL.busy(el, async () => { await AL.patch(`/accounting/jobs/${encodeURIComponent(el.dataset.key)}`, { enabled: el.dataset.on === '1' }); await AL.run('jobs'); AL.close(); }, [el.dataset.on === '1' ? 'Switched on' : 'Switched off', 'The schedule is updated.']);
 AL.actions['job-history'] = (el) => {
   const j = ((AL.cache.jobs && AL.cache.jobs.data && AL.cache.jobs.data.jobs) || []).find((x) => x.key === el.dataset.key);
   if (!j) return;
   const rows = (j.recent || []).map((r) => `<tr><td>${ae(AL.dateTime(r.startedAt))}</td><td>${ae(r.trigger === 'manual' ? 'By hand' : r.slot)}</td><td>${AL.status(r.status === 'succeeded' ? 'Succeeded' : r.status === 'failed' ? 'Failed' : 'Running')}</td><td class="al-wrap">${ae(AL.jobSummary(r))}</td></tr>`).join('');
   AL.form({ title: `${j.label}: recent runs`, sub: AL.jobWhen(j.schedule), wide: true, submitLabel: 'Close', viewOnly: true, fields: [], extra: `<div class="al-wide">${AL.table(['Started', 'Slot', 'Result', 'Detail'], rows, '640px')}</div>`, onSubmit: async () => false });
 };
+AL.actions['jobs-export'] = (el) => {
+  const d = AL.cache.jobs && AL.cache.jobs.data;
+  if (!d) return;
+  const jobs = d.jobs || [];
+  const spec = {
+    title: 'Scheduled Jobs',
+    subtitle: `Accounting job schedule and latest results | ${d.timezone || 'Africa/Harare'}`,
+    meta: [['Time zone', d.timezone || 'Africa/Harare'], ['Total jobs', String(jobs.length)], ['Needs attention', String(jobs.filter((j) => j.lastRun && (j.lastRun.status === 'failed' || (j.lastRun.summary && j.lastRun.summary.ok === false))).length)]],
+    columns: ['Job', 'Description', 'When', 'Schedule status', 'Ledger posting', 'Last run', 'Run result'],
+    rows: jobs.map((j) => [j.label, j.description, AL.jobWhen(j.schedule), j.enabled ? 'On' : j.disabledByEnvironment ? 'Off (server setting)' : 'Off', j.postsToLedger ? 'Yes' : 'No', j.lastRun ? AL.dateTime(j.lastRun.startedAt) : 'Never run', AL.jobSummary(j.lastRun)]),
+    filename: 'accounting-scheduled-jobs',
+    landscape: true,
+    note: 'Scheduled job run results are informational. Ledger postings remain subject to the Accounting approval and period-lock controls.',
+  };
+  AL.exportRun(el, spec, 'jobs');
+};
 AL.navAdd('Governance', ['jobs', 'Scheduled Jobs', 'settings'], 'settings');
 
 } catch (e) { if (window.console) console.error("[acc-live] 90-jobs.js failed to load", e); }
 /* ---- accounting-live/90-settings.js ---- */
 try {
-/* Settings: /accounting/settings — the organisation's accounting set-up as the server holds it. Company (letterhead,
- * base currency, the tenant's clock), bank accounts (each with its own ledger account, balance and reconciliation state:
- * add, change, switch off only when nothing is left in it) and currencies. Addresses and the logo are kept in Admin (new
- * tab); the letterhead is edited here by an administrator. Data: /company-profile, /cashbook/banks, /cashbook/position, /accounting/currencies, /accounting/multi-currency/rates. */
-AL.ui.set = AL.ui.set || { tab: 'banks', inactive: false };
+/* Accounting set-up: company profile, currencies and bank accounts backed by their existing APIs. */
+AL.ui.set = AL.ui.set || { tab: 'banks', inactive: false, q: '', page: 1, pageSize: 10 };
 AL.setLoad = () => ({
   profile: AL.res('set-profile', () => AL.get('/company-profile').catch((e) => (e && e.status === 404 ? null : Promise.reject(e)))),
   addresses: AL.res('set-addr', () => AL.get('/company-profile/addresses').catch(() => [])),
   banks: AL.res('set-banks', () => AL.get('/cashbook/banks?includeInactive=true')),
   position: AL.res('set-pos', () => AL.get('/cashbook/position').catch(() => [])),
   currencies: AL.res('set-cur', () => AL.get('/accounting/currencies')),
+  calendar: AL.res('calendar', () => AL.get('/accounting/fiscal-calendar').catch(() => null)),
   rates: AL.res('set-rates', () => AL.get('/accounting/multi-currency/rates?limit=1').catch(() => null)),
+  policy: AL.res('set-sdp', () => AL.get('/accounting/settlement-discount-policy')),
+  policySales: AL.res('set-sdps', () => AL.get('/accounting/settlement-discount-policy?scope=SALES_INVOICE')),
+  vat: AL.vatRates(),
 });
 AL.setReload = (...keys) => { keys.forEach((k) => delete AL.cache[k]); delete AL.cache['je-lookups']; AL.redraw(); };
+AL.setBank = (id) => ((AL.cache['set-banks'] && AL.cache['set-banks'].data) || []).find((b) => b.id === id);
+AL.setCurrency = (id) => ((AL.cache['set-cur'] && AL.cache['set-cur'].data) || []).find((c) => c.id === id);
+AL.setSize = (n) => n == null ? 'Not available' : n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1048576).toFixed(1)} MB`;
+AL.setCompanyRows = () => {
+  const pr = (AL.cache['set-profile'] && AL.cache['set-profile'].data) || {}, addresses = (AL.cache['set-addr'] && AL.cache['set-addr'].data) || [];
+  const addr = addresses.find((a) => a.isActive) || {}, currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], base = currencies.find((c) => c.isDefault) || {};
+  return [['Legal name', pr.legalName], ['Registration number', pr.registrationNumber], ['Tax number', pr.taxNumber], ['Email', pr.email], ['Phone', pr.phone], ['Website', pr.website], ['Address', [addr.line1, addr.line2, addr.city, addr.country].filter(Boolean).join(', ')], ['Base currency', base.code ? `${base.code} ${base.name}` : 'Not set'], ['Time zone', pr.fiscalTimezone || 'Africa/Harare'], ...(((AL.cache['calendar'] && AL.cache['calendar'].data && AL.cache['calendar'].data.fiscalYears) || []).map((y) => ['Fiscal year', `${y.fiscalYear.name}: ${AL.date(y.fiscalYear.startDate)} to ${AL.date(y.fiscalYear.endDate)} (${y.periods.length} periods)`]))].map(([k, v]) => [k, v || 'Not set']);
+};
+AL.setFilteredBanks = () => {
+  const u = AL.ui.set, rows = (AL.cache['set-banks'] && AL.cache['set-banks'].data) || [], q = u.q.trim().toLowerCase();
+  return rows.filter((b) => (u.inactive || b.isActive) && (!q || [b.name, b.accountNumber, b.branchCode, b.swiftCode, b.currency && b.currency.code, b.glAccount && b.glAccount.accountNo, b.glAccount && b.glAccount.accountName].some((x) => String(x || '').toLowerCase().includes(q))));
+};
+AL.setFilteredCurrencies = () => {
+  const q = AL.ui.set.q.trim().toLowerCase(), currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [];
+  return currencies.filter((c) => [c.code, c.name, c.symbol].some((x) => String(x || '').toLowerCase().includes(q)));
+};
+AL.setPage = (rows, pageSize) => {
+  const u = AL.ui.set, pages = Math.max(1, Math.ceil(rows.length / pageSize)); u.page = Math.min(Math.max(1, u.page || 1), pages);
+  return { visible: rows.slice((u.page - 1) * pageSize, u.page * pageSize), pages, start: rows.length ? (u.page - 1) * pageSize + 1 : 0, end: Math.min(u.page * pageSize, rows.length) };
+};
+AL.setPager = (rows, pageSize, page) => `<nav class="al-set-pager" aria-label="Settings pages"><span>Showing ${page.start}-${page.end} of ${rows.length}</span><div class="al-set-pager-tools"><label class="al-set-page-size"><span>Rows</span><select class="v28-select" data-set-page-size aria-label="Rows per page">${[5, 10, 25, 50].map((n) => `<option value="${n}"${Number(pageSize) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label><div class="al-actions"><button type="button" class="v28-btn small" data-al="set-page" data-page="${AL.ui.set.page - 1}" ${AL.ui.set.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${AL.ui.set.page} of ${page.pages}</span><button type="button" class="v28-btn small" data-al="set-page" data-page="${AL.ui.set.page + 1}" ${AL.ui.set.page >= page.pages ? 'disabled' : ''}>Next</button></div></div></nav>`;
+AL.setDetailRows = (rows) => rows.map(([k, v]) => `<div class="al-set-detail-row"><span>${ae(k)}</span><strong>${ae(String(v == null || v === '' ? 'Not set' : v))}</strong></div>`).join('');
+AL.setSearch = (placeholder) => `<div class="al-filters"><label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-set-search value="${ae(AL.ui.set.q)}" placeholder="${ae(placeholder)}" aria-label="${ae(placeholder)}"></label></div>`;
+AL.bankExportSpec = () => {
+  const rows = AL.setFilteredBanks();
+  return { title: 'Bank Accounts', subtitle: 'Accounting set-up', filename: 'accounting-bank-accounts', landscape: true, meta: [['Accounts', rows.length], ['Status filter', AL.ui.set.inactive ? 'Active and switched off' : 'Active accounts'], ['Search', AL.ui.set.q || 'All accounts']], columns: ['Bank account', 'Account number', 'Branch code', 'SWIFT', 'Currency', 'Ledger account', 'Cashbook balance', 'Reconciliation', 'Status'], rows: rows.map((b) => { const p = (((AL.cache['set-pos'] && AL.cache['set-pos'].data) || []).find((x) => x.bank && x.bank.id === b.id)); return [b.name, b.accountNumber || 'Not available', b.branchCode || 'Not available', b.swiftCode || 'Not available', b.currency && b.currency.code || 'Not set', b.glAccount ? `${b.glAccount.accountNo} ${b.glAccount.accountName}` : 'Not assigned', p ? AL.money(p.cashbookBalance, b.currency && b.currency.code) : 'Not available', p ? (p.unreconciledEntries ? `${p.unreconciledEntries} not reconciled` : 'All reconciled') : 'Not available', b.isActive ? 'Active' : 'Switched off']; }) };
+};
+AL.currencyExportSpec = () => {
+  const rows = AL.setFilteredCurrencies(), currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], base = currencies.find((c) => c.isDefault) || {}, latest = (AL.cache['set-rates'] && AL.cache['set-rates'].data && AL.cache['set-rates'].data.latest) || [];
+  return { title: 'Currencies', subtitle: 'Accounting set-up and transaction currencies', filename: 'accounting-currencies', meta: [['Currencies', rows.length], ['Base currency', base.code || 'Not set'], ['Search', AL.ui.set.q || 'All currencies']], columns: ['Code', 'Currency', 'Symbol', 'Decimal places', `Latest rate per ${base.code || 'base'}`, 'Role', 'Status'], rows: rows.map((c) => { const r = latest.find((x) => x.pair === `${base.code}/${c.code}`); return [c.code, c.name, c.symbol || '', c.decimalPlaces ?? 2, c.isDefault ? '1.000000' : r ? Number(r.rate).toLocaleString('en-US', { maximumFractionDigits: 6 }) : 'No rate', c.isDefault ? 'Base currency' : 'Transaction currency', c.isActive ? 'Active' : 'Switched off']; }) };
+};
+AL.companyExportSpec = () => ({ title: 'Company Settings', subtitle: 'Accounting set-up', filename: 'accounting-company-settings', columns: ['Setting', 'Value'], rows: AL.setCompanyRows().filter((r) => !AL.ui.set.q || r.join(' ').toLowerCase().includes(AL.ui.set.q.toLowerCase())) });
 
 AL.page('settings', () => {
   AL.meLoad();
-  const L = AL.setLoad(), u = AL.ui.set;
-  const me = AL.me();
-  const canBanks = AL.can('manage_ledger');
-  const admin = /admin/i.test(me.role || '');
-  const head = AL.head('Administration', 'Settings', '');
+  const L = AL.setLoad(), u = AL.ui.set, me = AL.me(), canBanks = AL.can('manage_ledger'), admin = /admin/i.test(me.role || ''), canCurrencies = admin || AL.can('manage_accounting'), canManageCompany = admin || AL.can('manage_accounting');
   const g = AL.gate(L.banks, { key: 'set-banks', errorTitle: 'Settings could not be loaded' }) || AL.gate(L.currencies, { key: 'set-cur', errorTitle: 'Settings could not be loaded' });
-  if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const banks = L.banks.data || [], currencies = L.currencies.data || [];
-  const base = currencies.find((c) => c.isDefault) || {};
-  const pos = new Map(((L.position.data) || []).map((p) => [p.bank.id, p]));
-  const active = banks.filter((b) => b.isActive);
-  const kpis = AL.kpis([
+  const banks = L.banks.data || [], currencies = L.currencies.data || [], base = currencies.find((c) => c.isDefault) || {}, pos = new Map(((L.position.data) || []).filter((p) => p.bank).map((p) => [p.bank.id, p]));
+  const active = banks.filter((b) => b.isActive), kpis = AL.kpis([
     ['Bank accounts', String(active.length), `${banks.length - active.length} switched off`],
-    ['Base currency', base.code || '—', base.name || 'None set', base.code ? undefined : '#d92d20'],
-    ['Currencies', String(currencies.filter((c) => c.isActive).length), 'In use'],
-    ['Not reconciled', String(active.reduce((s, b) => s + ((pos.get(b.id) || {}).unreconciledEntries || 0), 0)), 'Bank entries, all accounts'],
+    ['Base currency', base.code || 'Not set', base.name || 'Select a base currency', base.code ? undefined : '#d92d20'],
+    ['Currencies', String(currencies.filter((c) => c.isActive).length), 'Available for transactions'],
+    ['Not reconciled', String(active.reduce((s, b) => s + ((pos.get(b.id) || {}).unreconciledEntries || 0), 0)), 'Bank entries across active accounts'],
   ]);
-  const tabs = `<div class="v28-tabbar">${[['banks', 'Bank accounts'], ['company', 'Company'], ['currencies', 'Currencies']].map(([id, l]) => `<button class="v28-tab ${u.tab === id ? 'active' : ''}" data-al="set-tab" data-t="${id}">${l}</button>`).join('')}</div>`;
+  const tabLabels = { company: 'Company', banks: 'Bank accounts', currencies: 'Currencies', vat: 'VAT rates', discount: 'Early-payment discount', discountSales: 'Early-settlement discount (sales)' };
+  const tabActions = (u.tab === 'discount' || u.tab === 'discountSales') ? (canBanks ? AL.btn('Edit policy', u.tab === 'discountSales' ? 'set-sdps-edit' : 'set-sdp-edit', 'primary') : '') : u.tab === 'company' ? AL.exportBtns('set-export') + (AL.can('accounting.period_lock.manage') ? AL.btn('Set up fiscal year', 'close-year-new') : '') + (canManageCompany ? AL.btn('Edit company details', 'set-company', 'primary') : '') : u.tab === 'banks' ? AL.exportBtns('set-export') + (canBanks ? AL.btn('Add bank account', 'set-bank-new', 'primary') : '') : u.tab === 'vat' ? '' : AL.exportBtns('set-export') + (canCurrencies ? AL.btn('Add currency', 'set-currency-new', 'primary') : '');
+  const head = AL.head('Administration', 'Accounting settings', 'Set up the company, currency environment and linked cashbook accounts.', tabActions);
+  if (g) return `<div class="v28-page">${head}${g}</div>`;
+  const tabs = `<div class="v28-tabbar" role="tablist" aria-label="Accounting settings">${Object.entries(tabLabels).map(([id, label]) => `<button type="button" role="tab" aria-selected="${u.tab === id}" class="v28-tab ${u.tab === id ? 'active' : ''}" data-al="set-tab" data-t="${id}">${label}</button>`).join('')}</div>`;
   let body = '';
-  if (u.tab === 'banks') {
-    const list = banks.filter((b) => u.inactive || b.isActive);
-    const rows = list.map((b) => {
+  if (u.tab === 'discount' || u.tab === 'discountSales') {
+    const sales = u.tab === 'discountSales', LP = sales ? L.policySales : L.policy;
+    const pol = LP.data || {};
+    const pct = Number(pol.discountPercent || 0).toFixed(2);
+    const rows = LP.state === 'loading' ? '' : AL.setDetailRows([
+      ['Status', pol.enabled ? 'Enabled' : 'Not enabled'],
+      ['Terms', pol.configured ? pol.termsLabel : 'Not set'],
+      ['Discount', `${pct}%`],
+      ['Discount window', `${pol.discountDays == null ? 10 : pol.discountDays} days from the bill date`],
+      ['Net due', `${pol.netDays == null ? 30 : pol.netDays} days`],
+      [sales ? 'Discount allowed account' : 'Discount account', pol.discountAccount ? `${pol.discountAccount.accountNo} ${pol.discountAccount.accountName}${pol.defaultAccountUsed ? ' (default)' : ''}` : 'Not set'],
+      [sales ? 'Output VAT on the discount' : 'Input VAT on the discount', pol.vatAdjust === false ? 'Whole discount booked to the discount account' : (sales ? 'VAT share reverses output VAT' : 'VAT share reverses input VAT')],
+    ]);
+    body = LP.state === 'loading' ? AL.gate(LP) : `<div class="al-set-detail" data-testid="settlement-policy-detail">${rows}</div>`;
+  } else if (u.tab === 'vat') {
+    const rows = (L.vat.data || []).map((r) => `<tr><td><strong>${ae(r.code)}</strong><span class="v28-sub">${ae(r.name)}</span></td><td class="num">${ae(Number(r.ratePercent).toFixed(2))}%</td><td>${r.isDefault ? AL.status('Base currency', 'ok') : AL.status('Transaction currency', 'info')}</td><td>${r.stored && r.updatedAt ? ae(AL.date(r.updatedAt)) : 'Default'}</td><td class="al-actions">${canCurrencies ? AL.btn('Change rate', 'set-vat-edit', 'small', `data-id="${ae(r.currencyId)}"`) : ''}</td></tr>`).join('');
+    body = L.vat.state === 'loading' ? AL.gate(L.vat) : rows ? AL.table(['Currency', 'Default VAT rate', 'Role', 'Last changed', 'Actions'], rows, '720px') : AL.empty('No active currencies.');
+  } else if (u.tab === 'banks') {
+    const all = AL.setFilteredBanks(), page = AL.setPage(all, u.pageSize || 10), rows = page.visible.map((b) => {
       const p = pos.get(b.id);
-      const acts = [];
-      if (canBanks) acts.push(AL.btn('Change', 'set-bank-edit', 'small', `data-id="${ae(b.id)}"`), b.isActive ? AL.btn('Switch off', 'set-bank-off', 'small', `data-id="${ae(b.id)}"`) : AL.btn('Switch on', 'set-bank-on', 'small', `data-id="${ae(b.id)}"`));
-      return `<tr class="${b.isActive ? '' : 'al-muted'}">
-        <td><strong>${ae(b.name)}</strong><span class="v28-sub">${ae([b.accountNumber, b.branchCode && `branch ${b.branchCode}`, b.swiftCode].filter(Boolean).join(' · '))}</span></td>
-        <td>${ae((b.currency && b.currency.code) || '—')}</td>
-        <td>${b.glAccount ? `${ae(b.glAccount.accountNo)}<span class="v28-sub">${ae(b.glAccount.accountName)}</span>` : '<span class="al-bad">None</span>'}</td>
-        <td class="num">${p ? ae(AL.money(p.cashbookBalance, b.currency && b.currency.code)) : '—'}${p && p.difference ? `<span class="v28-sub al-bad">Ledger differs by ${ae(AL.money(p.difference, b.currency && b.currency.code))}</span>` : ''}</td>
-        <td>${p ? (p.unreconciledEntries ? `${p.unreconciledEntries} not reconciled` : 'All reconciled') : '—'}</td>
-        <td>${b.isActive ? AL.status('Active', 'ok') : AL.status('Off', 'info')}</td>
-        <td class="al-actions">${acts.join('')}</td>
-      </tr>`;
+      return `<tr class="${b.isActive ? '' : 'al-muted'}"><td><strong>${ae(b.name)}</strong><span class="v28-sub">${ae([b.accountNumber, b.branchCode && `Branch ${b.branchCode}`, b.swiftCode && `SWIFT ${b.swiftCode}`].filter(Boolean).join(' | ') || 'No account reference')}</span></td><td>${ae(b.currency && b.currency.code || 'Not set')}</td><td>${b.glAccount ? `${ae(b.glAccount.accountNo)}<span class="v28-sub">${ae(b.glAccount.accountName)}</span>` : '<span class="al-bad">Not assigned</span>'}</td><td class="num">${p ? ae(AL.money(p.cashbookBalance, b.currency && b.currency.code)) : 'Not available'}${p && p.difference ? `<span class="v28-sub al-bad">Ledger differs by ${ae(AL.money(p.difference, b.currency && b.currency.code))}</span>` : ''}</td><td>${p ? (p.unreconciledEntries ? `${p.unreconciledEntries} not reconciled` : 'All reconciled') : 'Not available'}</td><td>${b.isActive ? AL.status('Active', 'ok') : AL.status('Switched off', 'info')}</td><td class="al-actions">${AL.btn('Details', 'set-bank-detail', 'small', `data-id="${ae(b.id)}"`)}</td></tr>`;
     }).join('');
-    body = `<div class="al-filters"><label class="v28-field al-check"><input type="checkbox" data-set-f="inactive"${u.inactive ? ' checked' : ''}> Show switched-off accounts</label><span class="al-grow"></span>${canBanks ? AL.btn('Add bank account', 'set-bank-new', 'primary') : ''}</div>${rows ? AL.table(['Bank account', 'Currency', 'Ledger account', 'Cashbook balance', 'Reconciliation', 'Status', ''], rows, '1100px') : AL.empty('No bank accounts.')}`;
+    body = `${AL.setSearch('Bank name, account number, branch, currency or ledger account')}<div class="al-filters"><label class="v28-field al-check"><input type="checkbox" data-set-f="inactive"${u.inactive ? ' checked' : ''}> Show switched-off accounts</label></div>${rows ? AL.table(['Bank account', 'Currency', 'Ledger account', 'Cashbook balance', 'Reconciliation', 'Status', 'Actions'], rows, '1100px') : AL.empty(all.length ? 'No bank accounts on this page.' : (u.q || u.inactive ? 'No bank accounts match these filters.' : 'No bank accounts have been configured.'))}${AL.setPager(all, u.pageSize || 10, page)}`;
   } else if (u.tab === 'company') {
-    const pr = L.profile.state === 'ok' ? L.profile.data : null;
-    const addr = ((L.addresses.data) || []).find((a) => a.isActive) || null;
-    const row = (k, v) => `<tr><td>${ae(k)}</td><td>${v ? ae(v) : '<span class="v28-sub">Not set</span>'}</td></tr>`;
-    body = L.profile.state === 'loading' ? AL.gate(L.profile) : AL.table(['', ''], [
-      row('Legal name', pr && pr.legalName),
-      row('Registration number', pr && pr.registrationNumber),
-      row('Tax number', pr && pr.taxNumber),
-      row('Email', pr && pr.email),
-      row('Phone', pr && pr.phone),
-      row('Website', pr && pr.website),
-      row('Address', addr && [addr.line1, addr.line2, addr.city, addr.country].filter(Boolean).join(', ')),
-      row('Base currency', base.code && `${base.code} · ${base.name}`),
-      row('Time zone', (pr && pr.fiscalTimezone) || 'Africa/Harare'),
-    ].join(''), '560px') + (admin ? `<div class="al-je-foot">${AL.btn('Edit company details', 'set-company', 'primary')}<a class="v28-btn" href="/admin/addresses" target="_blank" rel="noopener">Addresses and logo in Admin</a></div>` : '');
+    const rows = AL.setCompanyRows().filter((r) => !u.q || r.join(' ').toLowerCase().includes(u.q.toLowerCase())), page = AL.setPage(rows, u.pageSize || 10);
+    body = `${AL.setSearch('Company name, registration, tax number, contact or address')}${L.profile.state === 'loading' ? AL.gate(L.profile) : page.visible.length ? AL.table(['Company setting', 'Value'], page.visible.map(([k, v]) => `<tr><th scope="row">${ae(k)}</th><td>${ae(v)}</td></tr>`).join(''), '720px') : AL.empty(u.q ? 'No company settings match this search.' : 'Company profile has not been configured.')}${AL.setPager(rows, u.pageSize || 10, page)}${admin ? `<div class="al-je-foot"><a class="v28-btn" href="/admin/addresses" target="_blank" rel="noopener">Manage addresses and logo</a></div>` : ''}`;
   } else {
-    const latest = (L.rates.data && L.rates.data.latest) || [];
-    const rows = currencies.map((c) => {
-      const r = latest.find((x) => x.pair === `${base.code}/${c.code}`);
-      return `<tr class="${c.isActive ? '' : 'al-muted'}"><td><strong>${ae(c.code)}</strong><span class="v28-sub">${ae(c.name)}</span></td><td>${ae(c.symbol || '')}</td><td>${ae(String(c.decimalPlaces ?? 2))}</td><td>${c.isDefault ? AL.status('Base', 'ok') : r ? `${ae(Number(r.rate).toLocaleString('en-US', { maximumFractionDigits: 6 }))}<span class="v28-sub">${ae(AL.date(r.date))}</span>` : '<span class="v28-sub">No rate</span>'}</td><td>${c.isActive ? AL.status('Active', 'ok') : AL.status('Off', 'info')}</td></tr>`;
-    }).join('');
-    body = AL.table(['Currency', 'Symbol', 'Decimals', `Latest rate per ${base.code || 'base'}`, 'Status'], rows, '760px');
+    const all = AL.setFilteredCurrencies(), page = AL.setPage(all, u.pageSize || 10), latest = (L.rates.data && L.rates.data.latest) || [];
+    const rows = page.visible.map((c) => { const r = latest.find((x) => x.pair === `${base.code}/${c.code}`); return `<tr class="${c.isActive ? '' : 'al-muted'}"><td><strong>${ae(c.code)}</strong></td><td>${ae(c.name)}</td><td>${ae(c.symbol || 'Not set')}</td><td>${ae(String(c.decimalPlaces ?? 2))}</td><td>${c.isDefault ? '1.000000' : r ? `${ae(Number(r.rate).toLocaleString('en-US', { maximumFractionDigits: 6 }))}<span class="v28-sub">${ae(AL.date(r.date))}</span>` : '<span class="v28-sub">No rate recorded</span>'}</td><td>${c.isDefault ? AL.status('Base currency', 'ok') : AL.status('Transaction currency', 'info')}</td><td>${c.isActive ? AL.status('Active', 'ok') : AL.status('Switched off', 'info')}</td><td class="al-actions">${AL.btn('Details', 'set-currency-detail', 'small', `data-id="${ae(c.id)}"`)}</td></tr>`; }).join('');
+    body = `${AL.setSearch('Currency code, name or symbol')}${rows ? AL.table(['Code', 'Currency', 'Symbol', 'Decimals', `Latest rate per ${base.code || 'base'}`, 'Role', 'Status', 'Actions'], rows, '960px') : AL.empty(all.length ? 'No currencies on this page.' : u.q ? 'No currencies match this search.' : 'No currencies have been configured.')}${AL.setPager(all, u.pageSize || 10, page)}`;
   }
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Accounting set-up', '', `${tabs}${body}`)}</div>`;
+  return `<div class="v28-page">${head}${kpis}${AL.panel('Accounting set-up', '', `${tabs}<div class="al-set-content">${body}</div>`)}</div>`;
 });
+
 AL.wire.settings = () => {
-  document.querySelectorAll('[data-set-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.set.inactive = el.checked; AL.redraw(); }); });
+  document.querySelectorAll('[data-set-f="inactive"]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.set.inactive = el.checked; AL.ui.set.page = 1; AL.redraw(); }); });
+  document.querySelectorAll('[data-set-search]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('input', () => { const caret = el.selectionStart; AL.ui.set.q = el.value; AL.ui.set.page = 1; AL.redraw(); const next = document.querySelector('[data-set-search]'); if (next) { next.focus(); next.setSelectionRange(caret, caret); } }); });
+  document.querySelectorAll('[data-set-page-size]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.set.pageSize = Number(el.value) || 10; AL.ui.set.page = 1; AL.redraw(); }); });
 };
-AL.actions['set-tab'] = (el) => { AL.ui.set.tab = el.dataset.t; AL.redraw(); };
-AL.setBank = (id) => ((AL.cache['set-banks'] && AL.cache['set-banks'].data) || []).find((b) => b.id === id);
-/** Asset accounts a bank can post to: not the reporting bucket, not already another active bank's. */
+AL.actions['set-tab'] = (el) => { AL.ui.set.tab = el.dataset.t; AL.ui.set.q = ''; AL.ui.set.page = 1; AL.redraw(); };
+AL.actions['set-page'] = (el) => { AL.ui.set.page = Number(el.dataset.page) || 1; AL.redraw(); };
+AL.actions['set-export'] = (el) => { const spec = AL.ui.set.tab === 'banks' ? AL.bankExportSpec() : AL.ui.set.tab === 'currencies' ? AL.currencyExportSpec() : AL.companyExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There is no data in this settings view.', 'bad'); return AL.exportRun(el, spec, AL.ui.set.tab === 'banks' ? 'bank accounts' : AL.ui.set.tab === 'currencies' ? 'currencies' : 'company settings'); };
+AL.actions['set-bank-detail'] = (el) => {
+  const b = AL.setBank(el.dataset.id); if (!b) return; const pos = ((AL.cache['set-pos'] && AL.cache['set-pos'].data) || []).find((x) => x.bank && x.bank.id === b.id), c = b.currency && b.currency.code || '';
+  const detail = AL.setDetailRows([['Account number', b.accountNumber], ['Branch code', b.branchCode], ['SWIFT code', b.swiftCode], ['Currency', c], ['Ledger account', b.glAccount ? `${b.glAccount.accountNo} ${b.glAccount.accountName}` : 'Not assigned'], ['Cashbook balance', pos ? AL.money(pos.cashbookBalance, c) : 'Not available'], ['Reconciliation', pos ? (pos.unreconciledEntries ? `${pos.unreconciledEntries} not reconciled` : 'All reconciled') : 'Not available'], ['Status', b.isActive ? 'Active' : 'Switched off']]);
+  const actions = AL.can('manage_ledger') ? `<div class="al-set-detail-actions">${AL.btn('Edit bank account', 'set-bank-edit', 'small', `data-id="${ae(b.id)}"`)}${b.isActive ? AL.btn('Switch off', 'set-bank-off', 'small danger', `data-id="${ae(b.id)}"`) : AL.btn('Switch on', 'set-bank-on', 'small', `data-id="${ae(b.id)}"`)}</div>` : '';
+  AL.form({ title: b.name, sub: 'Bank account details', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-set-detail">${detail}${actions}</div>`, onSubmit: async () => false });
+};
+AL.actions['set-currency-detail'] = (el) => {
+  const c = AL.setCurrency(el.dataset.id); if (!c) return; const currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], base = currencies.find((x) => x.isDefault) || {}, rates = (AL.cache['set-rates'] && AL.cache['set-rates'].data && AL.cache['set-rates'].data.latest) || [], r = rates.find((x) => x.pair === `${base.code}/${c.code}`), canManage = /admin/i.test(AL.me().role || '') || AL.can('manage_accounting');
+  const detail = AL.setDetailRows([['Currency name', c.name], ['Symbol', c.symbol], ['Decimal places', String(c.decimalPlaces ?? 2)], ['Role', c.isDefault ? 'Base currency for reporting and conversion' : 'Transaction currency'], ['Latest rate', c.isDefault ? '1.000000' : r ? Number(r.rate).toLocaleString('en-US', { maximumFractionDigits: 6 }) : 'No rate recorded'], ['Rate date', r ? AL.date(r.date) : 'Not available'], ['Status', c.isActive ? 'Active' : 'Switched off']]);
+  const actions = canManage ? `<div class="al-set-detail-actions">${AL.btn('Edit currency', 'set-currency-edit', 'small', `data-id="${ae(c.id)}"`)}${!c.isDefault && c.isActive ? AL.btn('Set as base currency', 'set-currency-base', 'small', `data-id="${ae(c.id)}"`) : ''}${c.isActive && !c.isDefault ? AL.btn('Switch off', 'set-currency-off', 'small danger', `data-id="${ae(c.id)}"`) : c.isActive ? '<span class="v28-sub">The base currency must stay active. Set another currency as the base before switching this one off.</span>' : AL.btn('Switch on', 'set-currency-on', 'small', `data-id="${ae(c.id)}"`)}</div>` : '';
+  AL.form({ title: `${c.code} - ${c.name}`, sub: 'Currency details', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-set-detail">${detail}${actions}</div>`, onSubmit: async () => false });
+};
+
+AL.sdpEdit = (el, sales) => AL.busy(el, async () => {
+  const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
+  const key = sales ? 'set-sdps' : 'set-sdp', scopeQs = sales ? '?scope=SALES_INVOICE' : '';
+  const pol = (AL.cache[key] && AL.cache[key].data) || {};
+  const accounts = ((lk.data && lk.data.accounts) || []).filter((a) => /revenue|income|expense/i.test(String(a.accountType))).sort((a, b) => String(a.accountNo).localeCompare(String(b.accountNo))).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
+  AL.form({
+    title: sales ? 'Early-settlement discount policy (customer invoices)' : 'Early-payment discount policy', sub: sales ? 'Terms such as 2/10 net 30 for customers who pay early.' : 'Terms such as 2/10 net 30 for supplier bills.', submitLabel: 'Save policy', doneTitle: 'Early-payment discount policy saved', wide: true,
+    fields: [
+      { k: 'discountPercent', label: 'Discount %', type: 'number', min: 0, max: 100, step: '0.01', required: true },
+      { k: 'discountDays', label: 'Discount days', type: 'number', min: 0, max: 365, step: '1', required: true },
+      { k: 'netDays', label: 'Net days', type: 'number', min: 0, max: 365, step: '1', required: true },
+      { k: 'discountAccountId', label: sales ? 'Discount allowed account' : 'Discount account', type: 'select', options: accounts, wide: true },
+      { k: 'enabled', label: 'Policy enabled', type: 'checkbox' },
+      { k: 'vatAdjust', label: sales ? 'Reverse output VAT on the discount' : 'Reverse input VAT on the discount', type: 'checkbox' },
+    ],
+    initial: { discountPercent: pol.configured ? Number(pol.discountPercent).toFixed(2) : '', discountDays: pol.discountDays == null ? 10 : pol.discountDays, netDays: pol.netDays == null ? 30 : pol.netDays, discountAccountId: pol.discountAccountId || (pol.discountAccount && pol.discountAccount.id) || '', enabled: !!pol.enabled, vatAdjust: pol.vatAdjust !== false },
+    validate: (v) => {
+      const pct = Number(v.discountPercent), d = Number(v.discountDays), n = Number(v.netDays);
+      if (!Number.isFinite(pct) || pct < 0 || pct > 100) return 'Discount percent must be between 0 and 100.';
+      if (!Number.isInteger(d) || d < 0 || d > 365) return 'Discount days must be a whole number between 0 and 365.';
+      if (!Number.isInteger(n) || n < 0 || n > 365) return 'Net days must be a whole number between 0 and 365.';
+      if (n < d) return 'Net days cannot be shorter than the discount window.';
+      if (v.enabled && pct <= 0) return 'Enter a discount percent above zero before enabling the policy.';
+      if (v.enabled && !v.discountAccountId) return 'Choose the discount account before enabling the policy.';
+      return '';
+    },
+    onSubmit: async (v) => { await AL.put('/accounting/settlement-discount-policy' + scopeQs, { enabled: !!v.enabled, discountPercent: Number(v.discountPercent), discountDays: Number(v.discountDays), netDays: Number(v.netDays), discountAccountId: v.discountAccountId || null, vatAdjust: !!v.vatAdjust }); return ''; },
+    after: () => AL.setReload(key),
+  });
+});
+AL.actions['set-sdp-edit'] = (el) => AL.sdpEdit(el, false);
+AL.actions['set-sdps-edit'] = (el) => AL.sdpEdit(el, true);
+
 AL.setGlOptions = async (bank) => {
   const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
   const used = new Set(((AL.cache['set-banks'] && AL.cache['set-banks'].data) || []).filter((b) => b.isActive && (!bank || b.id !== bank.id)).map((b) => b.glAccountId));
   return ((lk.data && lk.data.accounts) || []).filter((a) => /^(Current Asset|Fixed Asset)$/.test(a.accountType) && a.accountNo !== '1000' && !used.has(a.id)).sort((a, b) => String(a.accountNo).localeCompare(String(b.accountNo))).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}` }));
 };
 AL.actions['set-bank-new'] = (el) => AL.busy(el, async () => {
-  const currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [];
-  const gl = await AL.setGlOptions(null);
-  AL.form({ title: 'Add a bank account', submitLabel: 'Add', doneTitle: 'Bank account added', fields: [
-    { k: 'name', label: 'Name', required: true, wide: true },
-    { k: 'accountNumber', label: 'Account number', required: true },
-    { k: 'currencyId', label: 'Currency', type: 'select', required: true, blank: false, options: currencies.filter((c) => c.isActive).map((c) => ({ value: c.id, label: c.code })) },
-    { k: 'glAccountId', label: 'Ledger account', type: 'select', blankLabel: 'Create a new one for this bank', options: gl },
-    { k: 'branchCode', label: 'Branch code' },
-    { k: 'swiftCode', label: 'SWIFT code' },
-  ], initial: { currencyId: (currencies.find((c) => c.isDefault) || {}).id },
-  onSubmit: async (v) => { const b = await AL.post('/cashbook/banks', { ...v, glAccountId: v.glAccountId || undefined }); return `${b.name}${b.glAccount ? ` posts to ${b.glAccount.accountNo}` : ''}.`; },
-  after: () => AL.setReload('set-banks', 'set-pos') });
+  const currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], gl = await AL.setGlOptions(null);
+  AL.form({ title: 'Add a bank account', submitLabel: 'Add account', doneTitle: 'Bank account added', fields: [{ k: 'name', label: 'Bank name', required: true, wide: true }, { k: 'accountNumber', label: 'Account number', required: true }, { k: 'currencyId', label: 'Currency', type: 'select', required: true, blank: false, options: currencies.filter((c) => c.isActive).map((c) => ({ value: c.id, label: c.code })) }, { k: 'glAccountId', label: 'Ledger account', type: 'select', blankLabel: 'Create a new ledger account', options: gl }, { k: 'branchCode', label: 'Branch code' }, { k: 'swiftCode', label: 'SWIFT code' }], initial: { currencyId: (currencies.find((c) => c.isDefault) || {}).id }, onSubmit: async (v) => { const b = await AL.post('/cashbook/banks', { ...v, glAccountId: v.glAccountId || undefined }); return `${b.name} was added.`; }, after: () => AL.setReload('set-banks', 'set-pos') });
 });
 AL.actions['set-bank-edit'] = (el) => AL.busy(el, async () => {
-  const b = AL.setBank(el.dataset.id); if (!b) return;
-  const used = (b._count && b._count.cashbookEntries) || 0;
-  const currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [];
-  const gl = await AL.setGlOptions(b);
+  const b = AL.setBank(el.dataset.id); if (!b) return; const used = (b._count && b._count.cashbookEntries) || 0, currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], gl = await AL.setGlOptions(b);
   if (b.glAccount && !gl.some((o) => o.value === b.glAccountId)) gl.unshift({ value: b.glAccountId, label: `${b.glAccount.accountNo} ${b.glAccount.accountName}` });
-  AL.form({ title: `Change ${b.name}`, sub: used ? `${used} cashbook ${used === 1 ? 'entry uses' : 'entries use'} it, so its currency and ledger account stay.` : '', submitLabel: 'Save', doneTitle: 'Bank account changed', fields: [
-    { k: 'name', label: 'Name', required: true, wide: true },
-    { k: 'accountNumber', label: 'Account number', required: true },
-    ...(used ? [] : [{ k: 'currencyId', label: 'Currency', type: 'select', required: true, blank: false, options: currencies.filter((c) => c.isActive).map((c) => ({ value: c.id, label: c.code })) }, { k: 'glAccountId', label: 'Ledger account', type: 'select', required: true, options: gl }]),
-    { k: 'branchCode', label: 'Branch code' },
-    { k: 'swiftCode', label: 'SWIFT code' },
-  ], initial: { name: b.name, accountNumber: b.accountNumber, currencyId: b.currencyId, glAccountId: b.glAccountId || '', branchCode: b.branchCode || '', swiftCode: b.swiftCode || '' },
-  onSubmit: async (v) => { const body = {}; Object.keys(v).forEach((k) => { if ((v[k] || '') !== (b[k] || '')) body[k] = v[k]; }); if (!Object.keys(body).length) throw new Error('Nothing was changed.'); await AL.put(`/cashbook/banks/${encodeURIComponent(b.id)}`, body); return ''; },
-  after: () => AL.setReload('set-banks', 'set-pos') });
+  AL.form({ title: `Edit ${b.name}`, sub: used ? `${used} cashbook ${used === 1 ? 'entry uses' : 'entries use'} this account, so its currency and ledger account cannot be changed.` : 'Update the bank details and their general-ledger link.', submitLabel: 'Save changes', fields: [{ k: 'name', label: 'Bank name', required: true, wide: true }, { k: 'accountNumber', label: 'Account number', required: true }, ...(used ? [] : [{ k: 'currencyId', label: 'Currency', type: 'select', required: true, blank: false, options: currencies.filter((c) => c.isActive).map((c) => ({ value: c.id, label: c.code })) }, { k: 'glAccountId', label: 'Ledger account', type: 'select', required: true, options: gl }]), { k: 'branchCode', label: 'Branch code' }, { k: 'swiftCode', label: 'SWIFT code' }], initial: { name: b.name, accountNumber: b.accountNumber, currencyId: b.currencyId, glAccountId: b.glAccountId || '', branchCode: b.branchCode || '', swiftCode: b.swiftCode || '' }, onSubmit: async (v) => { const body = {}; Object.keys(v).forEach((k) => { if ((v[k] || '') !== (b[k] || '')) body[k] = v[k]; }); if (!Object.keys(body).length) throw new Error('Nothing was changed.'); await AL.put(`/cashbook/banks/${encodeURIComponent(b.id)}`, body); return 'Bank account details were updated.'; }, after: () => AL.setReload('set-banks', 'set-pos') });
 });
-AL.actions['set-bank-off'] = (el) => { const b = AL.setBank(el.dataset.id); if (!b) return; AL.confirm({ title: `Switch off ${b.name}`, confirmLabel: 'Switch off', doneTitle: 'Switched off', body: 'Nothing can be received into or paid from it afterwards. Its history stays.', onConfirm: async () => { await AL.del(`/cashbook/banks/${encodeURIComponent(b.id)}`); return ''; }, after: () => AL.setReload('set-banks', 'set-pos') }); };
-AL.actions['set-bank-on'] = (el) => AL.busy(el, async () => { await AL.put(`/cashbook/banks/${encodeURIComponent(el.dataset.id)}`, { isActive: true }); AL.setReload('set-banks', 'set-pos'); }, ['Switched on', '']);
+AL.actions['set-bank-off'] = (el) => { const b = AL.setBank(el.dataset.id); if (!b) return; AL.confirm({ title: `Switch off ${b.name}`, confirmLabel: 'Switch off account', doneTitle: 'Bank account switched off', body: 'It will no longer be available for cashbook transactions. Its history is retained.', onConfirm: async () => { await AL.del(`/cashbook/banks/${encodeURIComponent(b.id)}`); return ''; }, after: () => AL.setReload('set-banks', 'set-pos') }); };
+AL.actions['set-bank-on'] = (el) => AL.busy(el, async () => { await AL.put(`/cashbook/banks/${encodeURIComponent(el.dataset.id)}`, { isActive: true }); AL.setReload('set-banks', 'set-pos'); }, ['Bank account switched on', '']);
+
 AL.actions['set-company'] = () => {
-  const pr = (AL.cache['set-profile'] && AL.cache['set-profile'].data) || {};
-  const f = ['legalName', 'registrationNumber', 'taxNumber', 'email', 'phone', 'website'];
-  AL.form({ title: 'Company details', sub: 'Printed on invoices, statements and reports.', submitLabel: 'Save', doneTitle: 'Company details saved', fields: [
-    { k: 'legalName', label: 'Legal name', required: true, wide: true }, { k: 'registrationNumber', label: 'Registration number' }, { k: 'taxNumber', label: 'Tax number' },
-    { k: 'email', label: 'Email', type: 'email' }, { k: 'phone', label: 'Phone' }, { k: 'website', label: 'Website', wide: true },
-  ], initial: Object.fromEntries(f.map((k) => [k, pr[k] || ''])),
-  onSubmit: async (v) => { await AL.post('/company-profile/upsert', Object.fromEntries(f.map((k) => [k, v[k] || null]))); return ''; }, after: () => AL.setReload('set-profile') });
+  const pr = (AL.cache['set-profile'] && AL.cache['set-profile'].data) || {}, fields = ['legalName', 'registrationNumber', 'taxNumber', 'email', 'phone', 'website'];
+  AL.form({ title: 'Company details', sub: 'These details are used on company records and financial documents.', submitLabel: 'Save details', doneTitle: 'Company details saved', wide: true, fields: [{ k: 'legalName', label: 'Legal name', required: true, wide: true }, { k: 'registrationNumber', label: 'Registration number' }, { k: 'taxNumber', label: 'Tax number' }, { k: 'email', label: 'Email', type: 'email' }, { k: 'phone', label: 'Phone' }, { k: 'website', label: 'Website', wide: true }], initial: Object.fromEntries(fields.map((k) => [k, pr[k] || ''])), onSubmit: async (v) => { await AL.post('/company-profile/upsert', Object.fromEntries(fields.map((k) => [k, v[k] || null]))); return 'Company details were updated.'; }, after: () => AL.setReload('set-profile') });
 };
 
+AL.setCurrencyForm = (currency) => {
+  const create = !currency, currencies = (AL.cache['set-cur'] && AL.cache['set-cur'].data) || [], values = { code: currency && currency.code || '', name: currency && currency.name || '', symbol: currency && currency.symbol || '', isDefault: currency ? currency.isDefault : !currencies.some((c) => c.isDefault) };
+  AL.form({ title: create ? 'Add a currency' : `Edit ${currency.code}`, sub: 'Set the currency code, display name and symbol. Choose the reporting base currency only when appropriate.', submitLabel: create ? 'Add currency' : 'Save currency', doneTitle: create ? 'Currency added' : 'Currency updated', fields: [{ k: 'code', label: 'Currency code', required: true }, { k: 'name', label: 'Currency name', required: true }, { k: 'symbol', label: 'Display symbol', required: true }, { k: 'isDefault', label: 'Use as the company base currency', type: 'checkbox' }], initial: values, validate: (v) => !/^[A-Z0-9]{3,8}$/i.test(v.code) ? 'Enter a valid currency code using 3 to 8 letters or numbers.' : currency && v.code.toUpperCase() !== currency.code ? 'Currency codes cannot be changed after setup. Add a new currency if a different code is needed.' : currency && currency.isDefault && !v.isDefault ? 'Choose another base currency before removing the current base currency.' : '', onSubmit: async (v) => { const payload = { code: v.code.toUpperCase(), name: v.name, symbol: v.symbol, isDefault: v.isDefault }; if (create) await AL.post('/accounting/currencies', payload); else await AL.put(`/accounting/currencies/${encodeURIComponent(currency.id)}`, payload); return create ? `${payload.code} was added.` : `${payload.code} was updated.`; }, after: () => AL.setReload('set-cur', 'set-rates', 'set-banks') });
+};
+AL.actions['set-vat-edit'] = (el) => {
+  const r = (((AL.cache['vat-by-cur'] && AL.cache['vat-by-cur'].data) || []).find((x) => x.currencyId === el.dataset.id)); if (!r) return;
+  AL.form({ title: `${r.code} VAT rate`, sub: `Default VAT on ${r.code} invoices, bills, cashbook entries and expenses. A rate entered on a document still applies to that document.`, submitLabel: 'Save rate', doneTitle: 'VAT rate saved',
+    fields: [{ k: 'ratePercent', label: 'VAT rate (%)', type: 'number', min: 0, max: 100, step: '0.01', required: true }], initial: { ratePercent: String(r.ratePercent) },
+    validate: (v) => (Number(v.ratePercent) >= 0 && Number(v.ratePercent) <= 100 ? '' : 'Enter a rate from 0 to 100%.'),
+    onSubmit: async (v) => { const out = await AL.put(`/accounting/vat-rates/by-currency/${encodeURIComponent(r.currencyId)}`, { ratePercent: Number(v.ratePercent) }); return `${r.code} VAT is now ${Number(out && out.ratePercent != null ? out.ratePercent : v.ratePercent).toFixed(2)}%.`; },
+    after: () => AL.setReload('vat-by-cur') });
+};
+AL.actions['set-currency-new'] = () => AL.setCurrencyForm(null);
+AL.actions['set-currency-edit'] = (el) => { const c = AL.setCurrency(el.dataset.id); if (c) AL.setCurrencyForm(c); };
+AL.actions['set-currency-base'] = (el) => { const c = AL.setCurrency(el.dataset.id); if (!c) return; AL.confirm({ title: `Set ${c.code} as the base currency?`, confirmLabel: 'Set base currency', doneTitle: 'Base currency changed', body: 'New reports and conversions will use this currency as the company reporting base. Existing transaction values remain unchanged.', onConfirm: async () => { await AL.post(`/accounting/currencies/${encodeURIComponent(c.id)}/set-default`, {}); return ''; }, after: () => AL.setReload('set-cur', 'set-rates') }); };
+AL.actions['set-currency-off'] = (el) => { const c = AL.setCurrency(el.dataset.id); if (!c) return; AL.confirm({ title: `Switch off ${c.code}?`, confirmLabel: 'Switch off currency', doneTitle: 'Currency switched off', body: 'The server checks whether this currency is already used before it can be switched off.', onConfirm: async () => { await AL.del(`/accounting/currencies/${encodeURIComponent(c.id)}`); return ''; }, after: () => AL.setReload('set-cur', 'set-rates', 'set-banks') }); };
+AL.actions['set-currency-on'] = (el) => AL.busy(el, async () => { await AL.put(`/accounting/currencies/${encodeURIComponent(el.dataset.id)}`, { isActive: true }); AL.setReload('set-cur', 'set-rates'); }, ['Currency switched on', '']);
+
+// The vendored demo block "Custom exchange rates & reporting overrides" (a client-only button over sample rates) sits under
+// the live Settings page for every role, including read-only ones. Rates are entered on FX Rates and Revaluation, so retire it.
+try { if (typeof settingsCustomRates === 'function') settingsCustomRates = () => {}; } catch (_) { /* runtime scope not writable */ }
+(() => { try { const strip = () => document.querySelectorAll('.v44-custom-rates').forEach((n) => n.remove()); new MutationObserver(strip).observe(document.body, { childList: true, subtree: true }); strip(); } catch (_) { /* no DOM yet */ } })();
+
 } catch (e) { if (window.console) console.error("[acc-live] 90-settings.js failed to load", e); }
+/* ---- accounting-live/92-opening-balances.js ---- */
+try {
+/* Opening Balances: /accounting/opening-balances (Data Import > Opening Balances). Load an approved opening trial balance from a
+ * CSV: download the template, choose the file, check it (the server validates the WHOLE file and reports debit total, credit
+ * total and any difference), then import. Import creates ONE balanced opening journal for approval; an approver posts it from
+ * Journal Entries. A file that does not balance, even by 0.01, is rejected as a whole and nothing is written.
+ * Data: /accounting/opening-balances (template, preview, import). */
+AL.ui.ob = AL.ui.ob || { openingDate: '', csv: '', fileName: '', preview: null, busy: false, result: null, error: '' };
+AL.obReset = () => { AL.ui.ob = { openingDate: AL.ui.ob.openingDate || '', csv: '', fileName: '', preview: null, busy: false, result: null, error: '' }; };
+
+AL.page('opening', () => {
+  AL.meLoad();
+  const u = AL.ui.ob, canPrepare = AL.can('manage_accounting');
+  const head = AL.head('Setup', 'Opening Balances', 'Load the approved opening trial balance as one balanced journal.', `${AL.btn('Download template', 'ob-template', 'small')}`);
+  const p = u.preview;
+  const money = (n) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const picker = `<div class="al-filters"><label class="v28-field"><span>Opening date (used when the file has no date column)</span><input class="v28-input" type="date" id="alObDate" max="${AL.stiToday()}" value="${ae(u.openingDate || '')}" aria-label="Opening date"></label><label class="v28-field al-grow"><span>Opening balance file (CSV)</span><input class="v28-input" type="file" id="alObFile" accept=".csv,text/csv" ${canPrepare ? '' : 'disabled'} aria-label="Opening balance CSV file"></label>${AL.btn('Check file', 'ob-check', 'primary', `${u.csv && !u.busy ? '' : 'disabled'}`)}${p && p.ok && !u.result ? AL.btn('Import opening balances', 'ob-import', 'primary', `${u.busy ? 'disabled' : ''}`) : ''}</div>${u.fileName ? `<p class="v28-sub">File: ${ae(u.fileName)}</p>` : ''}`;
+  let body = '';
+  if (u.error) body += `<div class="al-state al-error"><strong>${ae(u.error)}</strong></div>`;
+  if (p) {
+    const kp = AL.kpis([
+      ['Debit total', money(p.debitTotal), p.currency || ''],
+      ['Credit total', money(p.creditTotal), p.currency || ''],
+      ['Difference', money(Math.abs(p.difference)), p.balanced ? 'Balanced' : (p.difference > 0 ? 'Debits exceed credits' : 'Credits exceed debits'), p.balanced ? '#12b76a' : '#f04438'],
+      ['Lines', String(p.rows.length), p.reference ? `Reference ${p.reference}` : ''],
+    ]);
+    const lineRows = p.rows.map((r) => `<tr><td>${r.row}</td><td><strong>${ae(r.accountCode)}</strong><span class="v28-sub">${ae(r.accountName || '')}</span></td><td>${ae(r.date)}</td><td>${ae(r.currency)}</td><td class="num">${r.debit ? money(r.debit) : ''}</td><td class="num">${r.credit ? money(r.credit) : ''}</td><td>${ae(r.reference)}</td></tr>`).join('');
+    const errRows = (p.errors || []).map((e) => `<tr><td>${e.row || ''}</td><td>${ae(e.column)}</td><td>${ae(e.message)}</td></tr>`).join('');
+    body += kp;
+    body += p.ok ? `<div class="al-state"><strong>The file passed every check. Debits equal credits at ${money(p.debitTotal)} ${ae(p.currency || '')}. Importing creates one opening journal ${ae('OB-' + p.reference)} for approval.</strong></div>`
+      : `<div class="al-state al-error"><strong>${p.balanced ? 'The file has problems.' : `The file does not balance: debits ${money(p.debitTotal)}, credits ${money(p.creditTotal)}, difference ${money(Math.abs(p.difference))}.`} Nothing will be imported until every problem is corrected.</strong></div>${AL.table(['Row', 'Column', 'Problem'], errRows, '700px')}`;
+    body += AL.panel('Mapped lines', 'How each file line maps to the chart of accounts', lineRows ? AL.table(['Row', 'Account', 'Date', 'Currency', 'Debit', 'Credit', 'Reference'], lineRows, '900px') : AL.empty('No lines were read from the file.'));
+  } else if (!u.result) body += AL.empty('Choose a file and check it. Required columns: accountCode, date, currency, debit, credit, reference.');
+  if (u.result) {
+    const r = u.result;
+    body += `<div class="al-state"><strong>Opening journal ${ae(r.journalReference)} created (${ae(r.status)}): ${r.lines} lines, debits ${money(r.debitTotal)} = credits ${money(r.creditTotal)}. Import reference ${ae(r.importReference)} is kept on the journal.</strong></div><div class="al-actions">${AL.btn('Open Journal Entries', 'ob-open-journals', 'primary')}${AL.can('manage_ledger') ? AL.btn('Post opening journal', 'ob-post', 'primary', `data-id="${ae(r.journalEntryId)}"`) : ''}${AL.btn('Load another file', 'ob-again', '')}</div><p class="v28-sub">Posting needs an approver other than the person who imported the file.</p>`;
+  }
+  return `<div class="v28-page">${head}${AL.panel('Import', 'One file creates one opening journal', `${picker}${body}`)}</div>`;
+});
+
+AL.wire.opening = () => {
+  const f = document.getElementById('alObFile');
+  if (!f || f.dataset.wired) return;
+  f.dataset.wired = '1';
+  f.addEventListener('change', () => {
+    const file = f.files && f.files[0];
+    if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => { AL.ui.ob = { openingDate: AL.ui.ob.openingDate || '', csv: String(rd.result || ''), fileName: file.name, preview: null, busy: false, result: null, error: '' }; AL.redraw(); };
+    rd.readAsText(file);
+  });
+  const dt = document.getElementById('alObDate');
+  if (dt && !dt.dataset.wired) { dt.dataset.wired = '1'; dt.addEventListener('change', () => { AL.ui.ob.openingDate = dt.value; AL.ui.ob.preview = null; AL.ui.ob.error = ''; }); }
+};
+
+AL.actions['ob-template'] = async (el) => AL.busy(el, async () => {
+  const t = await AL.get('/accounting/opening-balances/template');
+  const blob = new Blob([t.csv], { type: 'text/csv' }), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = t.filename || 'opening-balances-template.csv'; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}, ['Template downloaded', 'accountCode, date, currency, debit, credit, reference, description']);
+
+AL.actions['ob-check'] = (el) => AL.busy(el, async () => {
+  const u = AL.ui.ob; u.error = '';
+  try { u.preview = await AL.post('/accounting/opening-balances/preview', { csv: u.csv, openingDate: u.openingDate || undefined }); }
+  catch (e) { u.preview = null; u.error = AL.msg(e); }
+  AL.redraw();
+});
+
+AL.actions['ob-import'] = (el) => AL.busy(el, async () => {
+  const u = AL.ui.ob; u.error = '';
+  try { u.result = await AL.post('/accounting/opening-balances/import', { csv: u.csv, fileName: u.fileName, openingDate: u.openingDate || undefined }); u.preview = null; Object.keys(AL.cache).filter((k) => k.startsWith('je')).forEach((k) => delete AL.cache[k]); }
+  catch (e) { u.error = AL.msg(e); try { const d = e && e.response && e.response.data && e.response.data.data; if (d) u.preview = d; } catch (_) { /* keep the last preview */ } }
+  AL.redraw();
+}, ['Opening journal created', 'It is waiting for an approver in Journal Entries.']);
+
+AL.actions['ob-post'] = (el) => AL.busy(el, async () => {
+  await AL.patch(`/accounting/journal-entries/${el.dataset.id}/post`, {});
+  AL.ui.ob.result = Object.assign({}, AL.ui.ob.result, { status: 'POSTED' });
+  Object.keys(AL.cache).filter((k) => k.startsWith('je')).forEach((k) => delete AL.cache[k]);
+  AL.redraw();
+}, ['Opening journal posted', 'The opening balances are in the ledger.']);
+
+AL.actions['ob-open-journals'] = () => AL.go('journals');
+AL.actions['ob-again'] = () => { AL.obReset(); AL.redraw(); };
+
+AL.navAdd('Governance', ['opening', 'Opening Balances', 'journals'], 'jobs');
+
+} catch (e) { if (window.console) console.error("[acc-live] 92-opening-balances.js failed to load", e); }
 /* ---- accounting-live/94-vault.js ---- */
 try {
-/* Document Vault: /accounting/vault — the finance team's evidence kept in one place by category (close evidence,
- * reports, tax, payment controls, policies, audit): search, open, upload (PDF, Office, spreadsheets, images, text,
- * archives; each upload recorded in the audit trail). Data: /accounting/documents. */
-AL.ui.vault = AL.ui.vault || { cat: '', q: '' };
+/* Document Vault: searchable, traceable accounting evidence stored by the existing documents API. */
+AL.ui.vault = AL.ui.vault || { cat: '', q: '', page: 1, pageSize: 10 };
 AL.VAULT_CATS = ['Close evidence', 'Financial reports', 'Tax & compliance', 'Payment controls', 'Accounting policies', 'Audit room', 'General'];
+AL.vaultRows = () => {
+  const docs = (AL.cache.vault && AL.cache.vault.data) || [], u = AL.ui.vault, q = u.q.trim().toLowerCase();
+  return docs.filter((d) => (!u.cat || d.category === u.cat) && (!q || [d.name, d.category, d.mimeType, d.uploadedBy && `${d.uploadedBy.firstName || ''} ${d.uploadedBy.lastName || ''}`].some((x) => String(x || '').toLowerCase().includes(q))));
+};
+AL.vaultFileHref = (raw) => {
+  if (!raw) return '';
+  try {
+    const url = new URL(raw, window.location.href), apiBase = AL.http().apiBaseUrl;
+    // Local fallback uploads sometimes store the default API port (3009), while this app may be
+    // assigned another local API port. Re-root only public-media links on a loopback host.
+    if (url.pathname.includes('/api/public-media/') && /^(localhost|127\.0\.0\.1)$/.test(url.hostname) && apiBase) {
+      const api = new URL(apiBase, window.location.href);
+      if (/^(localhost|127\.0\.0\.1)$/.test(api.hostname)) { url.protocol = api.protocol; url.hostname = api.hostname; url.port = api.port; }
+    }
+    return url.href;
+  } catch (_) { return raw; }
+};
+AL.vaultExportSpec = () => {
+  const docs = AL.vaultRows(), u = AL.ui.vault;
+  const size = (b) => b == null ? 'Not available' : b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+  return { title: 'Document Vault', subtitle: 'Accounting evidence register', filename: 'accounting-document-vault', landscape: true, meta: [['Category', u.cat || 'All categories'], ['Search', u.q || 'All documents'], ['Documents', docs.length]], columns: ['Document', 'Category', 'File type', 'Size', 'Uploaded by', 'Uploaded', 'Availability'], rows: docs.map((d) => [d.name || 'Untitled document', d.category || 'Uncategorised', d.mimeType || 'Not available', size(d.fileSizeBytes), d.uploadedBy ? [d.uploadedBy.firstName, d.uploadedBy.lastName].filter(Boolean).join(' ') : 'Not available', AL.dateTime(d.createdAt), d.fileUrl ? 'Available' : 'Metadata only']), notes: ['Upload events are recorded in the accounting audit trail.'] };
+};
 AL.page('vault', () => {
   AL.meLoad();
   const e = AL.res('vault', () => AL.get('/accounting/documents'));
   const canUpload = AL.can('manage_accounting');
-  const head = AL.head('Reporting and compliance', 'Document Vault', '', canUpload ? AL.btn('Upload', 'vault-up', 'primary') : '');
+  const actions = `${AL.exportBtns('vault-export')}${canUpload ? AL.btn('Upload document', 'vault-up', 'primary') + AL.btn('Bulk upload', 'vault-bulk') : ''}`;
+  const head = AL.head('Reporting and compliance', 'Document Vault', 'Find and manage accounting evidence.', actions);
   const g = AL.gate(e, { key: 'vault', errorTitle: 'The vault could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
-  const docs = e.data || [], u = AL.ui.vault, q = u.q.trim().toLowerCase();
-  const cats = [...new Set([...AL.VAULT_CATS, ...docs.map((d) => d.category)])];
+  const docs = e.data || [], u = AL.ui.vault;
+  const cats = [...new Set([...AL.VAULT_CATS, ...docs.map((d) => d.category).filter(Boolean)])];
   const count = (c) => docs.filter((d) => d.category === c).length;
-  const tabs = `<div class="v28-tabbar">${[['', `All (${docs.length})`], ...cats.filter((c) => count(c) || AL.VAULT_CATS.includes(c)).map((c) => [c, `${c} (${count(c)})`])].map(([id, l]) => `<button class="v28-tab ${u.cat === id ? 'active' : ''}" data-al="vault-cat" data-c="${ae(id)}">${ae(l)}</button>`).join('')}</div>`;
-  const size = (b) => (b == null ? '—' : b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 102.4) / 10} KB` : `${Math.round(b / 104857.6) / 10} MB`);
-  const rows = docs.filter((d) => (!u.cat || d.category === u.cat) && (!q || String(d.name).toLowerCase().includes(q))).map((d) => `<tr>
-    <td><strong>${ae(d.name)}</strong><span class="v28-sub">${ae(d.mimeType || '')}</span></td>
-    <td>${ae(d.category)}</td>
-    <td class="num">${ae(size(d.fileSizeBytes))}</td>
-    <td>${ae(d.uploadedBy ? [d.uploadedBy.firstName, d.uploadedBy.lastName].filter(Boolean).join(' ') : '—')}</td>
-    <td>${ae(AL.dateTime(d.createdAt))}</td>
-    <td class="al-actions">${d.fileUrl ? `<a class="v28-btn small" href="${ae(d.fileUrl)}" target="_blank" rel="noopener">Open</a>` : ''}</td>
-  </tr>`).join('');
-  return `<div class="v28-page">${head}${AL.panel('Documents', '', `${tabs}<div class="al-filters"><label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-vault-f="q" value="${ae(u.q)}" placeholder="File name"></label></div>${rows ? AL.table(['Document', 'Category', 'Size', 'Uploaded by', 'When', ''], rows, '960px') : AL.empty('No documents here yet.')}`)}</div>`;
+  const tabs = `<div class="v28-tabbar" role="tablist" aria-label="Document category">${[['', `All (${docs.length})`], ...cats.filter((c) => count(c) || AL.VAULT_CATS.includes(c)).map((c) => [c, `${c} (${count(c)})`])].map(([id, label]) => `<button type="button" role="tab" aria-selected="${u.cat === id}" class="v28-tab ${u.cat === id ? 'active' : ''}" data-al="vault-cat" data-c="${ae(id)}">${ae(label)}</button>`).join('')}</div>`;
+  const size = (b) => b == null ? 'Not available' : b < 1024 ? `${b} B` : b < 1048576 ? `${(b / 1024).toFixed(1)} KB` : `${(b / 1048576).toFixed(1)} MB`;
+  const filtered = AL.vaultRows(), pageSize = u.pageSize || 10, pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  u.page = Math.min(Math.max(1, u.page || 1), pages);
+  const visible = filtered.slice((u.page - 1) * pageSize, u.page * pageSize);
+  const rows = visible.map((d) => `<tr><td><strong>${ae(d.name || 'Untitled document')}</strong><span class="v28-sub">${ae(d.mimeType || 'File type unavailable')}</span></td><td>${ae(d.category || 'Uncategorised')}</td><td class="num">${ae(size(d.fileSizeBytes))}</td><td>${ae(d.uploadedBy ? [d.uploadedBy.firstName, d.uploadedBy.lastName].filter(Boolean).join(' ') : 'Not available')}</td><td>${ae(AL.dateTime(d.createdAt))}</td><td class="al-actions">${AL.btn('Details', 'vault-detail', 'small', `data-id="${ae(d.id)}"`)}${d.fileUrl ? `<a class="v28-btn small" href="${ae(AL.vaultFileHref(d.fileUrl))}" target="_blank" rel="noopener noreferrer" aria-label="Open ${ae(d.name || 'document')} in a new tab">Open file</a>` : '<span class="v28-sub">File unavailable</span>'}</td></tr>`).join('');
+  const start = filtered.length ? (u.page - 1) * pageSize + 1 : 0, end = Math.min(u.page * pageSize, filtered.length);
+  const pager = `<nav class="al-vault-pager" aria-label="Document pages"><span>Showing ${start}-${end} of ${filtered.length} documents</span><div class="al-actions"><button type="button" class="v28-btn small" data-al="vault-page" data-page="${u.page - 1}" ${u.page <= 1 ? 'disabled' : ''}>Previous</button><span>Page ${u.page} of ${pages}</span><button type="button" class="v28-btn small" data-al="vault-page" data-page="${u.page + 1}" ${u.page >= pages ? 'disabled' : ''}>Next</button></div></nav>`;
+  const empty = filtered.length ? '' : AL.empty(docs.length ? 'No documents match these filters.' : 'No documents have been uploaded yet.');
+  return `<div class="v28-page">${head}${AL.panel('Documents', '', `${tabs}<div class="al-filters"><label class="v28-field al-grow"><span>Search documents</span><input class="v28-input" type="search" data-vault-f="q" value="${ae(u.q)}" placeholder="Name, category, file type or uploader" aria-label="Search documents"></label></div>${rows ? AL.table(['Document', 'Category', 'Size', 'Uploaded by', 'Uploaded', 'Actions'], rows, '1060px') : empty}${pager}`)}</div>`;
 });
-AL.wire.vault = () => { document.querySelectorAll('[data-vault-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; const apply = () => { AL.ui.vault.q = el.value; AL.redraw(); }; el.addEventListener('search', apply); el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') apply(); }); }); };
-AL.actions['vault-cat'] = (el) => { AL.ui.vault.cat = el.dataset.c; AL.redraw(); };
-AL.actions['vault-up'] = () => AL.form({ title: 'Upload to the vault', submitLabel: 'Upload', doneTitle: 'Uploaded', fields: [
-  { k: 'category', label: 'Category', type: 'select', required: true, blank: false, options: AL.VAULT_CATS },
-], initial: { category: AL.ui.vault.cat || 'Close evidence' },
-  extra: '<label class="v28-field al-wide"><span>File *</span><input class="v28-input" type="file" id="alVaultFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.gif,.webp,.ppt,.pptx,.zip,.msg,.eml,.xml,.json"></label>',
-  validate: () => { const f = document.getElementById('alVaultFile'); return !f || !f.files || !f.files[0] ? 'Choose a file.' : f.files[0].size > 50 * 1024 * 1024 ? 'The file is over 50 MB.' : ''; },
-  onSubmit: async (v) => { const f = document.getElementById('alVaultFile').files[0]; const fd = new FormData(); fd.append('file', f); fd.append('category', v.category); AL.unwrap(await AL.http().form('/accounting/documents', fd)); return `${f.name} is in ${v.category}.`; },
-  after: () => { delete AL.cache.vault; AL.redraw(); } });
+AL.wire.vault = () => { document.querySelectorAll('[data-vault-f="q"]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('input', () => { const start = el.selectionStart; AL.ui.vault.q = el.value; AL.ui.vault.page = 1; AL.redraw(); const next = document.querySelector('[data-vault-f="q"]'); if (next) { next.focus(); next.setSelectionRange(start, start); } }); }); };
+AL.actions['vault-cat'] = (el) => { AL.ui.vault.cat = el.dataset.c; AL.ui.vault.page = 1; AL.redraw(); };
+AL.actions['vault-page'] = (el) => { AL.ui.vault.page = Number(el.dataset.page) || 1; AL.redraw(); };
+AL.actions['vault-export'] = (el) => { const spec = AL.vaultExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no documents in this view.', 'bad'); return AL.exportRun(el, spec, 'documents'); };
+AL.actions['vault-detail'] = (el) => {
+  const docs = (AL.cache.vault && AL.cache.vault.data) || [], d = docs.find((x) => x.id === el.dataset.id); if (!d) return;
+  const uploader = d.uploadedBy ? [d.uploadedBy.firstName, d.uploadedBy.lastName].filter(Boolean).join(' ') : 'Not available';
+  const size = d.fileSizeBytes == null ? 'Not available' : d.fileSizeBytes < 1024 ? `${d.fileSizeBytes} B` : d.fileSizeBytes < 1048576 ? `${(d.fileSizeBytes / 1024).toFixed(1)} KB` : `${(d.fileSizeBytes / 1048576).toFixed(1)} MB`;
+  const detail = [['Category', d.category || 'Uncategorised'], ['File type', d.mimeType || 'Not available'], ['File size', size], ['Uploaded by', uploader], ['Uploaded', AL.dateTime(d.createdAt)], ['Availability', d.fileUrl ? 'File available' : 'File unavailable']].map(([k, v]) => `<div class="al-vault-detail-row"><span>${ae(k)}</span><strong>${ae(String(v == null ? 'Not available' : v))}</strong></div>`).join('');
+  AL.form({ title: d.name || 'Document detail', sub: 'Accounting evidence details', wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-vault-detail">${detail}${d.fileUrl ? `<div class="al-vault-detail-actions"><a class="v28-btn primary" href="${ae(AL.vaultFileHref(d.fileUrl))}" target="_blank" rel="noopener noreferrer">Open file</a></div>` : ''}</div>`, onSubmit: async () => false });
+};
+const vaultUpload = (bulk) => {
+  const inputId = 'alVaultFiles', maxBytes = 50 * 1024 * 1024;
+  const accept = '.pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.png,.jpg,.jpeg,.gif,.webp,.ppt,.pptx,.zip,.msg,.eml,.xml,.json';
+  const allowed = new Set(accept.split(',').map((x) => x.slice(1)));
+  AL.form({ title: bulk ? 'Bulk upload documents' : 'Upload a document', sub: 'Files are validated before upload and each successful upload is recorded in the accounting audit trail.', submitLabel: bulk ? 'Upload files' : 'Upload document', doneTitle: 'Upload complete', wide: true,
+    fields: [{ k: 'category', label: 'Category', type: 'select', required: true, blank: false, options: AL.VAULT_CATS }], initial: { category: AL.ui.vault.cat || 'Close evidence' },
+    extra: `<label class="v28-field al-wide"><span>${bulk ? 'Files' : 'File'} *</span><input class="v28-input" type="file" id="${inputId}" accept="${accept}" ${bulk ? 'multiple' : ''} aria-describedby="alVaultFileHelp"></label><small id="alVaultFileHelp" class="v28-sub al-wide">${bulk ? 'Select multiple files.' : 'Choose one file.'} Accepted: PDF, Office, spreadsheet, CSV, text, image, archive, email, XML and JSON. Maximum 50 MB per file.</small><div id="alVaultSelection" class="al-vault-selection al-wide" aria-live="polite">Choose a file to validate it.</div><div id="alVaultProgressWrap" class="al-vault-progress al-wide" hidden><progress id="alVaultProgress" max="100" value="0"></progress><span id="alVaultProgressText" aria-live="polite"></span></div>`,
+    validate: () => { const files = Array.from(document.getElementById(inputId).files || []); if (!files.length) return bulk ? 'Choose at least one file.' : 'Choose a file.'; if (!bulk && files.length !== 1) return 'Choose one file.'; if (files.length > 100) return 'Select no more than 100 files at a time.'; const bad = files.find((f) => !allowed.has((f.name.split('.').pop() || '').toLowerCase()) || !f.name.includes('.')); if (bad) return `${bad.name} is not a supported file type.`; const large = files.find((f) => f.size > maxBytes); if (large) return `${large.name} is over 50 MB.`; return ''; },
+    onSubmit: async (v) => { const files = Array.from(document.getElementById(inputId).files || []), wrap = document.getElementById('alVaultProgressWrap'), progress = document.getElementById('alVaultProgress'), text = document.getElementById('alVaultProgressText'); wrap.hidden = false; let success = 0; const failed = []; for (let i = 0; i < files.length; i++) { text.textContent = `Uploading ${i + 1} of ${files.length}: ${files[i].name}`; progress.value = Math.round(i / files.length * 100); const fd = new FormData(); fd.append('file', files[i]); fd.append('category', v.category); try { AL.unwrap(await AL.http().form('/accounting/documents', fd)); success++; } catch (err) { failed.push(files[i].name); } progress.value = Math.round((i + 1) / files.length * 100); } if (success) delete AL.cache.vault; if (failed.length) throw new Error(`${success} uploaded; ${failed.length} failed: ${failed.join(', ')}`); return `${success} ${success === 1 ? 'document was' : 'documents were'} uploaded to ${v.category}.`; },
+    after: async () => { delete AL.cache.vault; await AL.get('/accounting/documents'); AL.ui.vault.page = 1; AL.redraw(); }
+  });
+  const file = document.getElementById(inputId), summary = document.getElementById('alVaultSelection');
+  file.addEventListener('change', () => { const fs = Array.from(file.files || []); const invalid = fs.filter((f) => !allowed.has((f.name.split('.').pop() || '').toLowerCase()) || f.size > maxBytes); summary.classList.toggle('is-invalid', !!invalid.length); summary.textContent = fs.length ? `${fs.length} file${fs.length === 1 ? '' : 's'} selected | ${fs.map((f) => f.name).join(', ')}${invalid.length ? ` | ${invalid.map((f) => `${f.name}: unsupported or over 50 MB`).join('; ')}` : ' | File checks passed.'}` : 'Choose a file to validate it.'; });
+};
+AL.actions['vault-up'] = () => vaultUpload(false);
+AL.actions['vault-bulk'] = () => vaultUpload(true);
 
 } catch (e) { if (window.console) console.error("[acc-live] 94-vault.js failed to load", e); }
 /* ---- accounting-live/95-integrations.js ---- */
@@ -8672,54 +10616,9 @@ AL.actions['int-go'] = (el) => AL.go(el.dataset.page);
 } catch (e) { if (window.console) console.error("[acc-live] 95-integrations.js failed to load", e); }
 /* ---- accounting-live/96-consolidation.js ---- */
 try {
-/* Group Consolidation: /accounting/consolidation — each active entity's balance sheet and year-to-date results from its
- * own posted journals, the journals flagged as eliminations netted at group level, and the consolidated position in the
- * chosen currency (other currencies translated at the rate stored for the as-of date, shown per account). Data:
- * /accounting/consolidation/summary, /accounting/balance-sheet/consolidated. */
-AL.ui.cons = AL.ui.cons || { asOf: '', cur: '' };
-AL.page('consolidation', () => {
-  AL.meLoad();
-  const u = AL.ui.cons;
-  const cur = AL.res('cons-cur', () => AL.get('/accounting/currencies'));
-  const head = AL.head('Reporting and compliance', 'Group Consolidation', '');
-  const g0 = AL.gate(cur, { key: 'cons-cur' });
-  if (g0) return `<div class="v28-page">${head}${g0}</div>`;
-  const currencies = (cur.data || []).filter((c) => c.isActive !== false);
-  const base = currencies.find((c) => c.isDefault) || currencies[0] || {};
-  const curId = u.cur || base.id, code = (currencies.find((c) => c.id === curId) || {}).code || '';
-  const asOf = u.asOf || AL.stiToday(), from = `${asOf.slice(0, 4)}-01-01`;
-  const sKey = `cons:${asOf}:${curId}`, bKey = `cons-bs:${asOf}:${curId}`;
-  const s = AL.res(sKey, () => AL.get(`/accounting/consolidation/summary?asOfDate=${asOf}&periodStart=${from}&periodEnd=${asOf}&consolidationCurrencyId=${encodeURIComponent(curId)}`));
-  const b = AL.res(bKey, () => AL.post('/accounting/balance-sheet/consolidated', { asOfDate: asOf, consolidationCurrencyId: curId }));
-  const filters = `<div class="al-filters"><label class="v28-field"><span>As of</span><input class="v28-input" type="date" data-cons-f="asOf" value="${ae(asOf)}"></label><label class="v28-field"><span>Currency</span><select class="v28-select" data-cons-f="cur">${currencies.map((c) => `<option value="${ae(c.id)}"${c.id === curId ? ' selected' : ''}>${ae(c.code)}</option>`).join('')}</select></label></div>`;
-  const g = AL.gate(s, { key: sKey, errorTitle: 'The consolidation could not be produced' });
-  if (g) return `<div class="v28-page">${head}${filters}${g}</div>`;
-  const d = s.data || {}, ents = d.entities || [], el = d.eliminations || {}, c = d.consolidated || {};
-  const bal = Math.round(((c.totalAssets || 0) - (c.totalLiabilities || 0) - (c.totalEquity || 0)) * 100) / 100;
-  const kpis = AL.kpis([
-    ['Entities', String(ents.length), ents.length === 1 ? 'One entity: the group is that entity' : 'Active entities'],
-    ['Consolidated assets', AL.money(c.totalAssets, code), `After ${AL.money(el.totalAssets || 0, code)} eliminated`],
-    ['Net income, year to date', AL.money(c.netIncome, code), `${AL.date(from)} – ${AL.date(asOf)}`, (c.netIncome || 0) < 0 ? '#d92d20' : '#12b76a'],
-    ['Balance check', Math.abs(bal) < 0.01 ? 'Balances' : AL.money(bal, code), 'Assets = liabilities + equity', Math.abs(bal) < 0.01 ? '#12b76a' : '#d92d20'],
-  ]);
-  const row = (name, x, cls = '') => `<tr class="${cls}"><td>${name}</td><td class="num">${ae(AL.money(x.totalAssets, code))}</td><td class="num">${ae(AL.money(x.totalLiabilities, code))}</td><td class="num">${ae(AL.money(x.totalEquity, code))}</td><td class="num">${ae(AL.money(x.revenue, code))}</td><td class="num">${ae(AL.money(x.expenses, code))}</td><td class="num">${ae(AL.money(x.netIncome, code))}</td></tr>`;
-  const rows = ents.map((e) => row(`<strong>${ae(e.entityName)}</strong>${e.balanceSheet && e.balanceSheet.isBalanced === false ? '<span class="v28-sub al-bad">Does not balance</span>' : ''}`, { ...e.balanceSheet, ...e.incomeStatement })).join('')
-    + row('Eliminations', el, 'al-muted') + row('<strong>Consolidated</strong>', c, 'al-total');
-  let detail = '';
-  if (b.state === 'ok' && b.data) {
-    const bs = b.data;
-    const lines = [];
-    const acc = (list) => (list || []).filter((a) => Math.abs(a.balance) >= 0.005).forEach((a) => lines.push(`<tr><td>${ae(`${a.accountNo} ${a.accountName}`.trim())}</td><td class="num">${ae(AL.money(a.balance, code))}</td><td class="al-wrap v28-sub">${ae((a.currencyBreakdown || []).filter((x) => x.sourceCurrency !== code).map((x) => `${x.sourceCurrency} ${Number(x.sourceAmount).toLocaleString('en-US', { minimumFractionDigits: 2 })} at ${x.conversionRate}`).join(' · '))}</td></tr>`));
-    const sec = (label, total) => lines.push(`<tr class="al-total"><td><strong>${ae(label)}</strong></td><td class="num"><strong>${ae(AL.money(total, code))}</strong></td><td></td></tr>`);
-    acc(bs.assets.cashAndCashEquivalents && bs.assets.cashAndCashEquivalents.breakdown); acc(bs.assets.currentAssets.accounts); acc(bs.assets.fixedAssets.accounts); acc(bs.assets.otherAssets.accounts); sec('Total assets', bs.assets.totalAssets);
-    acc(bs.liabilities.currentLiabilities.accounts); acc(bs.liabilities.longTermLiabilities.accounts); sec('Total liabilities', bs.liabilities.totalLiabilities);
-    acc(bs.equity.accounts); sec('Total equity', bs.equity.total);
-    const rates = (bs.exchangeRates || []).filter((r) => r.currencyCode !== code).map((r) => `${r.currencyCode} at ${r.rate}`).join(' · ');
-    detail = AL.panel('Consolidated balance sheet', rates ? `Translated to ${code}: ${rates}` : `In ${code}`, AL.table(['Account', 'Balance', 'From'], lines.join(''), '860px'));
-  } else detail = AL.gate(b, { key: bKey, errorTitle: 'The consolidated balance sheet could not be produced' }) || '';
-  return `<div class="v28-page">${head}${filters}${kpis}${AL.panel('Entities', `Balance sheet at ${AL.date(asOf)}; results ${AL.date(from)} – ${AL.date(asOf)}`, AL.table(['Entity', 'Assets', 'Liabilities', 'Equity', 'Revenue', 'Expenses', 'Net income'], rows, '1080px'))}${detail}</div>`;
-});
-AL.wire.consolidation = () => { document.querySelectorAll('[data-cons-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.cons[el.dataset.consF] = el.value; AL.redraw(); }); }); };
+// Keep saved CEO/dashboard links working while Group Consolidation is hosted
+// as a report tab. accounting-v52-mock/nav.ts maps this page id to that tab.
+AL.page('consolidation', () => '<div class="v28-page"><p>Opening Group Consolidation under Financial Reports…</p></div>');
 
 } catch (e) { if (window.console) console.error("[acc-live] 96-consolidation.js failed to load", e); }
 /* ---- accounting-live/97-timesheets.js ---- */
@@ -8729,7 +10628,7 @@ try {
  * everyone with access: projects with the hours approved (billable among them) and still waiting; those who manage
  * projects add and change them. Employees enter their own time in Employee Hub. Data: /accounting/timesheets/*,
  * /accounting/projects. */
-AL.ui.ts = AL.ui.ts || { tab: '', status: '' };
+AL.ui.ts = AL.ui.ts || { tab: '', status: '', page: 1 };
 AL.tsLoad = (canApprove) => ({
   pending: canApprove ? AL.res('ts-pending', () => AL.get('/accounting/timesheets/pending-approval')) : null,
   team: canApprove ? AL.res('ts-team', () => AL.get('/accounting/timesheets/team')) : null,
@@ -8738,15 +10637,15 @@ AL.tsLoad = (canApprove) => ({
 AL.tsReload = () => { ['ts-pending', 'ts-team', 'ts-projects'].forEach((k) => delete AL.cache[k]); AL.redraw(); };
 AL.tsHours = (t) => (t.entries || []).reduce((s, e) => s + Number(e.hours || 0), 0);
 AL.tsName = (u) => (u ? [u.firstName, u.lastName].filter(Boolean).join(' ') || u.email : '—');
-AL.TS_STATUS = { DRAFT: ['Draft', 'info'], SUBMITTED: ['Waiting for approval', 'warn'], APPROVED: ['Approved', 'ok'], RETURNED: ['Returned', 'bad'] };
+AL.TS_STATUS = { DRAFT: ['Draft', 'info'], SUBMITTED: ['Waiting for approval', 'warn'], APPROVED: ['Approved', 'ok'], RETURNED: ['Returned', 'bad'], CLARIFICATION: ['Needs clarification', 'warn'] };
 
 AL.page('timesheets', () => {
   AL.meLoad();
   const canApprove = AL.can('accounting.timesheets.manage');
-  const L = AL.tsLoad(canApprove), u = { ...AL.ui.ts };
+  const L = AL.tsLoad(canApprove), u = AL.ui.ts;
   // the default tab follows the permissions, which may arrive after the first draw
   if (!u.tab || (!canApprove && u.tab !== 'projects')) u.tab = canApprove ? 'waiting' : 'projects';
-  const head = AL.head('Daily accounting', 'Timesheets & Projects', '', canApprove ? AL.btn('Add project', 'ts-proj-new', 'primary') : '');
+  const head = AL.head('Daily accounting', 'Timesheets & Projects', 'Employee time entries flow from Performance into this approval and project workspace.', [AL.exportBtns('ts-export'), canApprove ? AL.btn('Add project', 'ts-proj-new', 'primary') : ''].join(''));
   const g = AL.gate(L.projects, { key: 'ts-projects', errorTitle: 'Projects could not be loaded' }) || (canApprove && (AL.gate(L.pending, { key: 'ts-pending' }) || AL.gate(L.team, { key: 'ts-team' })));
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const projects = L.projects.data || [], pending = canApprove ? L.pending.data || [] : [], team = canApprove ? L.team.data || [] : [];
@@ -8771,16 +10670,23 @@ AL.page('timesheets', () => {
     </tr>`;
   };
   let body = '';
+  let exportRows = [], exportTitle = 'Timesheets';
+  const paginate = (items) => { const size = 10, pages = Math.max(1, Math.ceil(items.length / size)); u.page = Math.min(Math.max(1, Number(u.page) || 1), pages); const offset = (u.page - 1) * size; return { pageItems: items.slice(offset, offset + size), pages, offset, size }; };
+  const pager = (items, p, label) => p.pages > 1 ? `<div class="apq-pagination"><span>Showing ${p.offset + 1}–${Math.min(p.offset + p.size, items.length)} of ${items.length} ${label}</span><div>${AL.btn('Previous', 'ts-page', 'small', `data-dir="-1"${u.page <= 1 ? ' disabled' : ''}`)}<span>Page ${u.page} of ${p.pages}</span>${AL.btn('Next', 'ts-page', 'small', `data-dir="1"${u.page >= p.pages ? ' disabled' : ''}`)}</div></div>` : '';
   if (u.tab === 'waiting') {
     const me = AL.me().id;
-    const rows = pending.map((t) => weekRow(t, [AL.btn('Lines', 'ts-lines', 'small', `data-id="${ae(t.id)}" data-src="ts-pending"`), ...(t.userId !== me ? [AL.btn('Approve', 'ts-approve', 'small primary', `data-id="${ae(t.id)}"`), AL.btn('Return', 'ts-return', 'small danger', `data-id="${ae(t.id)}"`)] : [])].join(''))).join('');
-    body = rows ? AL.table(['Person', 'Week', 'Hours', 'Projects', 'Status', ''], rows, '1040px') : AL.empty('No timesheets are waiting for you.');
+    const list = pending.slice().sort((a, b) => String(a.submittedAt || '').localeCompare(String(b.submittedAt || ''))), p = paginate(list);
+    const rows = p.pageItems.map((t) => weekRow(t, [AL.btn('Lines', 'ts-lines', 'small', `data-id="${ae(t.id)}" data-src="ts-pending"`), ...(t.userId !== me ? [AL.btn('Approve', 'ts-approve', 'small primary', `data-id="${ae(t.id)}"`), AL.btn('Return', 'ts-return', 'small danger', `data-id="${ae(t.id)}"`)] : [])].join(''))).join('');
+    exportTitle = 'Timesheets waiting for approval'; exportRows = list;
+    body = rows ? `${AL.table(['Person', 'Week', 'Hours', 'Projects', 'Status', ''], rows, '1040px')}${pager(list, p, 'timesheets')}` : AL.empty('No timesheets are waiting for you.');
   } else if (u.tab === 'team') {
     const list = team.filter((t) => !u.status || t.status === u.status).sort((a, b) => String(b.weekEnding).localeCompare(String(a.weekEnding)));
-    const rows = list.map((t) => weekRow(t, AL.btn('Lines', 'ts-lines', 'small', `data-id="${ae(t.id)}" data-src="ts-team"`))).join('');
-    body = `<div class="al-filters"><label class="v28-field"><span>Status</span><select class="v28-select" data-ts-f="status"><option value="">All</option>${Object.entries(AL.TS_STATUS).map(([k, v]) => `<option value="${k}"${u.status === k ? ' selected' : ''}>${ae(v[0])}</option>`).join('')}</select></label></div>${rows ? AL.table(['Person', 'Week', 'Hours', 'Projects', 'Status', ''], rows, '1040px') : AL.empty('No timesheets.')}`;
+    const p = paginate(list), rows = p.pageItems.map((t) => weekRow(t, AL.btn('Lines', 'ts-lines', 'small', `data-id="${ae(t.id)}" data-src="ts-team"`))).join('');
+    exportTitle = 'Team timesheets'; exportRows = list;
+    body = `<div class="al-filters"><label class="v28-field"><span>Status</span><select class="v28-select" data-ts-f="status"><option value="">All</option>${Object.entries(AL.TS_STATUS).map(([k, v]) => `<option value="${k}"${u.status === k ? ' selected' : ''}>${ae(v[0])}</option>`).join('')}</select></label></div>${rows ? `${AL.table(['Person', 'Week', 'Hours', 'Projects', 'Status', ''], rows, '1040px')}${pager(list, p, 'timesheets')}` : AL.empty('No timesheets.')}`;
   } else {
-    const rows = projects.map((p) => `<tr class="${p.isActive === false ? 'al-muted' : ''}">
+    const p = paginate(projects); exportTitle = 'Projects'; exportRows = projects;
+    const rows = p.pageItems.map((p) => `<tr class="${p.isActive === false ? 'al-muted' : ''}">
       <td><strong>${ae(p.name)}</strong><span class="v28-sub">${ae([p.clientName, p.projectType].filter(Boolean).join(' · '))}</span></td>
       <td class="num">${p.budget != null ? ae(AL.money(p.budget)) : '—'}</td>
       <td class="num">${ae(((p.hours && p.hours.approved) || 0).toLocaleString('en-US'))} h<span class="v28-sub">${ae(((p.hours && p.hours.billable) || 0).toLocaleString('en-US'))} h billable</span></td>
@@ -8788,12 +10694,18 @@ AL.page('timesheets', () => {
       <td>${p.isActive === false || p.status === 'CLOSED' ? AL.status('Closed', 'info') : AL.status('Active', 'ok')}</td>
       <td class="al-actions">${canApprove ? AL.btn('Change', 'ts-proj-edit', 'small', `data-id="${ae(p.id)}"`) : ''}</td>
     </tr>`).join('');
-    body = rows ? AL.table(['Project', 'Budget', 'Approved', 'Waiting', 'Status', ''], rows, '900px') : AL.empty('No projects yet.');
+    body = rows ? `${AL.table(['Project', 'Budget', 'Approved', 'Waiting', 'Status', ''], rows, '900px')}${pager(projects, p, 'projects')}` : AL.empty('No projects yet.');
   }
+  AL.tsExportRows = exportRows; AL.tsExportTitle = exportTitle;
   return `<div class="v28-page">${head}${kpis}${AL.panel('Time', '', `${tabs}${body}`)}</div>`;
 });
-AL.wire.timesheets = () => { document.querySelectorAll('[data-ts-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.ts[el.dataset.tsF] = el.value; AL.redraw(); }); }); };
-AL.actions['ts-tab'] = (el) => { AL.ui.ts.tab = el.dataset.t; AL.redraw(); };
+AL.wire.timesheets = () => { document.querySelectorAll('[data-ts-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.ts[el.dataset.tsF] = el.value; AL.ui.ts.page = 1; AL.redraw(); }); }); };
+AL.actions['ts-tab'] = (el) => { AL.ui.ts.tab = el.dataset.t; AL.ui.ts.page = 1; AL.redraw(); };
+AL.actions['ts-page'] = (el) => { AL.ui.ts.page = Math.max(1, (Number(AL.ui.ts.page) || 1) + Number(el.dataset.dir || 0)); AL.redraw(); };
+AL.tsExportSpec = () => AL.ui.ts.tab === 'projects'
+  ? ({ title: 'Projects', subtitle: 'Active and closed project register with approved and waiting time', columns: ['Project', 'Client', 'Type', 'Budget', 'Approved hours', 'Billable hours', 'Waiting hours', 'Status'], rows: (AL.tsExportRows || []).map((p) => [p.name || '', p.clientName || '', p.projectType || '', p.budget == null ? '' : Number(p.budget), Number(p.hours?.approved || 0), Number(p.hours?.billable || 0), Number(p.hours?.waiting || 0), p.isActive === false || p.status === 'CLOSED' ? 'Closed' : 'Active']), filename: 'accounting-projects' })
+  : ({ title: AL.tsExportTitle || 'Timesheets', subtitle: 'Persisted employee time register', columns: ['Employee', 'Department', 'Week ending', 'Hours', 'Billable hours', 'Projects', 'Status', 'Return reason'], rows: (AL.tsExportRows || []).map((t) => [AL.tsName(t.user), (t.user && (t.user.userDepartment?.name || t.user.userDepartment)) || '', AL.date(t.weekEnding), AL.tsHours(t), (t.entries || []).filter((e) => e.billable).reduce((s, e) => s + Number(e.hours || 0), 0), [...new Set((t.entries || []).map((e) => e.project?.name).filter(Boolean))].join(', '), AL.TS_STATUS[t.status]?.[0] || t.status, t.returnReason || '']), filename: 'timesheets' });
+AL.actions['ts-export'] = (el) => { const spec = AL.tsExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no records in this view.', 'bad'); return AL.exportRun(el, spec, 'timesheets'); };
 AL.tsFind = (src, id) => ((AL.cache[src] && AL.cache[src].data) || []).find((t) => t.id === id);
 AL.actions['ts-lines'] = (el) => {
   const t = AL.tsFind(el.dataset.src, el.dataset.id); if (!t) return;
@@ -8818,21 +10730,23 @@ try {
  * approver books the difference to a variance account). Each movement posts its journal with it, so the ledger and the
  * stock agree; the ledger check shows it, and the roll-forward gives opening + receipts − issues ± adjustments = closing
  * for a month. Data: /accounting/inventory/*. */
-AL.ui.inv = AL.ui.inv || { tab: 'items', q: '', month: '' };
+AL.ui.inv = AL.ui.inv || { tab: 'items', q: '', month: '', pages: {} };
 AL.invLoad = () => ({
-  items: AL.res('inv-items', () => AL.get('/accounting/inventory/items?limit=500')),
+  items: AL.res('inv-items', async () => { const all = []; let page = 1; let totalPages = 1; do { const d = await AL.get(`/accounting/inventory/items?page=${page}&limit=100`); all.push(...(d.items || d)); totalPages = Number(d.totalPages) || 1; page++; } while (page <= totalPages); return all; }),
   tie: AL.res('inv-tie', () => AL.get('/accounting/inventory/tie-out')),
-  moves: AL.res('inv-moves', () => AL.get('/accounting/inventory/movements?limit=200')),
+  moves: AL.res('inv-moves', async () => { const all = []; let page = 1; let totalPages = 1; do { const d = await AL.get(`/accounting/inventory/movements?page=${page}&limit=100`); all.push(...(d.items || d)); totalPages = Number(d.totalPages) || 1; page++; } while (page <= totalPages); return all; }),
 });
 AL.invReload = () => { Object.keys(AL.cache).filter((k) => k.startsWith('inv-')).forEach((k) => delete AL.cache[k]); AL.redraw(); };
 AL.invItems = () => { const d = AL.cache['inv-items'] && AL.cache['inv-items'].data; return (d && (d.items || d)) || []; };
 AL.invMonth = () => AL.ui.inv.month || AL.stiToday().slice(0, 7);
 
+AL.onEnter = AL.onEnter || {};
+AL.onEnter.inventory = () => { Object.keys(AL.cache).filter((k) => k.startsWith('inv-')).forEach((k) => delete AL.cache[k]); };
 AL.page('inventory', () => {
   AL.meLoad();
   const L = AL.invLoad(), u = AL.ui.inv;
   const canPrep = AL.can('manage_accounting'), canCount = AL.can('manage_ledger');
-  const head = AL.head('Daily accounting', 'Inventory', '', canPrep ? AL.btn('Add item', 'inv-new', 'primary') : '');
+  const head = AL.head('Daily accounting', 'Inventory', '', `${AL.exportBtns('inv-export')} ${canPrep ? `${AL.btn('Import items', 'inv-import', 'small')}${AL.btn('Add item', 'inv-new', 'primary')}` : ''}`);
   const g = AL.gate(L.items, { key: 'inv-items', errorTitle: 'Inventory could not be loaded' });
   if (g) return `<div class="v28-page">${head}${g}</div>`;
   const items = AL.invItems();
@@ -8846,11 +10760,13 @@ AL.page('inventory', () => {
     ['At or below reorder level', String(low.length), low.length ? low.slice(0, 2).map((i) => i.skuNumber).join(', ') : 'None', low.length ? '#f79009' : '#12b76a'],
     ['Ledger against stock', L.tie.state === 'ok' ? (diff < 0.005 ? 'Agrees' : AL.money(diff)) : '—', L.tie.state === 'ok' ? (diff < 0.005 ? 'Inventory accounts = stock value' : 'Difference') : 'Checking', L.tie.state === 'ok' ? (diff < 0.005 ? '#12b76a' : '#d92d20') : undefined],
   ]);
-  const tabs = `<div class="v28-tabbar">${[['items', 'Items'], ['moves', 'Movements'], ['roll', 'Month roll-forward'], ['tie', 'Ledger check']].map(([id, l]) => `<button class="v28-tab ${u.tab === id ? 'active' : ''}" data-al="inv-tab" data-t="${id}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="v28-tabbar">${[['items', 'Stock items'], ['moves', 'Stock movements'], ['roll', 'Monthly summary'], ['tie', 'Ledger comparison']].map(([id, l]) => `<button class="v28-tab ${u.tab === id ? 'active' : ''}" data-al="inv-tab" data-t="${id}">${l}</button>`).join('')}</div>`;
+  const tabHelp = { items: 'Products, quantities on hand, average cost, stock value and reorder levels.', moves: 'A history of stock received, issued or adjusted. Each movement records who did it and its accounting journal.', roll: 'For the selected month: opening stock plus receipts, minus issues, adjusted for counts, equals closing stock.', tie: 'Compares the value of stock with its Inventory asset account in the general ledger. A zero difference means they agree.' }[u.tab];
   let body = '';
   if (u.tab === 'items') {
     const q = u.q.trim().toLowerCase();
-    const rows = items.filter((i) => !q || `${i.skuNumber} ${i.itemName}`.toLowerCase().includes(q)).map((i) => {
+    const filtered = items.filter((i) => !q || `${i.skuNumber} ${i.itemName}`.toLowerCase().includes(q));
+    const page = AL.invPage('items', filtered); const rows = page.rows.map((i) => {
       const acts = [AL.btn('Movements', 'inv-item-moves', 'small', `data-id="${ae(i.id)}"`)];
       if (canPrep && i.isActive !== false) acts.push(AL.btn('Receive', 'inv-in', 'small', `data-id="${ae(i.id)}"`), AL.btn('Issue', 'inv-out', 'small', `data-id="${ae(i.id)}"`), AL.btn('Change', 'inv-edit', 'small', `data-id="${ae(i.id)}"`));
       if (canCount && i.isActive !== false) acts.push(AL.btn('Count', 'inv-count', 'small', `data-id="${ae(i.id)}"`));
@@ -8865,24 +10781,28 @@ AL.page('inventory', () => {
         <td class="al-actions">${acts.join('')}</td>
       </tr>`;
     }).join('');
-    body = `<div class="al-filters"><label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-inv-f="q" value="${ae(u.q)}" placeholder="SKU or name"></label></div>${rows ? AL.table(['Item', 'On hand', 'Average cost', 'Value', 'Inventory account', 'Status', ''], rows, '1100px') : AL.empty('No inventory items yet.')}`;
+    body = `<div class="al-filters"><label class="v28-field al-grow"><span>Search</span><input class="v28-input" type="search" data-inv-f="q" value="${ae(u.q)}" placeholder="SKU or name"></label></div>${rows ? `${AL.table(['Item', 'On hand', 'Average cost', 'Value', 'Inventory account', 'Status', ''], rows, '1100px')}${AL.invPager('items', page)}` : AL.empty(String(u.q || '').trim() ? 'No items match that SKU or name.' : 'No inventory items yet.')}`;
   } else if (u.tab === 'moves') {
-    body = AL.gate(L.moves, { key: 'inv-moves' }) || AL.invMovesTable(L.moves.data || []);
+    if (L.moves.state === 'ok') { const page = AL.invPage('moves', L.moves.data); body = `${AL.invMovesTable(page.rows)}${AL.invPager('moves', page)}`; }
+    else body = AL.gate(L.moves, { key: 'inv-moves' }) || '';
   } else if (u.tab === 'roll') {
     const m = AL.invMonth();
     const [y, mo] = m.split('-').map(Number);
     const to = `${m}-${String(new Date(Date.UTC(y, mo, 0)).getUTCDate()).padStart(2, '0')}`;
     const e = AL.res(`inv-roll-${m}`, () => AL.get(`/accounting/inventory/roll-forward?from=${m}-01&to=${to}`));
     const cell = (x) => `${ae(x.qty.toLocaleString('en-US'))}<span class="v28-sub">${ae(AL.money(x.value))}</span>`;
-    const rows = e.state === 'ok' ? (e.data.rows || []).map((r) => `<tr><td><strong>${ae(r.sku)}</strong><span class="v28-sub">${ae(r.name)}</span></td><td class="num">${cell(r.opening)}</td><td class="num">${cell(r.receipts)}</td><td class="num">${cell(r.issues)}</td><td class="num">${cell(r.adjustments)}</td><td class="num"><strong>${cell(r.closing)}</strong></td></tr>`).join('') : '';
+    const rollRows = e.state === 'ok' ? (e.data.rows || []) : []; const page = AL.invPage('roll', rollRows);
+    const rows = page.rows.map((r) => `<tr><td><strong>${ae(r.sku)}</strong><span class="v28-sub">${ae(r.name)}</span></td><td class="num">${cell(r.opening)}</td><td class="num">${cell(r.receipts)}</td><td class="num">${cell(r.issues)}</td><td class="num">${cell(r.adjustments)}</td><td class="num"><strong>${cell(r.closing)}</strong></td></tr>`).join('');
     const tot = (k) => (e.state === 'ok' ? e.data.rows.reduce((s, r) => s + r[k].value, 0) : 0);
-    body = `<div class="al-filters"><label class="v28-field"><span>Month</span><input class="v28-input" type="month" data-inv-f="month" value="${ae(m)}"></label></div>${AL.gate(e, { key: `inv-roll-${m}` }) || (rows ? AL.table(['Item', 'Opening', 'Received', 'Issued', 'Counted ±', 'Closing'], rows + `<tr class="al-total"><td><strong>Total</strong></td>${['opening', 'receipts', 'issues', 'adjustments', 'closing'].map((k) => `<td class="num"><strong>${ae(AL.money(tot(k)))}</strong></td>`).join('')}</tr>`, '960px') : AL.empty('No stock moved in this month.'))}`;
+    body = `<div class="al-filters"><label class="v28-field"><span>Month</span><input class="v28-input" type="month" data-inv-f="month" value="${ae(m)}"></label></div>${AL.gate(e, { key: `inv-roll-${m}` }) || (rows ? `${AL.table(['Item', 'Opening', 'Received', 'Issued', 'Counted ±', 'Closing'], rows, '960px')}${AL.invPager('roll', page)}` : AL.empty('No stock moved in this month.'))}`;
   } else {
-    const rows = tie.map((r) => `<tr><td>${ae(r.account)}<span class="v28-sub">${r.items} item${r.items === 1 ? '' : 's'}</span></td><td class="num">${ae(AL.money(r.stockValue))}</td><td class="num">${ae(AL.money(r.ledgerBalance))}</td><td class="num">${Math.abs(r.difference) < 0.005 ? '<span class="al-ok">None</span>' : `<span class="al-bad">${ae(AL.money(r.difference))}</span>`}</td></tr>`).join('');
-    body = AL.gate(L.tie, { key: 'inv-tie' }) || (rows ? AL.table(['Inventory account', 'Stock value', 'Ledger balance', 'Difference'], rows, '760px') : AL.empty('No inventory accounts in use.'));
+    const page = AL.invPage('tie', tie); const rows = page.rows.map((r) => `<tr><td>${ae(r.account)}<span class="v28-sub">${r.items} item${r.items === 1 ? '' : 's'}</span></td><td class="num">${ae(AL.money(r.stockValue))}</td><td class="num">${ae(AL.money(r.ledgerBalance))}</td><td class="num">${Math.abs(r.difference) < 0.005 ? '<span class="al-ok">None</span>' : `<span class="al-bad">${ae(AL.money(r.difference))}</span>`}</td></tr>`).join('');
+    body = AL.gate(L.tie, { key: 'inv-tie' }) || (rows ? `${AL.table(['Inventory account', 'Stock value', 'Ledger balance', 'Difference'], rows, '760px')}${AL.invPager('tie', page)}` : AL.empty('No inventory accounts in use.'));
   }
-  return `<div class="v28-page">${head}${kpis}${AL.panel('Stock', '', `${tabs}${body}`)}</div>`;
+  return `<div class="v28-page">${head}${kpis}${AL.panel('Inventory records', '', `${tabs}<p class="v28-sub al-inv-tab-help">${tabHelp}</p>${body}`)}</div>`;
 });
+AL.invPage = (key, data) => { const size = 10, count = data.length, totalPages = Math.max(1, Math.ceil(count / size)); const pages = AL.ui.inv.pages || (AL.ui.inv.pages = {}); pages[key] = Math.min(Math.max(1, pages[key] || 1), totalPages); const page = pages[key], start = (page - 1) * size; return { page, size, totalPages, start, count, rows: data.slice(start, start + size) }; };
+AL.invPager = (key, p) => `<div class="apq-pagination"><span>Showing ${p.count ? p.start + 1 : 0}–${Math.min(p.start + p.size, p.count)} of ${p.count}</span><div>${p.totalPages > 1 ? `${AL.btn('Previous', 'inv-page', 'small', `data-key="${key}" data-dir="-1"${p.page <= 1 ? ' disabled' : ''}`)}<span>Page ${p.page} of ${p.totalPages}</span>${AL.btn('Next', 'inv-page', 'small', `data-key="${key}" data-dir="1"${p.page >= p.totalPages ? ' disabled' : ''}`)}` : ''}</div></div>`;
 AL.invMovesTable = (list) => {
   const TYPE = { IN: 'Received', OUT: 'Issued', ADJUSTMENT: 'Count difference' };
   const rows = list.map((m) => {
@@ -8891,12 +10811,68 @@ AL.invMovesTable = (list) => {
   }).join('');
   return rows ? AL.table(['When', 'Item', 'Movement', 'Quantity', 'Unit cost', 'Value', 'Detail', 'Journal'], rows, '1180px') : AL.empty('No stock movements yet.');
 };
+AL.invExportSpec = () => {
+  const u = AL.ui.inv, items = AL.invItems(), moves = (AL.cache['inv-moves'] && AL.cache['inv-moves'].data) || [], tie = (AL.cache['inv-tie'] && AL.cache['inv-tie'].data) || [];
+  const m = AL.invMonth(), roll = (AL.cache[`inv-roll-${m}`] && AL.cache[`inv-roll-${m}`].data || {}).rows || [];
+  if (u.tab === 'moves') return { title: 'Inventory Movements', subtitle: 'Stock movement history', columns: ['Date', 'SKU', 'Item', 'Movement', 'Quantity', 'Unit cost', 'Value', 'Detail', 'Journal'], rows: moves.map((x) => [AL.dateTime(x.createdAt), x.item?.skuNumber || '', x.item?.itemName || '', x.movementType, Number(x.quantity), Number(x.unitCost), Number(x.totalCost), x.description || x.reference || '', x.journal?.referenceNumber || '']), filename: 'inventory-movements' };
+  if (u.tab === 'roll') return { title: 'Inventory Month Roll-forward', subtitle: m, columns: ['SKU', 'Item', 'Opening Qty', 'Opening Value', 'Receipts Qty', 'Receipts Value', 'Issues Qty', 'Issues Value', 'Adjustments Qty', 'Adjustments Value', 'Closing Qty', 'Closing Value'], rows: roll.map((x) => [x.sku, x.name, x.opening.qty, x.opening.value, x.receipts.qty, x.receipts.value, x.issues.qty, x.issues.value, x.adjustments.qty, x.adjustments.value, x.closing.qty, x.closing.value]), filename: `inventory-roll-forward-${m}` };
+  if (u.tab === 'tie') return { title: 'Inventory Ledger Check', subtitle: 'Inventory asset account balances compared with stock valuation', columns: ['Inventory Account', 'Items', 'Stock Value', 'Ledger Balance', 'Difference'], rows: tie.map((x) => [x.account, x.items, x.stockValue, x.ledgerBalance, x.difference]), filename: 'inventory-ledger-check' };
+  return { title: 'Inventory Items', subtitle: 'Perpetual stock register', columns: ['SKU', 'Item Name', 'Description', 'Unit', 'On Hand', 'Average Unit Cost', 'Stock Value', 'Reorder Level', 'Inventory Account', 'Status'], rows: items.map((x) => [x.skuNumber, x.itemName, x.description || '', x.unitOfMeasure || '', Number(x.quantityOnHand), Number(x.costOfPurchase), Number(x.quantityOnHand) * Number(x.costOfPurchase), Number(x.reorderLevel), x.inventoryAssetAccount ? `${x.inventoryAssetAccount.accountNo} ${x.inventoryAssetAccount.accountName}` : '', x.isActive === false ? 'Inactive' : 'Active']), filename: 'inventory-items' };
+};
+AL.actions['inv-export'] = (el) => { const spec = AL.invExportSpec(); if (!spec.rows.length) return AL.toast('Nothing to export', 'There are no Inventory rows to export.', 'bad'); return AL.exportRun(el, spec, 'inventory records'); };
+AL.actions['inv-page'] = (el) => { const pages = AL.ui.inv.pages || (AL.ui.inv.pages = {}); pages[el.dataset.key] = Math.max(1, (pages[el.dataset.key] || 1) + Number(el.dataset.dir || 0)); AL.redraw(); };
+AL.actions['inv-template-csv'] = () => AL.saveText('SKU,Item Name,Description,Unit,Opening Quantity,Unit Cost,Reorder Level,Inventory Account No,Opening Contra Account No\nEXAMPLE-001,Example item,Replace this sample row,pieces,0,12.50,5,,\n', 'inventory-import-template.csv');
+AL.actions['inv-template-excel'] = async () => { const spec = { title: 'Inventory Import Template', subtitle: 'Replace the example row. Use an active Inventory or Stock asset account number from your chart of accounts.', columns: ['SKU', 'Item Name', 'Description', 'Unit', 'Opening Quantity', 'Unit Cost', 'Reorder Level', 'Inventory Account No', 'Opening Contra Account No'], rows: [['EXAMPLE-001', 'Example item', 'Replace this sample row', 'pieces', 0, 12.5, 5, '', '']], filename: 'inventory-import-template' }; try { await AL.exportFile('excel', spec); } catch (e) { AL.toast('Template unavailable', AL.msg(e), 'bad'); } };
+AL.invImportProgressMarkup = () => `<div class="al-inv-import-progress" id="invImportProgress" role="status" aria-live="polite" hidden><span class="al-inv-import-spinner" aria-hidden="true"></span><div><strong id="invImportProgressText">Preparing import…</strong><small>Keep this window open until the server finishes.</small></div><span class="al-inv-progress-track" role="progressbar" aria-label="Inventory import in progress"><i></i></span></div>`;
+AL.invImportProgress = (message, tone = 'loading') => { const box = document.getElementById('invImportProgress'); if (!box) return; box.hidden = false; box.classList.toggle('is-error', tone === 'error'); box.classList.toggle('is-ready', tone === 'ready'); const text = document.getElementById('invImportProgressText'); if (text) text.textContent = message; const spinner = box.querySelector('.al-inv-import-spinner'), track = box.querySelector('.al-inv-progress-track'); if (spinner) spinner.hidden = tone !== 'loading'; if (track) track.hidden = tone !== 'loading'; };
+AL.actions['inv-import'] = () => {
+  const selected = { file: null, preview: null, request: 0 };
+  AL.form({ title: 'Import Inventory items', sub: 'Choose a CSV or Excel file. It will be checked automatically before import.', wide: true, submitLabel: 'Import', fields: [], extra: `<div class="al-wide"><p class="v28-sub">${AL.btn('Download CSV template', 'inv-template-csv', 'small')} ${AL.btn('Download Excel template', 'inv-template-excel', 'small')}</p><label class="v28-field"><span>Inventory file *</span><input class="v28-input" id="invImportFile" type="file" accept=".csv,.xls,.xlsx" required></label><p class="v28-sub">Up to 500 rows and 10 MB. Each item needs a unique SKU, name, positive unit cost and active inventory asset account. Opening quantity also needs an opening contra account.</p>${AL.invImportProgressMarkup()}<div class="al-inv-import-results" id="invImportResults" aria-live="polite"></div></div>`, onSubmit: async () => {
+    if (!selected.file) throw new Error('Choose an Inventory CSV or Excel file first.');
+    if (!selected.preview?.valid) throw new Error('Wait for the file check to finish and correct any validation issues.');
+    const file = selected.file;
+    AL.invImportProgress(`Importing ${selected.preview.totalRows} items into Inventory…`);
+    try { const fd = new FormData(); fd.append('file', file); const result = AL.unwrap(await AL.http().form('/accounting/inventory/items/bulk-import', fd)); AL.close(); AL.toast('Inventory import complete', `${result.imported} item(s) imported${result.failed ? `; ${result.failed} failed` : ''}.`, result.failed ? 'bad' : ''); AL.invReload(); return false; }
+    catch (error) { AL.invImportProgress(`Import failed: ${AL.msg(error)}`, 'error'); throw error; }
+  } });
+
+  const fileInput = document.getElementById('invImportFile');
+  const importButton = document.querySelector('#alOverlay [data-al="form-submit"]');
+  const results = document.getElementById('invImportResults');
+  if (!fileInput || !importButton || !results) return;
+  importButton.disabled = true;
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0] || null; const request = ++selected.request;
+    selected.file = file; selected.preview = null; importButton.disabled = true; results.innerHTML = '';
+    if (!file) { const box = document.getElementById('invImportProgress'); if (box) box.hidden = true; return; }
+    AL.invImportProgress(`Checking ${file.name}…`);
+    try {
+      const fd = new FormData(); fd.append('file', file);
+      const preview = AL.unwrap(await AL.http().form('/accounting/inventory/items/bulk-import/preview', fd));
+      if (request !== selected.request || file !== selected.file) return;
+      selected.preview = preview;
+      const errors = preview.errors || [];
+      if (preview.valid) {
+        importButton.disabled = false;
+        AL.invImportProgress(`${preview.totalRows} items checked. Ready to import.`, 'ready');
+        results.innerHTML = preview.rows?.length ? `${AL.table(['SKU', 'Item', 'Unit', 'Opening Qty', 'Unit Cost', 'Reorder', 'Inventory Account'], preview.rows.map((x) => `<tr><td>${ae(x.skuNumber)}</td><td>${ae(x.itemName)}</td><td>${ae(x.unitOfMeasure)}</td><td>${ae(String(x.quantityOnHand))}</td><td>${ae(AL.money(x.costOfPurchase))}</td><td>${ae(String(x.reorderLevel))}</td><td>${ae(x.inventoryAccountNo)}</td></tr>`).join(''), '900px')}${preview.totalRows > preview.rows.length ? `<p class="v28-sub">Showing ${preview.rows.length} of ${preview.totalRows} validated items.</p>` : ''}` : '';
+      } else {
+        AL.invImportProgress(`Validation found ${errors.length} issue(s). Correct the file before importing.`, 'error');
+        results.innerHTML = errors.length ? `<ul class="al-inv-import-errors">${errors.map((x) => `<li>Row ${x.row}: ${ae(x.message)}</li>`).join('')}</ul>` : '<p class="v28-sub">The file has no importable item rows.</p>';
+      }
+    } catch (error) {
+      if (request !== selected.request) return;
+      AL.invImportProgress(`File check failed: ${AL.msg(error)}`, 'error');
+      results.innerHTML = `<p class="al-inv-import-errors">${ae(AL.msg(error))}</p>`;
+    }
+  });
+};
 AL.wire.inventory = () => {
   document.querySelectorAll('[data-inv-f]').forEach((el) => {
     if (el.dataset.wired) return; el.dataset.wired = '1';
     const k = el.dataset.invF;
-    if (k === 'q') el.addEventListener('input', () => { AL.ui.inv.q = el.value; clearTimeout(AL.invT); AL.invT = setTimeout(() => { AL.redraw(); const n = document.querySelector('[data-inv-f="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
-    else el.addEventListener('change', () => { AL.ui.inv[k] = el.value; AL.redraw(); });
+    if (k === 'q') el.addEventListener('input', () => { AL.ui.inv.q = el.value; AL.ui.inv.pages.items = 1; clearTimeout(AL.invT); AL.invT = setTimeout(() => { AL.redraw(); const n = document.querySelector('[data-inv-f="q"]'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 250); });
+    else el.addEventListener('change', () => { AL.ui.inv[k] = el.value; AL.ui.inv.pages.roll = 1; AL.redraw(); });
   });
 };
 AL.actions['inv-tab'] = (el) => { AL.ui.inv.tab = el.dataset.t; AL.redraw(); };
@@ -8905,7 +10881,7 @@ AL.invFind = (id) => AL.invItems().find((i) => i.id === id);
 AL.invAccounts = async (kind) => {
   const lk = AL.jeLookups(); if (lk.pending) await lk.pending;
   const all = ((lk.data && lk.data.accounts) || []).filter((a) => a.isActive !== false && a.accountNo !== '1000');
-  const pick = { from: (a) => /^[23]/.test(a.accountNo) || /Current Asset/.test(a.accountType), to: (a) => /^5/.test(a.accountNo), variance: (a) => /^5/.test(a.accountNo), stock: (a) => /Current Asset/.test(a.accountType) }[kind];
+  const pick = { from: (a) => /^[23]/.test(a.accountNo) || /Current Asset/.test(a.accountType), to: (a) => /^5/.test(a.accountNo), variance: (a) => /^5/.test(a.accountNo), stock: (a) => /^(?:Asset|Current Asset)$/.test(String(a.accountType || '')) && /(?:inventory|stock)/i.test(String(a.accountName || '')) }[kind];
   return all.filter(pick).sort((a, b) => String(a.accountNo).localeCompare(String(b.accountNo))).map((a) => ({ value: a.id, label: `${a.accountNo} ${a.accountName}`, no: a.accountNo }));
 };
 AL.invDefault = (opts, no) => (opts.find((o) => o.no === no) || {}).value || '';
@@ -8921,7 +10897,7 @@ AL.actions['inv-new'] = (el) => AL.busy(el, async () => {
     { k: 'quantityOnHand', label: 'Opening quantity', type: 'number', min: 0, step: 'any' },
     { k: 'openingContraAccountId', label: 'Opening quantity came from', type: 'select', options: from },
     { k: 'description', label: 'Description', type: 'textarea', wide: true },
-  ], initial: { unitOfMeasure: 'pieces', reorderLevel: 0, quantityOnHand: 0, inventoryAssetAccountId: AL.invDefault(stock, '1400'), openingContraAccountId: AL.invDefault(from, '3900') },
+  ], initial: { unitOfMeasure: 'pieces', reorderLevel: 0, quantityOnHand: 0, inventoryAssetAccountId: AL.invDefault(stock, '1310') || (stock[0] && stock[0].value) || '', openingContraAccountId: AL.invDefault(from, '3900') },
   validate: (v) => (Number(v.quantityOnHand) > 0 && !v.openingContraAccountId ? 'Choose where the opening quantity came from.' : ''),
   onSubmit: async (v) => { await AL.post('/accounting/inventory/items', { ...v, openingContraAccountId: Number(v.quantityOnHand) > 0 ? v.openingContraAccountId : undefined }); return `${v.skuNumber} ${v.itemName}`; }, after: AL.invAfter });
 });
@@ -8955,7 +10931,8 @@ AL.actions['inv-count'] = (el) => AL.busy(el, async () => {
 });
 AL.actions['inv-item-moves'] = (el) => AL.busy(el, async () => {
   const i = AL.invFind(el.dataset.id); if (!i) return;
-  const list = await AL.get(`/accounting/inventory/movements?itemId=${encodeURIComponent(i.id)}&limit=200`);
+  const first = await AL.get(`/accounting/inventory/movements?itemId=${encodeURIComponent(i.id)}&page=1&limit=100`); const list = first.items || first;
+  for (let page = 2; page <= (first.totalPages || 1); page++) { const next = await AL.get(`/accounting/inventory/movements?itemId=${encodeURIComponent(i.id)}&page=${page}&limit=100`); list.push(...(next.items || next)); }
   AL.form({ title: `${i.skuNumber} · movements`, sub: i.itemName, wide: true, viewOnly: true, submitLabel: 'Close', fields: [], extra: `<div class="al-wide">${AL.invMovesTable(list || [])}</div>`, onSubmit: async () => false });
 });
 
@@ -8975,15 +10952,18 @@ AL.taxRange = (p) => {
   const mo = Number(part); return [`${y}-${part}-01`, `${y}-${part}-${String(new Date(Date.UTC(Number(y), mo, 0)).getUTCDate()).padStart(2, '0')}`];
 };
 AL.TRP_REGIME = { ZIMRA_CIT: 'Corporate income tax', ZIMRA_VAT: 'VAT', ZIMRA_WHT: 'Withholding tax', ZIMRA_SAFT: 'Audit support file' };
+/** For now the only filing entity is the company itself; the default entity row carries its id, the name is fixed here. */
+Object.defineProperty(AL, 'TRP_ENTITY', { get: () => (typeof window !== 'undefined' && window.__ARCUS_BRAND_LEGAL_NAME__) || 'National Venture Capital Company of Zimbabwe', configurable: true, enumerable: true });
+AL.trpEntityName = (e) => (e && (e.isDefault || e.is_default) ? AL.TRP_ENTITY : (e && e.name) || '');
 AL.TRP_STATUS = { DRAFT: ['Draft', 'info'], COMPILING: ['Compiling', 'warn'], DRAFT_REVIEW: ['Compiled', 'warn'], SIGNED_OFF: ['Signed off', 'ok'], FAILED: ['Compile failed', 'bad'] };
 
 AL.page('compliance', () => {
   AL.meLoad();
   const u = AL.ui.tax; if (!u.period) u.period = AL.taxQuarter();
   const canPrep = AL.can('manage_accounting');
-  const head = AL.head('Reporting and compliance', 'Compliance & Tax', '', u.tab === 'packs' && canPrep ? AL.btn('New tax return pack', 'trp-new', 'primary') : u.tab === 'vat' ? AL.btn('Export CSV', 'vat-csv') : '');
-  const tabs = `<div class="v28-tabbar">${[['vat', 'VAT return'], ['packs', 'Tax return packs']].map(([id, l]) => `<button class="v28-tab ${u.tab === id ? 'active' : ''}" data-al="tax-tab" data-t="${id}">${l}</button>`).join('')}</div>`;
-  return `<div class="v28-page">${head}${tabs}${u.tab === 'vat' ? AL.taxVat() : AL.taxPacks()}</div>`;
+  const head = AL.head('Reporting and compliance', 'Compliance & Tax', '', u.tab === 'packs' && canPrep ? '<span role="button" tabindex="0" class="al-trp-new" data-al="trp-new">New tax return pack</span>' : '');
+  const tabs = `<div class="al-tax-tabs" role="tablist">${[['vat', 'VAT return'], ['packs', 'Tax return packs']].map(([id, l]) => `<span role="tab" tabindex="0" aria-selected="${u.tab === id}" class="al-tax-tab ${u.tab === id ? 'active' : ''}" data-al="tax-tab" data-t="${id}">${l}</span>`).join('')}</div>`;
+  return `<div class="v28-page al-tax">${head}${tabs}${u.tab === 'vat' ? AL.taxVat() : AL.taxPacks()}</div>`;
 });
 AL.taxVat = () => {
   const u = AL.ui.tax;
@@ -9009,9 +10989,12 @@ AL.taxVat = () => {
     ['Drafts carrying VAT', String((d.drafts && d.drafts.journals) || 0), d.drafts && d.drafts.journals ? `Output ${AL.money(d.drafts.outputTax, c)} · input ${AL.money(d.drafts.inputTax, c)}, not in the return until posted` : 'None', d.drafts && d.drafts.journals ? '#f79009' : undefined],
   ]);
   const others = (d.otherCurrencies || []).length ? `<div class="al-state al-note">${d.otherCurrencies.map((o) => `${ae(o.currency)}: output ${ae(AL.money(o.outputTax, o.currency))}, input ${ae(AL.money(o.inputTax, o.currency))}`).join(' · ')} — returned separately; choose the currency above.</div>` : '';
-  const lines = (list) => (list || []).map((t) => `<tr><td>${ae(AL.date(t.date))}</td><td>${ae(t.type)}</td><td><strong>${ae(t.reference || '')}</strong>${t.customerName ? `<span class="v28-sub">${ae(t.customerName)}</span>` : ''}</td><td class="al-wrap">${ae(t.description || '')}</td><td class="num">${ae(AL.money(t.amount, c))}</td><td class="num">${ae(AL.money(t.vatAmount, c))}</td></tr>`).join('');
+  const lines = (list) => (list || []).map((t) => `<tr><td>${ae(AL.date(t.date))}</td><td>${ae(t.type)}</td><td><strong>${ae(t.reference || '')}</strong>${t.customerName ? `<span class="v28-sub">${ae(t.customerName)}</span>` : ''}</td><td class="al-wrap">${ae(t.description || '')}</td><td>${ae(t.taxCode || '-')}</td><td class="num">${ae(AL.money(t.amount, c))}</td><td class="num">${ae(AL.money(t.vatAmount, c))}</td></tr>`).join('');
   const out = lines(d.outputTax && d.outputTax.transactions), inp = lines(d.inputTax && d.inputTax.transactions);
-  return `${filters}${kpis}${others}${AL.panel('Output tax', 'Every posted line on the VAT output account', out ? AL.table(['Date', 'Source', 'Reference', 'Description', 'Document', 'VAT'], out, '980px') : AL.empty('No output tax in this period.'))}${AL.panel('Input tax', 'Every posted line on the VAT input account', inp ? AL.table(['Date', 'Source', 'Reference', 'Description', 'Document', 'VAT'], inp, '980px') : AL.empty('No input tax in this period.'))}`;
+  const wp = (list, kind) => (list || []).map((t) => [kind, t.date, t.type, t.reference || '', t.description || '', t.taxCode || '', t.amount, t.vatAmount]);
+  AL.vatWorkingPaper = { name: `vat-working-paper-${from}-to-${to}-${c || 'base'}.csv`, rows: [['VAT return working paper'], ['Period', `${from} to ${to}`], ['Currency', c], ['Output VAT account', d.accounts ? d.accounts.output : ''], ['Input VAT account', d.accounts ? d.accounts.input : ''], [], ['Category', 'Date', 'Source', 'Reference', 'Description', 'Tax code', 'Document amount', 'VAT'], ...wp(d.outputTax && d.outputTax.transactions, 'Output tax'), ...wp(d.inputTax && d.inputTax.transactions, 'Input tax'), [], ['Total output tax', '', '', '', '', '', '', s.totalOutputTax], ['Total input tax', '', '', '', '', '', '', s.totalInputTax], ['Net liability (output less input)', '', '', '', '', '', '', s.netLiability]] };
+  const exportBar = `<div class="al-actions">${AL.btn('Export working paper', 'vat-csv')}</div>`;
+  return `${filters}${exportBar}${kpis}${others}${AL.panel('Output tax', 'Every posted line on the VAT output account', out ? AL.table(['Date', 'Source', 'Reference', 'Description', 'Tax code', 'Document', 'VAT'], out, '980px') : AL.empty('No output tax in this period.'))}${AL.panel('Input tax', 'Every posted line on the VAT input account', inp ? AL.table(['Date', 'Source', 'Reference', 'Description', 'Tax code', 'Document', 'VAT'], inp, '980px') : AL.empty('No input tax in this period.'))}`;
 };
 AL.taxPacks = () => {
   const e = AL.res('trp', () => AL.get('/tax-return-packs'));
@@ -9023,55 +11006,110 @@ AL.taxPacks = () => {
   const rows = list.map((p) => {
     const st = AL.TRP_STATUS[p.status] || [p.status, 'info'];
     const maker = p.compiledById || p.submittedById || p.createdById;
-    const acts = [AL.btn('Open', 'trp-open', 'small', `data-id="${ae(p.id)}"`)];
-    if (AL.can('manage_accounting') && ['DRAFT', 'DRAFT_REVIEW', 'FAILED'].includes(p.status) && !p.submittedById) acts.push(AL.btn(p.status === 'DRAFT' || p.status === 'FAILED' ? 'Compile' : 'Recompile', 'trp-compile', 'small', `data-id="${ae(p.id)}"`));
-    if (AL.can('manage_accounting') && p.status === 'DRAFT_REVIEW' && !p.submittedById) acts.push(AL.btn('Submit for review', 'trp-submit', 'small primary', `data-id="${ae(p.id)}"`));
-    if (checker && p.status === 'DRAFT_REVIEW' && p.submittedById && maker !== me.id) acts.push(AL.btn('Sign off', 'trp-sign', 'small primary', `data-id="${ae(p.id)}"`));
-    if (p.packPdfUrl) acts.push(`<a class="v28-btn small" href="${ae(p.packPdfUrl)}" target="_blank" rel="noopener">PDF</a>`);
+    const acts = [['Open', 'trp-open']];
+    if (AL.can('manage_accounting') && ['DRAFT', 'DRAFT_REVIEW', 'FAILED'].includes(p.status) && !p.submittedById) acts.push([p.status === 'DRAFT' || p.status === 'FAILED' ? 'Compile' : 'Recompile', 'trp-compile']);
+    if (AL.can('manage_accounting') && p.status === 'DRAFT_REVIEW' && !p.submittedById) acts.push(['Submit for review', 'trp-submit']);
+    if (checker && p.status === 'DRAFT_REVIEW' && p.submittedById && maker !== me.id) acts.push(['Sign off', 'trp-sign']);
     const liab = p.taxRegime === 'ZIMRA_VAT' ? p.vatNetPayable : p.totalTaxLiability;
-    return `<tr>
-      <td><strong>${ae(AL.TRP_REGIME[p.taxRegime] || p.taxRegime)}</strong><span class="v28-sub">${ae(p.forecastEntity ? p.forecastEntity.name : '')}</span></td>
+    return `<tr class="al-trp-row" data-trp-row data-id="${ae(p.id)}" tabindex="0" role="button" aria-label="Open ${ae(AL.TRP_REGIME[p.taxRegime] || p.taxRegime)} ${ae(p.taxPeriod)} ${ae(p.taxYear)}">
+      <td><strong>${ae(AL.TRP_REGIME[p.taxRegime] || p.taxRegime)}</strong><span class="v28-sub">${ae(AL.trpEntityName(p.forecastEntity))}</span></td>
       <td>${ae(p.taxPeriod === 'ANNUAL' ? `Year ${p.taxYear}` : `${p.taxPeriod} ${p.taxYear}`)}<span class="v28-sub">${ae(AL.date(p.periodStart))} – ${ae(AL.date(p.periodEnd))}</span></td>
-      <td class="num">${liab != null ? ae(AL.money(liab, p.baseCurrency)) : '—'}</td>
-      <td>${AL.status(p.submittedById && p.status === 'DRAFT_REVIEW' ? 'Waiting for sign-off' : st[0], p.submittedById && p.status === 'DRAFT_REVIEW' ? 'warn' : st[1])}${p.status === 'FAILED' && p.errorMessage ? `<span class="v28-sub al-bad">${ae(String(p.errorMessage).slice(0, 120))}</span>` : ''}</td>
-      <td class="al-actions">${acts.join('')}</td>
+      <td class="num">${liab != null ? ae(AL.money(liab, p.baseCurrency)) : '—'}${AL.trpSplit(p)}</td>
+      <td>${AL.status(p.submittedById && p.status === 'DRAFT_REVIEW' ? 'Waiting for sign-off' : st[0], p.submittedById && p.status === 'DRAFT_REVIEW' ? 'warn' : st[1])}${p.status === 'FAILED' && p.errorMessage ? `<span class="v28-sub al-bad">${ae(String(p.errorMessage).split(' \u2014 ')[0].slice(0, 120))}</span>` : ''}</td>
+      <td class="al-trp-actions"><span role="button" tabindex="0" class="al-trp-kebab" aria-label="Actions" aria-haspopup="menu" data-trp-menu='${ae(JSON.stringify({ id: p.id, acts }))}'><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></span></td>
     </tr>`;
   }).join('');
-  return AL.panel('Tax return packs', '', rows ? AL.table(['Return', 'Period', 'Liability', 'Status', ''], rows, '1000px') : AL.empty('No tax return packs yet.'));
+  return AL.panel('Tax return packs', '', rows ? AL.table(['Return', 'Period', 'Liability', 'Status', ''], rows, '900px') : AL.empty('No tax return packs yet.'));
 };
-AL.wire.compliance = () => { document.querySelectorAll('[data-tax-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.tax[el.dataset.taxF] = el.value; AL.redraw(); }); }); };
+AL.wire.compliance = () => {
+  document.querySelectorAll('[data-tax-f]').forEach((el) => { if (el.dataset.wired) return; el.dataset.wired = '1'; el.addEventListener('change', () => { AL.ui.tax[el.dataset.taxF] = el.value; AL.redraw(); }); });
+  // The whole pack row opens the same detail as the menu's Open; mark it so the runtime's generic read-only 'Record detail' never also opens.
+  document.querySelectorAll('tr[data-trp-row]').forEach((row) => {
+    row.dataset.v25DetailBound = '1';
+    if (row.dataset.trpWired) return; row.dataset.trpWired = '1';
+    row.addEventListener('click', (ev) => { if (ev.target.closest('button, a, input, select, textarea, [data-trp-menu]')) return; AL.actions['trp-open'](row); });
+    row.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' && ev.key !== ' ') return; if (ev.target !== row) return; ev.preventDefault(); AL.actions['trp-open'](row); });
+  });
+  document.querySelectorAll('.al-tax-tab, .al-trp-new, .al-trp-kebab').forEach((el) => { if (el.dataset.kbd) return; el.dataset.kbd = '1'; el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); el.click(); } }); });
+  if (!AL.trpMenuBound) {
+    AL.trpMenuBound = true;
+    const close = () => { document.querySelectorAll('.al-trp-pop').forEach((n) => n.remove()); document.querySelectorAll('.al-trp-kebab[aria-expanded="true"]').forEach((n) => n.setAttribute('aria-expanded', 'false')); };
+    document.addEventListener('click', (ev) => {
+      const k = ev.target.closest('.al-trp-kebab');
+      if (!k) { if (!ev.target.closest('.al-trp-pop')) close(); return; }
+      ev.preventDefault(); ev.stopPropagation();
+      const wasOpen = k.getAttribute('aria-expanded') === 'true'; close(); if (wasOpen) return;
+      let m; try { m = JSON.parse(k.dataset.trpMenu); } catch (_) { return; }
+      const pop = document.createElement('div'); pop.className = 'al-trp-pop'; pop.setAttribute('role', 'menu');
+      pop.innerHTML = m.acts.map(([label, act]) => `<button type="button" role="menuitem" data-trp-act="${ae(act)}">${ae(label)}</button>`).join('');
+      document.body.appendChild(pop); k.setAttribute('aria-expanded', 'true');
+      const r = k.getBoundingClientRect();
+      pop.style.top = `${Math.min(r.bottom + 6, innerHeight - pop.offsetHeight - 10)}px`; pop.style.left = `${Math.max(10, Math.min(r.right - pop.offsetWidth, innerWidth - pop.offsetWidth - 10))}px`;
+      pop.addEventListener('click', (e2) => { const b = e2.target.closest('[data-trp-act]'); if (!b) return; close(); const tmp = document.createElement('button'); tmp.dataset.id = m.id; AL.actions[b.dataset.trpAct](tmp); });
+    }, true);
+    document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') close(); });
+    window.addEventListener('scroll', () => { if (document.querySelector('.al-trp-pop')) close(); }, true);
+  }
+};
+AL.actions['vat-csv'] = () => { const w = AL.vatWorkingPaper; if (w) AL.csv(w.name, w.rows); };
 AL.actions['tax-tab'] = (el) => { AL.ui.tax.tab = el.dataset.t; AL.redraw(); };
 AL.trpReload = () => { delete AL.cache.trp; AL.redraw(); };
 AL.trpFind = (id) => ((AL.cache.trp && AL.cache.trp.data) || []).find((p) => p.id === id);
-AL.actions['vat-csv'] = () => {
-  const u = AL.ui.tax, [from, to] = AL.taxRange(u.period);
-  const e = AL.cache[`tax-vat:${from}:${to}:${u.currencyId}`]; if (!e || !e.data) return;
-  const d = e.data, rows = [];
-  for (const [kind, list] of [['Output', d.outputTax && d.outputTax.transactions], ['Input', d.inputTax && d.inputTax.transactions]]) for (const t of list || []) rows.push([kind, t.date, t.type, t.reference, t.description, t.amount, t.vatAmount, d.currency]);
-  AL.csv(`vat-return-${from}-to-${to}.csv`, [['Tax', 'Date', 'Source', 'Reference', 'Description', 'Document amount', 'VAT', 'Currency'], ...rows]);
+/** An audit event's details as plain words (Output tax 0 · Net payable 0), never raw JSON. */
+AL.trpDetail = (d) => {
+  if (!d || typeof d !== 'object') return d ? String(d) : '';
+  const word = (k) => { const w = k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase(); return w.charAt(0).toUpperCase() + w.slice(1); };
+  const short = (t) => { const first = String(t).split(' \u2014 ')[0]; return first.length > 110 ? `${first.slice(0, 107)}\u2026` : first; };
+  const val = (v) => (v == null || v === '' ? '\u2014' : typeof v === 'number' ? (Number.isInteger(v) ? String(v) : v.toFixed(2)) : typeof v === 'boolean' ? (v ? 'Yes' : 'No') : Array.isArray(v) ? (v.length > 3 ? `${v.length} items` : v.map(val).join(', ')) : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${word(k)} ${val(x)}`).join(', ') : /^\d{4}-\d{2}-\d{2}T/.test(v) ? AL.date(v) : /^[A-Z][A-Z0-9_]+$/.test(v) ? word(v.toLowerCase()) : short(v));
+  const out = [];
+  for (const [k, v] of Object.entries(d)) {
+    if (/(^id$|Id$|Ids$)/.test(k)) continue;
+    if (/^(error|errorMessage|message|reason)$/.test(k)) out.push(short(v));
+    else if (k === 'blockers' && Array.isArray(v)) out.push(`${v.length} item${v.length === 1 ? '' : 's'} held it up`);
+    else out.push(`${word(k)} ${val(v)}`);
+  }
+  return out.join(' \u00b7 ');
 };
+AL.trpNum = (v) => (v == null || v === '' ? '' : Number(v));
+/** Liability split by currency and the weighted effective tax rate, as the SRD asks (USD and ZiG kept apart). */
+AL.trpSplit = (p) => (p.taxRegime === 'ZIMRA_CIT' && (Number(p.citLiabilityUsd) || Number(p.citLiabilityZig))
+  ? `<span class="v28-sub">USD ${ae(AL.money(p.citLiabilityUsd || 0, 'USD'))} · ZiG ${ae(AL.money(p.citLiabilityZig || 0, 'ZIG'))}${p.weightedEtr != null ? ` · ETR ${ae(Number(p.weightedEtr).toFixed(2))}%` : ''}</span>` : '');
 AL.actions['trp-new'] = (el) => AL.busy(el, async () => {
   const ents = await AL.get('/forecast-entities').catch(() => []);
+  const fr = await AL.get('/funds').catch(() => []);
+  const funds = Array.isArray(fr) ? fr : (fr && (fr.funds || fr.items || fr.data)) || [];
   const y = Number(AL.stiToday().slice(0, 4));
   AL.form({ title: 'New tax return pack', submitLabel: 'Create', doneTitle: 'Pack created', fields: [
     { k: 'taxRegime', label: 'Return', type: 'select', required: true, blank: false, options: Object.entries(AL.TRP_REGIME).map(([v, l]) => ({ value: v, label: l })) },
-    { k: 'forecastEntityId', label: 'Entity', type: 'select', required: true, blank: false, options: (ents || []).filter((x) => x.is_active !== false).map((x) => ({ value: x.id, label: x.name })) },
+    { k: 'forecastEntityId', label: 'Entity', type: 'select', required: true, blank: false, options: (() => { const e = (ents || []).find((x) => x.is_default && x.is_active !== false) || (ents || []).find((x) => x.is_active !== false); return e ? [{ value: e.id, label: AL.TRP_ENTITY }] : []; })() },
+    { k: 'fundId', label: 'Fund (publish to its investors on sign-off)', type: 'select', blank: true, options: funds.map((f) => ({ value: f.id, label: f.name || f.fundName || f.id })) },
     { k: 'taxYear', label: 'Tax year', type: 'number', min: 2000, max: 2100, step: '1', required: true },
     { k: 'taxPeriod', label: 'Period', type: 'select', required: true, blank: false, options: [['Q1', 'Q1'], ['Q2', 'Q2'], ['Q3', 'Q3'], ['Q4', 'Q4'], ['ANNUAL', 'Full year']].map(([v, l]) => ({ value: v, label: l })) },
   ], initial: { taxRegime: 'ZIMRA_VAT', taxYear: y, taxPeriod: `Q${Math.max(1, Math.ceil(Number(AL.stiToday().slice(5, 7)) / 3) - 1)}`, forecastEntityId: ((ents || []).find((x) => x.is_default) || (ents || [])[0] || {}).id },
-  onSubmit: async (v) => { await AL.post('/tax-return-packs', { ...v, taxYear: Number(v.taxYear), baseCurrency: 'USD' }); return 'Compile it to pull the figures from the ledger.'; }, after: () => AL.trpReload() });
+  onSubmit: async (v) => { await AL.post('/tax-return-packs', { ...v, fundId: v.fundId || undefined, taxYear: Number(v.taxYear), baseCurrency: 'USD' }); return 'Compile it to pull the figures from the ledger.'; }, after: () => AL.trpReload() });
 });
 AL.actions['trp-compile'] = (el) => AL.busy(el, async () => { const r = await AL.post(`/tax-return-packs/${encodeURIComponent(el.dataset.id)}/compile`, {}); AL.trpReload(); return r; }, ['Compiled', (r) => (r && r.status === 'FAILED' ? `Failed: ${r.errorMessage || ''}` : 'Figures pulled from the ledger.')]);
 AL.actions['trp-submit'] = (el) => AL.busy(el, async () => { await AL.post(`/tax-return-packs/${encodeURIComponent(el.dataset.id)}/submit-review`, {}); AL.trpReload(); }, ['Submitted', 'A checker other than you signs it off.']);
 AL.actions['trp-sign'] = (el) => { const p = AL.trpFind(el.dataset.id); if (!p) return; AL.confirm({ title: `Sign off ${AL.TRP_REGIME[p.taxRegime] || p.taxRegime} ${p.taxPeriod} ${p.taxYear}`, confirmLabel: 'Sign off', doneTitle: 'Signed off', body: `The pack is locked and its PDF sealed.${p.taxRegime === 'ZIMRA_CIT' ? ' The tax accrual journal is raised for posting.' : ''}`, onConfirm: async () => { await AL.post(`/tax-return-packs/${encodeURIComponent(p.id)}/sign-off`, {}); return ''; }, after: () => AL.trpReload() }); };
 AL.actions['trp-open'] = (el) => AL.busy(el, async () => {
   const id = el.dataset.id; const p = AL.trpFind(id); if (!p) return;
-  const [rec, aud] = await Promise.all([AL.get(`/tax-return-packs/${encodeURIComponent(id)}/reconciliation`).catch(() => []), AL.get(`/tax-return-packs/${encodeURIComponent(id)}/audit`).catch(() => [])]);
+  const q = encodeURIComponent(id);
+  const [rec, aud, dash, cgt] = await Promise.all([AL.get(`/tax-return-packs/${q}/reconciliation`).catch(() => []), AL.get(`/tax-return-packs/${q}/audit`).catch(() => []), AL.get(`/tax-return-packs/${q}/dashboard`).catch(() => null), AL.get(`/tax-return-packs/${q}/cgt`).catch(() => [])]);
+  const sm = (dash && dash.summary) || {}, cur = p.baseCurrency;
+  const kp = p.taxRegime === 'ZIMRA_VAT'
+    ? [['Output tax', AL.money(sm.vatOutputTax, cur), 'On the VAT output account'], ['Input tax', AL.money(sm.vatInputTax, cur), 'On the VAT input account'], ['Net payable', AL.money(sm.vatNetPayable, cur), 'Output less input']]
+    : [['Taxable income', AL.money(sm.taxableIncome, cur), `Accounting profit ${AL.money(sm.accountingProfit, cur)}`], ['Corporate income tax', AL.money(sm.citLiability, cur), `USD ${AL.money(sm.citLiabilityUsd || 0, 'USD')} · ZiG ${AL.money(sm.citLiabilityZig || 0, 'ZIG')}`], ['Capital gains tax', AL.money(sm.cgtLiability || 0, cur), `${(cgt || []).length} disposals`], ['Effective tax rate', sm.weightedEtr == null ? '—' : `${Number(sm.weightedEtr).toFixed(2)}%`, sm.closingFxRate == null ? 'No closing rate' : `Closing USD/ZiG ${sm.closingFxRate}`]];
+  const blockerRows = (dash && dash.blockers || []).map((x) => { const t = typeof x === 'string' ? x : (x && (x.message || x.reason || x.description)) || ''; const m = /^Journal\s+(.+?)\s+\((\d{4}-\d{2}-\d{2})\)\s+is\s+(\w+)/i.exec(t); return m ? { ref: m[1], date: m[2], state: m[3] } : { text: t }; });
+  const nB = blockerRows.length;
+  const allJournals = nB > 0 && blockerRows.every((r) => r.ref);
+  const blockers = nB ? `<div class="al-trp-held"><div class="al-trp-held-head"><strong>${allJournals ? `${nB} journal${nB === 1 ? ' is' : 's are'} not posted yet` : `${nB} item${nB === 1 ? '' : 's'} to clear before this can be compiled`}</strong><span>${allJournals ? 'Post or reject them in Journals, then compile the pack again.' : 'Clear them, then compile the pack again.'}</span></div><div class="al-trp-held-list">${allJournals ? AL.table(['Journal', 'Date', 'Status'], blockerRows.map((r) => `<tr><td><strong>${ae(r.ref)}</strong></td><td>${ae(AL.date(r.date))}</td><td>${AL.status(r.state.charAt(0) + r.state.slice(1).toLowerCase(), 'warn')}</td></tr>`).join(''), '420px') : `<ul>${blockerRows.map((r) => `<li>${ae(r.text || '')}</li>`).join('')}</ul>`}</div></div>` : '';
+  const sync = dash ? AL.status(dash.glSyncBadge === 'SYNCED' ? 'Reconciled with the ledger' : 'Not reconciled with the ledger', dash.glSyncBadge === 'SYNCED' ? 'ok' : 'warn') : '';
+  const cgtRows = (cgt || []).map((c) => `<tr><td>${ae(c.assetRef)}</td><td class="num">${ae(AL.money(c.salePrice, c.currencyCode))}</td><td class="num">${ae(AL.money(c.costAdjusted, c.currencyCode))}</td><td class="num">${ae(AL.money(c.capitalGain, c.currencyCode))}</td><td class="num">${ae((Number(c.cgtRate) * 100).toFixed(1))}%</td><td class="num">${ae(AL.money(c.cgtLiability, c.currencyCode))}</td></tr>`).join('');
   const recRows = (rec || []).map((l) => `<tr><td>${ae(l.lineLabel || l.lineCode)}</td><td class="num">${ae(AL.money(l.glBalance, l.currencyCode))}</td><td class="num">${Number(l.taxAdjustment) ? ae(AL.money(l.taxAdjustment, l.currencyCode)) : '—'}</td><td>${ae(l.taxCategory || '')}</td></tr>`).join('');
   const EV = { PACK_CREATED: 'Created', COMPILE_STARTED: 'Compiling', COMPILED: 'Compiled', COMPILE_FAILED: 'Compile failed', LINE_OVERRIDE: 'Line adjusted', SUBMITTED_REVIEW: 'Submitted for review', SIGNED_OFF: 'Signed off', GL_POSTED: 'Tax journal raised', PORTAL_PUBLISHED: 'Published' };
-  const audRows = (aud || []).map((a) => `<tr><td>${ae(AL.dateTime(a.createdAt))}</td><td>${ae(EV[a.eventType] || a.eventType)}</td><td class="al-wrap">${ae(a.details ? JSON.stringify(a.details).slice(0, 140) : '')}</td></tr>`).join('');
+  const audRows = (aud || []).map((a) => `<tr><td>${ae(AL.dateTime(a.createdAt))}</td><td>${ae(EV[a.eventType] || a.eventType)}</td><td class="al-wrap">${ae(AL.trpDetail(a.details))}</td></tr>`).join('');
   AL.form({ title: `${AL.TRP_REGIME[p.taxRegime] || p.taxRegime} · ${p.taxPeriod === 'ANNUAL' ? `Year ${p.taxYear}` : `${p.taxPeriod} ${p.taxYear}`}`, sub: `${AL.date(p.periodStart)} – ${AL.date(p.periodEnd)}${p.packPdfSha256 ? ` · PDF SHA-256 ${p.packPdfSha256.slice(0, 16)}…` : ''}`, wide: true, viewOnly: true, submitLabel: 'Close', fields: [],
-    extra: `<div class="al-wide"><h4>Ledger to return</h4>${recRows ? AL.table(['Line', 'Ledger', 'Tax adjustment', 'Category'], recRows, '640px') : AL.empty('Not compiled yet.')}<h4>History</h4>${audRows ? AL.table(['When', 'What', 'Detail'], audRows, '640px') : AL.empty('Nothing yet.')}</div>`, onSubmit: async () => false });
+    extra: `<div class="al-wide"><div class="al-actions">${sync}</div>${AL.kpis(kp)}${blockers}<h4>Ledger to return</h4>${recRows ? AL.table(['Line', 'Ledger', 'Tax adjustment', 'Category'], recRows, '640px') : AL.empty('Not compiled yet.')}${cgtRows ? `<h4>Capital gains schedule</h4>${AL.table(['Asset', 'Sale price', 'Adjusted cost', 'Capital gain', 'Rate', 'CGT'], cgtRows, '640px')}` : ''}<h4>History</h4>${audRows ? AL.table(['When', 'What', 'Detail'], audRows, '640px') : AL.empty('Nothing yet.')}</div>`, onSubmit: async () => false });
 });
 
 } catch (e) { if (window.console) console.error("[acc-live] 99-compliance.js failed to load", e); }
